@@ -217,7 +217,7 @@ Skyway.createTerraceView = function(world,drawing,roof) {
   };
 };
 
-Skyway.drawBrokenSky = function(state,drawing) {
+Skyway.drawBrokenSky = function(state,drawing,repair=0) {
     const {ctx,star}=drawing;
     const {sin}=Math;
     const unit=x=>Math.max(0,Math.min(1,x));
@@ -246,10 +246,26 @@ Skyway.drawBrokenSky = function(state,drawing) {
         star(points[0],points[1],2+sin(i+state.time*2),"#fff2ff");
       }
     }
+    ctx.globalAlpha*=1-.55*repair;
     for(const points of [[306,-1,293,17,302,26,287,44,301,55,284,76,286,85,274,99],
       [287,44,278,43,265,58,250,59],[301,55,318,43,329,46,347,25],[284,76,304,74,319,90]]) {
       line(points,"#38104daa",3);
       line(points,"#ffaffa",.9);
+    }
+    if(repair>0) {
+      // Only the top strand rejoins. Keep the four lower gaps and the fracture.
+      ctx.globalAlpha=1;
+      const strand=[];
+      for(let x=193;x<=193+214*repair;x+=1) {
+        const d=Math.abs(x-300);
+        const y=22+d*d*.00094+sin(x*.035+state.time*.7)*3+
+          unit(1-(d-28)/55)*sin(Math.max(28,d)*.12+state.time)*5;
+        strand.push(x,y);
+        if(x%24===12) star(x,y,3+sin(state.time*3+x),"#fffbdc");
+      }
+      line(strand,"#ffe96646",10);
+      line(strand,"#fff2a0",2);
+      star(strand.at(-2),strand.at(-1),repair<1?8:3,"#ffffff");
     }
     ctx.restore();
   };

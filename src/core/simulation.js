@@ -19,6 +19,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
   const {rideLift, advanceLift, turnZoey, toggleLift, raiseShield, bounds, walkLift, spaceRiders} =
     Skyway.createTravel(world, effects, clearInput, site);
 
+  const harmony=tower===Skyway.harmony ? Skyway.createHarmony(world,effects,clearInput) : null;
   const garden=tower===Skyway.garden ? Skyway.createGarden(world,effects,clearInput) : null;
   const opening=tower===Skyway.apartment ? Skyway.createOpening(world,effects,clearInput) : null;
 
@@ -36,7 +37,8 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     rooftops?.reset();
     site?.reset(arrival);
     garden?.reset(arrival);
-    if((rooftops || site || garden) && arrival) {
+    harmony?.reset(arrival);
+    if((rooftops || site || garden || harmony) && arrival) {
       state.active=arrival.active;
       if(arrival.overhead) raiseShield();
     }
@@ -63,7 +65,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
   ];
 
   function press(code) {
-    if(state.won) return;
+    if(state.won || harmony?.busy()) return;
     if(state.story?.playing) {
       if(code==="Enter") opening.finish();
       return;
@@ -105,7 +107,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
 
   function pass(target=nextHunter()) {
     const p=state.team[state.active];
-    if(state.won || state.story?.playing) return;
+    if(state.won || harmony?.busy() || state.story?.playing) return;
     if (target==null || !p.floor || target===state.active || state.team[target].safe) return;
     p.moving=false;
     p.kick=0;
@@ -178,6 +180,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     if(p.ride) return advanceLift(p,dt);
     site?.advance(dt,combat);
     if(advanceCombat(dt)) return;
+    if(harmony?.busy()) return harmony.advance();
     if(state.story?.playing) return opening.advance(dt);
     const axis=Number(keys.has("ArrowRight")||keys.has("KeyD"))-Number(keys.has("ArrowLeft")||keys.has("KeyA"));
     const lock=currentLock();
@@ -236,6 +239,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     if(state.active===0 && p.jumping && lock?.guardian) strikeGuardian(p,lock);
     if(opening) return opening.visit(p);
     if(site) return site.visit(p);
+    if(harmony) return harmony.visit();
     collectNote(p);
     if(garden) return garden.visit(p);
     if(rooftops) return rooftops.visit(p,dt);
@@ -250,5 +254,5 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     p.atExit=false;
   }
 
-  return {world, combat, site, garden, actions, start, step, press, pass, clearInput};
+  return {world, combat, site, garden, harmony, actions, start, step, press, pass, clearInput};
 };

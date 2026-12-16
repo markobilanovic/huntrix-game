@@ -734,8 +734,8 @@ test("a missed booth approach and depleted hearts leave the crane route usable",
   assert.ok(s.site.gate===1);
 });
 
-function garden() {
-  const game=session(Skyway.garden);
+function garden(level=Skyway.garden,hooks) {
+  const game=session(level,hooks);
   const {state:s,tower}=game.world;
   const advance=n=>{for(let i=0;i<n;i++) game.step()};
   function walk(x) {
@@ -822,4 +822,108 @@ test("garden restart restores rooftop notes and resets local exploration and the
   assert.equal(s.notes.length,3);
   assert.equal(s.notes.filter(n=>n.taken).length,1);
   assert.ok(!s.garden.offered && !s.story.line && !s.overhead);
+});
+
+function clearing() {
+  const sounds=[];
+  const run=garden(Skyway.harmony,{tune:pitches=>sounds.push(pitches.join())});
+  function activate(order=[0,1,2]) {
+    const {game,s,walk,tower}=run;
+    order.forEach((id,i)=>{
+      game.pass(id);
+      if(i<2) walk(tower.circles[i]);
+      else {
+        game.press("KeyD");
+        for(let j=0;j<600 && !game.harmony.busy();j++) game.step();
+      }
+      assert.equal(s.harmony.ready,i+1);
+    });
+    assert.ok(game.harmony.busy());
+    assert.deepEqual([...s.harmony.owners],order);
+    assert.equal(s.keys.size,0);
+  }
+  return {...run,activate,sounds};
+}
+
+test("Harmony counts distinct grounded hunters and releases empty circles immediately",()=>{
+  const {game,s,advance,walk,tower,sounds}=clearing();
+  const [a,b,c]=tower.circles;
+  for(const x of [a,b,c]) {
+    walk(x);
+    assert.equal(s.harmony.ready,1);
+    assert.equal(s.harmony.owners[tower.circles.indexOf(x)],0);
+  }
+  game.press("Space");
+  advance(1);
+  assert.equal(s.harmony.ready,0);
+  advance(140);
+  game.pass(1);
+  walk(c);
+  game.pass(2);
+  walk(c);
+  assert.equal(s.harmony.ready,1);
+  game.press("Space");
+  assert.equal(game.world.passengers().length,2);
+  walk(b);
+  assert.deepEqual([...s.harmony.owners],[-1,2,-1]);
+  game.press("Space");
+  walk(a);
+  advance(1200);
+  assert.equal(s.harmony.ready,2);
+  assert.equal(s.harmony.since,null);
+  assert.equal(s.harmony.fragments,0);
+  assert.ok(sounds.includes("523,1047") && sounds.includes("392,330"));
+});
+
+test("all six placements restore once, play three voices and allow backtracking during dialogue",()=>{
+  for(const order of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]) {
+    const {game,s,activate,sounds,advance,walk}=clearing();
+    activate(order);
+    game.pass(order[0]);
+    game.press("KeyA");
+    advance(330);
+    assert.equal(s.active,order[2]);
+    assert.equal(s.harmony.fragments,0);
+    assert.equal(s.keys.size,0);
+    advance(12);
+    assert.equal(s.harmony.fragments,1);
+    assert.ok(!game.harmony.busy());
+    advance(217);
+    assert.equal(s.story.line.speaker,0);
+    game.pass(order[0]);
+    walk(30);
+    assert.equal(s.active,order[0]);
+    advance(200);
+    assert.equal(s.story.line.speaker,2);
+    advance(346);
+    assert.equal(s.story.line.speaker,1);
+    walk(182);
+    advance(1200);
+    assert.ok(s.harmony.ripple && !s.story.line && !s.won);
+    assert.equal(s.harmony.fragments,1);
+    for(const chord of ["392,440,523","494,523,659","587,698,784","784,1047,1318,1568"])
+      assert.equal(sounds.filter(p=>p===chord).length,1);
+  }
+});
+
+test("an interrupted Harmony can be retried and the pickup checkpoint keeps the restored garden",()=>{
+  const {game,s,activate,sounds,advance}=clearing();
+  game.start({active:2,overhead:true,garden:{collector:1},notes:[{taken:true},{taken:false}]});
+  assert.ok(s.overhead && s.active===2);
+  activate();
+  advance(225);
+  game.start();
+  assert.equal(s.harmony.since,null);
+  assert.equal(s.harmony.ready,0);
+  assert.equal(s.harmony.fragments,0);
+  activate();
+  advance(340);
+  game.start();
+  assert.ok(s.harmony.ripple && s.harmony.fragments===1 && !game.harmony.busy());
+  assert.equal(s.harmony.collector,1);
+  assert.deepEqual(Array.from(s.notes,n=>n.taken),[true,false]);
+  advance(2000);
+  assert.equal(sounds.filter(p=>p==="784,1047,1318,1568").length,1);
+  assert.ok(!s.story.line && !s.won);
+  assert.equal(clearing().s.harmony.fragments,0);
 });

@@ -15,7 +15,8 @@ Skyway.createRenderer = function(world, canvas) {
   const {roof, portal, drawNote, drawMap, drawElevator} = Skyway.createScenery(world, drawing);
   const {drawHero, drawLift, drawLock, drawPatrols, drawCombat} = Skyway.createActors(world, drawing, images);
 
-  const garden = tower===Skyway.garden ? Skyway.createGardenView(world,drawing,images.garden) : null;
+  const clearing = tower===Skyway.harmony ? Skyway.createHarmonyView(world,drawing,images.garden) :
+    tower===Skyway.garden ? Skyway.createGardenView(world,drawing,images.garden) : null;
   const apartment = tower===Skyway.apartment ? Skyway.createApartmentView(world,drawing,images.apartment) : null;
 
   const terrace = tower===Skyway.rooftops ? Skyway.createTerraceView(world,drawing,roof) : null;
@@ -99,21 +100,21 @@ Skyway.createRenderer = function(world, canvas) {
   function render() {
     const {camera, cameraY, team, active, overhead, time}=state;
     ctx.setTransform(canvas.width/VIEW,0,0,canvas.height/HEIGHT,0,0);
-    if(garden) garden.background();
+    if(clearing) clearing.background();
     else if(apartment) apartment();
     else drawSky();
     ctx.save();
     ctx.translate(-camera,-cameraY);
     if(site) site();
     else if(terrace) terrace();
-    else if(!apartment && !garden) drawTower();
-    if(!site && (!garden || state.garden.noteVisible)) drawNotes();
+    else if(!apartment && !clearing) drawTower();
+    if(!site && (!clearing || state.garden?.noteVisible)) drawNotes();
     drawPatrols();
     if(overhead) drawLift();
     team.forEach((p,i)=>{if(i!==active) drawHero(p,i)});
     drawHero(team[active],active);
     drawCombat();
-    garden?.foreground();
+    clearing?.foreground();
     for(const r of rings) {
       ctx.globalAlpha=r.life;
       ctx.strokeStyle=r.color;ctx.lineWidth=2*r.life;
@@ -124,7 +125,7 @@ Skyway.createRenderer = function(world, canvas) {
       rect(m.x,m.y,1.6,1.6,m.color);
     }
     ctx.restore();
-    if(apartment || site || garden) {
+    if(apartment || site || clearing) {
       if(!state.story.line && !state.story.playing) drawMap();
       return;
     }

@@ -8,13 +8,15 @@ Skyway.createMenus = function(simulation, mobile, sound, proceed) {
   const dialog = document.querySelector("dialog");
   const home=tower===Skyway.apartment;
   const outside=tower===Skyway.rooftops;
-  const {site,garden}=simulation;
+  const {site,garden,harmony}=simulation;
+  const story=home || outside || site || garden || harmony;
   const machinery=!!tower.crane;
   let mode="";
   const $ = id => document.getElementById(id);
 
   function nextStep(lock) {
     const p=state.team[state.active], deck=currentDeck();
+    if(harmony) return harmony.hint();
     if(garden) return garden.hint();
     if(site) return site.hint();
     if(home) {
@@ -55,7 +57,7 @@ Skyway.createMenus = function(simulation, mobile, sound, proceed) {
       const jump=isMobile()?"tap Jump":"press Space";
       text+="<p>Choose Rumi. Hold right at the edge and "+jump+". Keep moving right onto the amber switch to extend the bridge.</p>";
     }
-    if(home || outside || site || garden) return text;
+    if(story) return text;
     if(lock?.guardian?.armored) text+="<p>Face the incoming shot with Zoey’s front shield, or raise it under the guardian. Once the armor breaks, switch to Rumi and jump into the purple guardian.</p>";
     if(isMobile()) {
       if(lock?.guardian?.height>100) text+="<p>Move Zoey beside Rumi and tap Raise. Carry her under the guardian, tap Rumi’s portrait and Jump as it approaches.</p>";
@@ -77,13 +79,14 @@ Skyway.createMenus = function(simulation, mobile, sound, proceed) {
   }
   function helpText() {
     const mobile=isMobile();
-    if(home || outside || site || garden) {
+    if(story) {
       const move=mobile ? "Hold an arrow to walk. Tap a portrait to switch." :
         "Walk with A / D or the arrows. Switch with 1, 2, 3, Tab or a portrait.";
       const actions=mobile ? "Try Jump, Fire and Kick, or Raise and Turn with the action buttons." :
         "Space lets Rumi jump, Mira fire or Zoey raise and lower her shield. E lets Mira kick or Zoey turn.";
       return "<p>"+move+" Switch on the floor or on Zoey’s shield.</p><p>"+actions+
-        (garden ? "</p><p>Walk up to Derpy. Tap Offer ramyeon near the bowl or press ↑ or W. Any hunter can pick up the crystal.</p>" :
+        (harmony ? "</p><p>Stand one hunter on each glowing circle. Leave her there and switch. All three sing automatically.</p>" :
+          garden ? "</p><p>Walk up to Derpy. Tap Offer ramyeon near the bowl or press ↑ or W. Any hunter can pick up the crystal.</p>" :
           machinery ? "</p><p>Lower the platform and bring everyone to the garden entrance. Switch hunters to leave a shield in place. Use Hint for the current obstacle.</p>" :
           site ? "</p><p>Use both shield positions and Mira’s attacks. Park a hunter in place by switching to another. Bring everyone to the crane.</p>" :
           outside ? "</p><p>Bring all three hunters to the fence. Gold notes are optional. A missed jump returns you to safety.</p>" :
@@ -112,10 +115,11 @@ Skyway.createMenus = function(simulation, mobile, sound, proceed) {
     mode=which;
     const help=which==="help"||which==="hint", won=which==="won", restart=which==="restart";
     dialog.querySelector(".close").hidden=won;
-    $("eyebrow").textContent=home || outside || site || garden ? "Chapter 1  /  "+tower.name : tower.name+"  /  Floor "+(currentDeck().deck+1);
+    $("eyebrow").textContent=story ? "Chapter 1  /  "+tower.name : tower.name+"  /  Floor "+(currentDeck().deck+1);
     $("modalTitle").textContent=which==="hint"?currentDeck().name:help?"How to play":won?(garden?"Crystal recovered!":machinery?"Garden entrance":site?"At the crane!":outside?"Team reunited!":"Summit cleared!"):restart?"Restart level?":"Paused";
     $("copy").innerHTML=which==="hint"?hint():help?helpText() :
-      garden && won ? "<p>The crystal points beyond the flowers. All three hunters are ready to investigate. The preview ends here.</p>" :
+      harmony && restart ? (state.harmony.fragments ? "Return to the restored garden? You keep the fragment and notes." : "Try the circles again? You keep the crystal and notes.") :
+      garden && won ? "<p>The crystal points beyond the flowers. All three hunters are ready to investigate.</p>" :
       garden && restart ? "Replay Derpy’s encounter? You keep your rooftop notes." :
       machinery && won ? "<p>All three hunters reached the garden walkway. Derpy’s hiding among the plants.</p>" :
       machinery && restart ? "Reset the platform and gate? You’ll restart at the machinery with your rooftop notes." :
@@ -134,13 +138,13 @@ Skyway.createMenus = function(simulation, mobile, sound, proceed) {
       b.onclick=()=>{closeDialog();fn?.()};
       $("actions").append(b);
     }
-    if((home || outside || site || garden) && ((won && !proceed) || which==="pause")) {
+    if(story && ((won && !proceed) || which==="pause")) {
       button("Play Seoul Skyway",()=>{location.search="?skyway"});
     }
     if(won) {
       if(outside) button("Replay opening",()=>{location.search=""});
       button(garden?"Replay garden":machinery?"Replay machinery":site?"Replay site":outside?"Replay rooftops":"Play again",start,!proceed);
-      if(proceed) button(outside?"Enter site":machinery?"Enter garden":"To the crane",proceed,true);
+      if(proceed) button(garden?"Enter clearing":outside?"Enter site":machinery?"Enter garden":"To the crane",proceed,true);
     } else if(restart) {
       button("Cancel");button("Restart",start,true);
     } else {

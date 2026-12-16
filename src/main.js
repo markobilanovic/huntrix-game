@@ -5,7 +5,7 @@ Skyway.app = (() => {
   const {STEP} = Skyway;
   const mobile = Skyway.setupMobile();
   const sound = Skyway.createAudio();
-  const scenes=[Skyway.apartment,Skyway.rooftops,Skyway.site,Skyway.machinery,Skyway.garden];
+  const scenes=[Skyway.apartment,Skyway.rooftops,Skyway.site,Skyway.machinery,Skyway.garden,Skyway.harmony];
   const app={step,render,jumpToScene};
   function jumpToScene(number) {
     const scene=scenes[number-1];
@@ -74,7 +74,8 @@ Skyway.app = (() => {
     requestAnimationFrame(frame);
   }
 
-  load(location.search==="?garden" ? Skyway.garden :
+  load(location.search==="?harmony" ? Skyway.harmony :
+    location.search==="?garden" ? Skyway.garden :
     location.search==="?machinery" ? Skyway.machinery :
     location.search==="?skyway" ? Skyway.tower :
     location.search==="?site" ? Skyway.site :

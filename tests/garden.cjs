@@ -34,7 +34,7 @@ async function run() {
       assert.equal(await page.locator(".health").count(),3);
       assert.equal(await page.isVisible("#skip"),false);
     }
-    await key("Shift+Digit6");
+    await key("Shift+Digit7");
     assert.equal((await play(10,null,"start")).phase,"watch");
     await play(90,"d");
     assert.equal((await play(690,null,"offer")).phase,"wait");
@@ -52,6 +52,12 @@ async function run() {
     }
     assert.equal((await play(1)).won,true);
     assert.equal(await page.innerText("#modalTitle"),"Crystal recovered!");
+    await page.tap("#actions .primary");
+    assert.equal((await play(2)).name,"Restoring harmony");
+    assert.deepEqual(await page.evaluate(()=>{
+      const {harmony,active,notes}=Skyway.app.simulation.world.state;
+      return [harmony.collector,active,notes.length];
+    }),[2,1,1]);
     await key("Shift+Digit1");
     assert.equal(await page.isVisible("dialog"),false);
     await key("p");

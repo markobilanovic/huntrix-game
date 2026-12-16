@@ -28,7 +28,7 @@ The remaining campaign chapters are deliberately not specified in detail. These 
 - [x] 03: Construction site
 - [x] 04: Rooftop machinery
 - [x] 05: Derpy's rooftop garden
-- [ ] 06: Restoring harmony
+- [x] 06: Restoring harmony
 - [ ] 07: Mysterious portal
 
 ## Implementation notes
@@ -85,8 +85,16 @@ The layout uses world coordinates. The crane lowers the suspended deck into the 
 
 - [Start in the garden](../index.html?garden) or enter from Scene 04 with the rooftop note count, selected hunter and shield orientation. A single screen keeps the table, butterfly, companion and secluded path visible. [Backdrop and generation prompt](garden-art.md).
 - Derpy retreats once. The existing lift keys **↑** and **W** are free here, so they double as a contextual interaction near the table. Touch players can tap **Offer ramyeon**. An early offer during the retreat queues once. There is no timer, combat or inventory.
-- Any hunter can walk up to recover the crystal. It stays with the collector and points to the glow. An optional left-side detour reveals a gold note. Restart resets the local note and encounter. All three can backtrack before regrouping at the glow. The preview ends before any barrier, Harmony interaction or portal.
+- Any hunter can walk up to recover the crystal. It stays with the collector and points to the glow. An optional left-side detour reveals a gold note. Restart resets the local note and encounter. All three can backtrack before regrouping at the glow. Choose **Enter clearing** to follow the crystal into Scene 06.
 - All six checks passed. The full quiet suite passed with 27 simulation tests and all Chromium routes. Verified all nine giver and collector combinations, repeated inputs, waiting, switching, backtracking, resets, the Scene 04 handoff and hidden **Shift + 1–5** shortcuts. Reviewed desktop and phone-size frames. Real-time desktop keyboard and emulated touch interaction were tested. Physical phones and other browser engines remain unverified.
+
+### 06 · Restoring harmony
+
+- [Start in the clearing](../index.html?harmony) or use **Shift + 6** for a fresh puzzle. Entering from Scene 05 keeps the crystal with its collector and carries over the notes, selected hunter and shield orientation. Direct starts give Rumi the crystal.
+- The clearing reuses the garden backdrop facing the other way so the path enters from the left. Three wide rings share a level deck. Any hunter can take any ring. Only feet on the deck count. Colour, musical cues, the staff map and the HUD show occupancy.
+- Harmony starts automatically and uses an original three-part phrase on the existing synth. Movement resumes at pickup after 2.8 seconds. Flowers and lanterns brighten, one sky strand mends and four stay broken. Dialogue plays during free movement. The final ripple leaves the clearing playable without opening a portal.
+- Restart before pickup to retry. After pickup, restart returns to the restored garden with one fragment and skips the sequence. As in earlier scenes, the checkpoint lasts only for this run. Reloading or using a scene shortcut starts fresh.
+- All six acceptance checks passed. The full quiet suite passed with 30 simulation tests and all Chromium routes, including earlier scenes and Seoul Skyway. Checked all six placements, leaving and sharing rings, shield passengers, interruption, backtracking, one-time recovery and the Scene 05 handoff. Playtested desktop keyboard and emulated phone touch and inspected the reveal, restoration and ripple. Physical devices and other browser engines remain unverified.
 
 ## Progress tracking rules
 

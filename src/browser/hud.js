@@ -22,14 +22,18 @@ Skyway.createHUD = function(simulation) {
 
   const home=tower===Skyway.apartment;
   const outside=tower===Skyway.rooftops;
-  const {site,garden}=simulation;
+  const {site,garden,harmony}=simulation;
   const offer=$("offer");
   offer.hidden=true;
   offer.onclick=garden ? ()=>simulation.press("ArrowUp") : null;
-  if(home || outside || site || garden) {
+  if(home || outside || site || garden || harmony) {
     document.title="HUNTR/X • Shattered Harmony";
     rightHUD.hidden=home;
-    if(garden) {
+    if(harmony) {
+      document.querySelector(".stage").setAttribute("aria-label",tower.decks[0].name);
+      $("game").setAttribute("aria-label","Stand one hunter on each of the three circles. Press Q for a hint.");
+      $("safe").parentElement.title="Voices in harmony";
+    } else if(garden) {
       document.querySelector(".stage").setAttribute("aria-label",tower.decks[0].name);
       $("game").setAttribute("aria-label","Catch up with Derpy. Press Q for a hint.");
       $("safe").parentElement.title="Hunters by the purple glow";
@@ -65,18 +69,23 @@ Skyway.createHUD = function(simulation) {
       } else $("place").textContent=!s.clear?"Unstable scaffold →":s.powered?"Power surge →":
         s.boards?"Maintenance passage →":!s.opening?"Locked gate →":"Meet at the crane →";
     }
+    if(harmony) {
+      const h=state.harmony;
+      $("place").textContent=h.ripple?"A ripple in the garden":h.fragments?"Fragment recovered!":
+        harmony.busy()?"HUNTR/X Harmony":"One per circle";
+    }
     if(garden) {
       const g=state.garden;
       $("place").textContent=g.phase==="recovered"?"Follow the glow →":
         g.phase==="loose"?"Pick up the crystal":g.offered?"Dinner time!":
         g.phase==="wait"?"Distract Derpy":"Catch up with Derpy";
     }
-    if(outside || site || garden) {
+    if(outside || site || garden || harmony) {
       $("notes").parentElement.hidden=!state.notes.length;
       const b=state.bridge;
       $("notes").textContent=state.notes.filter(n=>n.taken).length;
       $("noteTotal").textContent="/ "+state.notes.length;
-      $("safe").textContent=(b || state.site || state.garden).ready;
+      $("safe").textContent=(b || state.site || state.garden || state.harmony).ready;
       if(b?.moving) $("place").textContent="Bridge extending…";
       else if(b?.progress===1) $("place").textContent="Regroup at the fence →";
     }
@@ -133,7 +142,7 @@ Skyway.createHUD = function(simulation) {
     combatHUD();
     actionHUD();
     const deck=currentDeck(), p=state.team[state.active];
-    if(home || outside || site || garden) storyHUD();
+    if(home || outside || site || garden || harmony) storyHUD();
     else towerHUD(deck,p);
     cards.forEach((el,i)=>{
       el.classList.toggle("selected",i===state.active);
