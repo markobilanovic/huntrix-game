@@ -60,12 +60,14 @@ async function run() {
     const end=await play("Digit3 toCrane");
     assert.ok(end.won && end.site.ready===3);
     assert.deepEqual(end.hp,[3,3,3]);
-    assert.match(await page.innerText("#copy"),/preview ends/);
+    assert.equal(await page.innerText("#modalTitle"),"At the crane!");
     await page.evaluate(()=>document.querySelector("#actions .primary").click());
+    assert.equal(await page.innerText("#place"),"Blocked passage →");
+    assert.equal(await page.evaluate(()=>Skyway.app.simulation.world.tower===Skyway.machinery),true);
     assert.equal(await page.innerText("#notes"),"1");
     assert.equal(await page.innerText("#safe"),"0");
     assert.deepEqual(errors,[]);
-    console.log("Construction site entry, hazards, gate, regroup and replay passed.");
+    console.log("Construction site entry, hazards, gate, regroup and crane handoff passed.");
   } finally {
     await browser.close();
   }

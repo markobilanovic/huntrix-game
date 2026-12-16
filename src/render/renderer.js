@@ -19,7 +19,7 @@ Skyway.createRenderer = function(world, canvas) {
 
   const terrace = tower===Skyway.rooftops ? Skyway.createTerraceView(world,drawing,roof) : null;
 
-  const site = tower===Skyway.site ? Skyway.createSiteView(world,drawing) : null;
+  const site = tower===Skyway.site || tower.crane ? Skyway.createSiteView(world,drawing) : null;
 
   let motes=[], rings=[];
   function reset() {

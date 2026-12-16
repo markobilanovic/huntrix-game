@@ -3,7 +3,7 @@
 Skyway.createSiteView = function(world,drawing) {
   const {state,tower}=world;
   const {ctx,rect,oval,poly,star,glow,tag,ring}=drawing;
-  const {debris,guard,device,boards,gate,target}=tower;
+  const {debris,guard,device,boards,gate}=tower;
   const {sin,PI}=Math;
   const {fox,crystal}=Skyway.createCompanion(state,drawing);
   const ink="#140e29",steel="#50446e",edge="#968bc2",gold="#ffb34e";
@@ -55,8 +55,10 @@ Skyway.createSiteView = function(world,drawing) {
     lamp(6,-30,"#ff625d");
     ctx.restore();
   }
-  function walkway() {
-    for(let n=0;n<tower.width;n+=68) {
+  function walkway(start=0,end=tower.width) {
+    ctx.save();
+    ctx.beginPath();ctx.rect(start,188,end-start,60);ctx.clip();
+    for(let n=start;n<end;n+=68) {
       line([n,188,n+68,246,n,246,n+68,188],ink,5);
       rect(n,188,7,65,ink);rect(n+1,190,2,65,steel);
       rect(n,188,67,7,"#854657");
@@ -66,6 +68,7 @@ Skyway.createSiteView = function(world,drawing) {
     }
     beam(0,195,tower.width);
     beam(0,228,tower.width);
+    ctx.restore();
   }
   function supplies(x) {
     for(let n=0;n<6;n++) {
@@ -76,7 +79,7 @@ Skyway.createSiteView = function(world,drawing) {
     for(const dx of [16,50]) rect(x+dx,152,3,36,steel);
   }
   function dropZone(s) {
-    const x=debris, warning=!s.clear && s.dropIn<.85;
+    const x=debris, warning=!(tower.crane && s.boards) && !s.clear && s.dropIn<.85;
     const y=68+(warning?sin(state.time*36)*2:0);
     const safe=s.clear || s.covered;
     const c=safe?mint:gold;
@@ -89,7 +92,7 @@ Skyway.createSiteView = function(world,drawing) {
       stripes(a-7,177,15);
       rect(a-7,186,15,2,c);
     }
-    for(let i=0;i<2;i++) {
+    for(let i=0;i<(tower.crane?1:2);i++) {
       const a=x+38+i*12;
       oval(a,117,5,5,ink);
       oval(a,117,3,3,s.clear || state.team[i].x>=debris+36?mint:Skyway.colors[i]);
@@ -131,14 +134,18 @@ Skyway.createSiteView = function(world,drawing) {
     glow(x,166,27,c+"97");
     star(x,166,8+sin(state.time*5)*2,c);
     star(x,166,4,"#fff");
-    rect(326,148,7,40,ink);
-    stripes(322,145,15);
-    rect(327,155,3,30,steel);
-    lamp(329,141,s.guarding?mint:gold);
+    if(tower.crane && s.hoist<1) return;
+    const screen=tower.crane?.screen ?? 329;
+    if(!tower.crane) {
+      rect(screen-3,148,7,40,ink);
+      stripes(screen-7,145,15);
+      rect(screen-2,155,3,30,steel);
+      lamp(screen,141,s.guarding?mint:gold);
+    }
     arrowPad(guard-53,38,s.guarding?pink:edge);arrowPad(guard,40,mint);
     line([guard+11,125,guard+19,132,guard+19,154,guard+11,161],mint,2);
     if(s.clear && s.boltIn<.85) {
-      for(let i=336;i<x-15;i+=10) rect(i,165,6,1.5,"#fa96ff");
+      for(let i=screen+7;i<x-15;i+=10) rect(i,165,6,1.5,"#fa96ff");
       ring(x,166,12+s.boltIn*19,"#fcc2ff",1.4);
     }
     if(s.bolt) {
@@ -163,18 +170,20 @@ Skyway.createSiteView = function(world,drawing) {
   }
   function shutter(s) {
     const x=gate,c=s.opening?mint:pink;
+    const target=tower.crane?device:tower.target;
     const cable=[x,84,x,62,target,62,target,166];
     line(cable,ink,5);line(cable,c,1.6);
-    for(let n=0;n<4;n++) rect(x+14+n*29,59,4,7,steel);
+    for(let n=0;n<4;n++) rect(tower.crane ? x+(target-x)*(n+1)/5 : x+14+n*29,59,4,7,steel);
     // A firing slot through the closed shutter lines up with Mira's stars.
     const y=188-s.gate*104;
     for(let a=y-10;a>88;a-=10) {
-      if(a>y-35 && a<y-15) continue;
+      if(!tower.crane && a>y-35 && a<y-15) continue;
       rect(x-15,a,30,9,steel);rect(x-15,a,30,2,edge);
     }
     if(s.gate<1) stripes(x-16,y-10,32);
     beam(x-23,81,46);lamp(x,86,c);
     for(const a of [x-18,x+15]) rect(a,90,3,98,edge);
+    if(tower.crane) return;
     if(!s.opening) {
       arrowPad(x-49,66,pink);
       for(let a=x-13;a<target-15;a+=9) rect(a,165,4,1.5,pink);
@@ -200,10 +209,15 @@ Skyway.createSiteView = function(world,drawing) {
     }
   }
 
+  const machinery=tower.crane && Skyway.createMachineryView(world,drawing,{
+    line,beam,stripes,lamp,scaffold,walkway,supplies,dropZone,emitter,barricade,shutter,fox,crystal
+  });
+
   return function drawSite() {
     const s=state.site;
     Skyway.drawBrokenSky(state,drawing);
     rect(state.camera,0,540,240,"#181b4660");
+    if(machinery) return machinery(s);
     crane(628,75,.64);
     for(const x of [-36,80,291,492,764,969]) scaffold(x,18,3);
     for(const x of [0,343,746]) {

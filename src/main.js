@@ -37,7 +37,8 @@ Skyway.app = (() => {
     app.simulation=simulation;
     renderer = Skyway.createRenderer(simulation.world, document.getElementById("game"));
     hud = Skyway.createHUD(simulation);
-    app.menus = Skyway.createMenus(simulation, mobile, sound, ()=>load(Skyway.site,simulation.world.state));
+    const next=level===Skyway.rooftops ? Skyway.site : level===Skyway.site ? Skyway.machinery : null;
+    app.menus = Skyway.createMenus(simulation, mobile, sound, next && (()=>load(next,simulation.world.state)));
     simulation.start(arrival);
   }
 
@@ -65,7 +66,8 @@ Skyway.app = (() => {
     requestAnimationFrame(frame);
   }
 
-  load(location.search==="?skyway" ? Skyway.tower :
+  load(location.search==="?machinery" ? Skyway.machinery :
+    location.search==="?skyway" ? Skyway.tower :
     location.search==="?site" ? Skyway.site :
     location.search==="?rooftops" ? Skyway.rooftops : Skyway.apartment);
   requestAnimationFrame(frame);

@@ -555,3 +555,181 @@ test("the firing mark is exposed without Zoey and safe behind her front shield",
   hold("Space",120);
   assert.ok(!s.site.powered);
 });
+
+function machinery() {
+  const game=session(Skyway.machinery);
+  const {state:s,tower}=game.world;
+  const walk=(ticks,code="KeyD")=>{
+    if(code) game.press(code);
+    for(let i=0;i<ticks;i++) game.step();
+    game.clearInput();
+  };
+  function access() {
+    game.pass(1);
+    walk(110);
+    walk(48,"KeyE");
+    assert.ok(!s.site.boards);
+    game.pass(2);
+    walk(340);
+    walk(300,"Space");
+    assert.ok(s.site.covered);
+    game.pass(0);
+    walk(560);
+    assert.ok(s.site.clear && !s.site.hoist);
+  }
+  function dock() {
+    access();
+    walk(120,"Space");
+    assert.ok(s.site.lowering);
+    game.pass(2);
+    walk(240,null);
+    assert.equal(s.site.hoist,1);
+  }
+  return {game,s,tower,walk,access,dock};
+}
+
+test("machinery rejects wrong-order attacks, jumps and lifts until the lane is protected",()=>{
+  const {game,s,tower,walk}=machinery();
+  const [rumi,mira,zoey]=s.team;
+  walk(120);
+  game.press("Space");
+  walk(130);
+  assert.ok(rumi.x<tower.boards && rumi.floor);
+  game.pass(1);
+  walk(160,"Space");
+  assert.ok(s.site.boards);
+  walk(120);
+  walk(60,"KeyE");
+  walk(450);
+  assert.ok(mira.x<tower.debris);
+  game.pass(0);
+  game.press("Space");
+  walk(200);
+  assert.ok(rumi.x<tower.debris && !s.site.clear);
+  game.pass(2);
+  walk(420);
+  assert.ok(!s.site.caught && zoey.hp<3);
+  walk(300,"Space");
+  assert.ok(s.site.covered);
+  game.pass(1);
+  walk(600);
+  walk(220,"Space");
+  assert.ok(s.site.powered && !s.site.clear && !s.site.hoist);
+  game.pass(0);
+  walk(550);
+  game.pass(2);
+  walk(290);
+  assert.ok(zoey.x+Skyway.LIFT_WIDTH/2<game.world.ledges[0].x);
+  assert.equal(s.site.hoist,0);
+});
+
+test("booth accepts early or stationary jumps and docks once without stranding anyone",()=>{
+  for(const offset of [0,100]) {
+    const {game,s,tower,walk,access}=machinery();
+    access();
+    const [rumi,mira,zoey]=s.team;
+    if(offset) walk(offset,"KeyA");
+    game.press("Space");
+    walk(110,offset?"KeyD":null);
+    assert.equal(rumi.floor,game.world.ledges[0]);
+    assert.ok(s.site.hoist>0 && s.site.hoist<1);
+    game.pass(1);
+    walk(100);
+    assert.ok(mira.x<tower.crane.left && zoey.x===tower.debris);
+    assert.equal(game.world.decks[0].w,tower.crane.left);
+    walk(150,null);
+    assert.equal(game.world.decks[0].w,tower.width);
+    game.pass(0);
+    walk(70,"KeyE");
+    assert.equal(rumi.floor,game.world.decks[0]);
+    walk(125,"Space");
+    assert.ok(!s.site.lowering && s.site.hoist===1);
+    walk(250,"KeyA");
+    assert.ok(rumi.floor && rumi.x<tower.debris);
+  }
+});
+
+test("machinery retries, preserves switches and shots in flight, and needs the whole team",()=>{
+  const {game,s,tower,walk,dock}=machinery();
+  dock();
+  const [rumi,mira,zoey]=s.team;
+  walk(570);
+  assert.ok(s.overhead && !s.site.guarding && zoey.hp<3);
+  game.press("Space");
+  walk(310,"KeyE");
+  assert.ok(!s.site.guarding);
+  walk(300,"KeyE");
+  assert.ok(s.site.guarding);
+  game.pass(1);
+  walk(390);
+  assert.ok(mira.x<tower.crane.screen);
+  walk(200,"Space");
+  assert.ok(s.site.powered);
+  walk(120);
+  assert.ok(mira.x>tower.crane.left && mira.x<zoey.x);
+  walk(2,"Space");
+  game.pass(0);
+  walk(80,null);
+  assert.ok(!s.site.powered && s.site.gate>0 && s.site.gate<1);
+  walk(70,"KeyE");
+  walk(650);
+  assert.equal(s.site.gate,1);
+  assert.ok(rumi.x>=tower.exitX && s.site.ready===1);
+  game.pass(1);
+  walk(600);
+  walk(750,"KeyA");
+  assert.equal(s.site.ready,1);
+  game.pass(2);
+  walk(550);
+  assert.ok(!s.won && s.site.ready===2);
+  game.pass(1);
+  walk(800);
+  assert.ok(s.won && s.site.ready===3);
+  game.start();
+  assert.ok(!s.won && s.site.boards && !s.site.hoist && s.site.powered && !s.site.gate);
+  assert.equal(game.world.decks[0].w,tower.crane.left);
+});
+
+test("restarting mid-lower restores the local checkpoint and retained rooftop tally",()=>{
+  const {game,s,walk,access}=machinery();
+  game.start({notes:[{taken:true},{taken:false}],active:0});
+  access();
+  walk(120,"Space");
+  assert.ok(s.site.lowering);
+  game.start();
+  assert.ok(!s.site.lowering && !s.site.hoist && !s.site.caught && !s.overhead);
+  assert.ok(s.notes.length===2 && s.notes[0].taken && !s.notes[1].taken);
+  access();
+  walk(125,"Space");
+  walk(60,"KeyE");
+  walk(150,null);
+  assert.ok(s.site.hoist===1 && s.team[0].floor===game.world.decks[0]);
+});
+
+test("a missed booth approach and depleted hearts leave the crane route usable",()=>{
+  const {game,s,walk,access}=machinery();
+  access();
+  const [rumi,,zoey]=s.team;
+  walk(126,"KeyA");
+  walk(125,"Space");
+  assert.equal(rumi.floor,game.world.decks[0]);
+  assert.ok(!s.site.hoist && s.site.clear);
+  walk(200);
+  walk(330,"Space");
+  game.pass(2);
+  walk(370);
+  let tookDamage=false;
+  for(let n=0;n<950;n++) {
+    game.step();
+    if(zoey.hp<3) tookDamage=true;
+    if(tookDamage && zoey.hp===3) break;
+  }
+  assert.ok(tookDamage && zoey.hp===3 && s.site.hoist===1 && !s.site.boards);
+  game.press("Space");
+  walk(320);
+  assert.ok(s.site.guarding);
+  game.pass(1);
+  walk(580);
+  walk(180,"Space");
+  assert.ok(s.site.gate===1);
+});

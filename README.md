@@ -19,7 +19,7 @@ With Rumi, hold right at the edge and jump. Keep moving right onto the amber flo
 
 ### The construction site
 
-[Start at the site](index.html?site) to play Scene 03 directly. Entering from the rooftops keeps the note count and Zoey’s shield position. Follow the work lights through the unfinished building and bring all three hunters to the crane. The preview ends there. Use **Q** or the light bulb for a hint about the current obstacle.
+[Start at the site](index.html?site) to play Scene 03 directly. Entering from the rooftops keeps the note count and Zoey’s shield position. Follow the work lights through the unfinished building, bring all three hunters together and choose **To the crane**. Use **Q** or the light bulb for a hint about the current obstacle.
 
 <details>
 <summary>Construction site hints</summary>
@@ -27,6 +27,20 @@ With Rumi, hold right at the edge and jump. Keep moving right onto the amber flo
 1. Move Zoey right under the shaking beam and raise her shield. Once she catches debris, leave her there and walk Rumi and Mira through. When both lamps turn green, Zoey can leave.
 2. Lower Zoey’s shield, face right and walk to the cyan marks. Block a purple shot. Switch to Mira, walk to the pink marks behind Zoey and fire right at the device.
 3. Kick the cracked boards up close with Mira. Walk to the next pink arrows and fire right through the slot at the distant target. Bring everyone through the open gate.
+
+</details>
+
+### Rooftop machinery
+
+[Start at the crane](index.html?machinery) to play Scene 04 directly. Lower the suspended platform and get everyone through the gate. Follow the amber lights from the booth to the hoist and the pink cable from the device to the gate. Restart retries this scene and keeps any notes brought from the rooftops.
+
+<details>
+<summary>Machinery hints</summary>
+
+1. Kick the boards with Mira. Walk Zoey under the shaking beam, raise her shield and wait for it to catch debris.
+2. Switch to Rumi. Walk right until she stops under the booth and jump straight up. The deck stays down once the lights turn green.
+3. Bring Zoey onto the deck. Face right with the shield in front at the cyan marks. When the target turns pink, leave Zoey there and walk Mira onto the pink marks. Fire right.
+4. Rumi can walk off the booth or drop through it. Bring all three hunters to the garden entrance to finish the preview.
 
 </details>
 
@@ -93,8 +107,8 @@ npx playwright install chromium
 npm test
 ```
 
-- `npm run test:unit` runs the simulation in Node with no browser or installed packages. It checks all three story scenes, both shields, attacks, recovery, switching, backtracking, independent sessions and the original tower.
-- `npm run test:browser` opens the local HTML file in Chromium. It checks story progression, keyboard and touch controls, the complete construction route, a Skyway playthrough with patrols active, replay, mobile layouts, rotation fallback and menus.
+- `npm run test:unit` runs the simulation in Node with no browser or installed packages. It checks all four story scenes, both shields, attacks, recovery, switching, backtracking, independent sessions and the original tower.
+- `npm run test:browser` opens the local HTML file in Chromium. It checks story progression, keyboard and touch controls, the construction and crane routes, a Skyway playthrough with patrols active, replay, mobile layouts, rotation fallback and menus.
 - GitHub Actions runs both suites for pull requests and pushes to `main`.
 
 For shorter test output during development, use the quiet runner. It prints one line on success. On failure it prints a short excerpt and the path to a temporary log, then exits with a nonzero status.
@@ -102,7 +116,7 @@ For shorter test output during development, use the quiet runner. It prints one 
 | Command | Coverage |
 | --- | --- |
 | `npm run -s test:quiet -- unit` | Simulation only, without Chromium |
-| `npm run -s test:quiet -- progression` | Simulation plus the apartment, rooftop and construction browser routes |
+| `npm run -s test:quiet -- progression` | Simulation plus all four story browser routes |
 | `npm run -s test:quiet -- story` | Story browser routes only |
 | `npm run -s test:quiet -- browser` | All browser checks |
 | `npm run -s test:quiet` | Full `npm test` suite |
@@ -116,6 +130,7 @@ Add future story browser routes to `test:story` in `package.json` so the progres
 | Apartment story, staging and effects | [core/apartment.js](src/core/apartment.js) and [render/apartment.js](src/render/apartment.js) |
 | Rooftop route, bridge, notes and fence | [core/rooftops.js](src/core/rooftops.js) and [render/rooftops.js](src/render/rooftops.js) |
 | Construction hazards, obstacles and gate | [core/site.js](src/core/site.js) and [render/site.js](src/render/site.js) |
+| Crane controls, platform and garden threshold | [core/machinery.js](src/core/machinery.js) and [render/machinery.js](src/render/machinery.js) |
 | Tower layout, notes, ledges, seals and patrols | [levels.js](src/core/levels.js) |
 | Floor geometry, camera and world queries | [world.js](src/core/world.js) |
 | Hunter actions, movement and progression | [simulation.js](src/core/simulation.js) |

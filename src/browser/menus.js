@@ -1,6 +1,6 @@
 "use strict";
 
-Skyway.createMenus = function(simulation, mobile, sound, enterSite) {
+Skyway.createMenus = function(simulation, mobile, sound, proceed) {
   const {names, colors} = Skyway;
   const {world, start, clearInput} = simulation;
   const {state, tower, currentDeck, currentLock, summit} = world;
@@ -9,6 +9,7 @@ Skyway.createMenus = function(simulation, mobile, sound, enterSite) {
   const home=tower===Skyway.apartment;
   const outside=tower===Skyway.rooftops;
   const site=simulation.site;
+  const machinery=!!tower.crane;
   let mode="";
   const $ = id => document.getElementById(id);
 
@@ -81,7 +82,8 @@ Skyway.createMenus = function(simulation, mobile, sound, enterSite) {
       const actions=mobile ? "Try Jump, Fire and Kick, or Raise and Turn with the action buttons." :
         "Space lets Rumi jump, Mira fire or Zoey raise and lower her shield. E lets Mira kick or Zoey turn.";
       return "<p>"+move+" Switch on the floor or on Zoey’s shield.</p><p>"+actions+
-        (site ? "</p><p>Use both shield positions and Mira’s attacks. Park a hunter in place by switching to another. Bring everyone to the crane.</p>" :
+        (machinery ? "</p><p>Lower the platform and bring everyone to the garden entrance. Switch hunters to leave a shield in place. Use Hint for the current obstacle.</p>" :
+          site ? "</p><p>Use both shield positions and Mira’s attacks. Park a hunter in place by switching to another. Bring everyone to the crane.</p>" :
           outside ? "</p><p>Bring all three hunters to the fence. Gold notes are optional. A missed jump returns you to safety.</p>" :
           "</p><p>Pause near the stove or poster to chat. Walk right to the window to start the story. Use Skip or Enter to skip it.</p>");
     }
@@ -109,9 +111,11 @@ Skyway.createMenus = function(simulation, mobile, sound, enterSite) {
     const help=which==="help"||which==="hint", won=which==="won", restart=which==="restart";
     dialog.querySelector(".close").hidden=won;
     $("eyebrow").textContent=home || outside || site ? "Chapter 1  /  "+tower.name : tower.name+"  /  Floor "+(currentDeck().deck+1);
-    $("modalTitle").textContent=which==="hint"?currentDeck().name:help?"How to play":won?(site?"At the crane!":outside?"Team reunited!":"Summit cleared!"):restart?"Restart level?":"Paused";
+    $("modalTitle").textContent=which==="hint"?currentDeck().name:help?"How to play":won?(machinery?"Garden entrance":site?"At the crane!":outside?"Team reunited!":"Summit cleared!"):restart?"Restart level?":"Paused";
     $("copy").innerHTML=which==="hint"?hint():help?helpText() :
-      site && won ? "<p>All three hunters made it through the construction site. Derpy ran ahead to the crane. The preview ends here.</p>" :
+      machinery && won ? "<p>All three hunters reached the garden walkway. Derpy’s hiding among the plants. The preview ends here.</p>" :
+      machinery && restart ? "Reset the platform and gate? You’ll restart at the machinery with your rooftop notes." :
+      site && won ? "<p>All three hunters made it through the construction site. Derpy ran ahead to the crane.</p>" :
       site && restart ? "Restart at the fence? This resets the equipment and obstacles. You keep your rooftop notes." :
       outside && won ? "<p>All three hunters reached the fence. Derpy slipped into the construction site.</p><p>Gold notes collected · "+state.notes.filter(n=>n.taken).length+" / "+state.notes.length+"</p>" :
       outside && restart ? "Restart on the terrace? This resets the bridge and both notes." :
@@ -126,13 +130,13 @@ Skyway.createMenus = function(simulation, mobile, sound, enterSite) {
       b.onclick=()=>{closeDialog();fn?.()};
       $("actions").append(b);
     }
-    if((home || outside || site) && ((won && !outside) || which==="pause")) {
+    if((home || outside || site) && ((won && !proceed) || which==="pause")) {
       button("Play Seoul Skyway",()=>{location.search="?skyway"});
     }
     if(won) {
       if(outside) button("Replay opening",()=>{location.search=""});
-      button(site?"Replay site":outside?"Replay rooftops":"Play again",start,!outside);
-      if(outside) button("Enter site",enterSite,true);
+      button(machinery?"Replay machinery":site?"Replay site":outside?"Replay rooftops":"Play again",start,!proceed);
+      if(proceed) button(outside?"Enter site":"To the crane",proceed,true);
     } else if(restart) {
       button("Cancel");button("Restart",start,true);
     } else {

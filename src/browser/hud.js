@@ -27,9 +27,10 @@ Skyway.createHUD = function(simulation) {
     document.title="HUNTR/X • Shattered Harmony";
     rightHUD.hidden=home;
     if(site) {
-      document.querySelector(".stage").setAttribute("aria-label","Construction site");
-      $("game").setAttribute("aria-label","Bring all three hunters to the crane. Press Q for a hint.");
-      $("safe").parentElement.title="Hunters at the crane";
+      const destination=tower.crane?"garden entrance":"crane";
+      document.querySelector(".stage").setAttribute("aria-label",tower.decks[0].name);
+      $("game").setAttribute("aria-label","Bring all three hunters to the "+destination+". Press Q for a hint.");
+      $("safe").parentElement.title="Hunters at the "+destination;
     } else if(outside) {
       document.querySelector(".stage").setAttribute("aria-label","Seoul rooftops");
       $("game").setAttribute("aria-label","Follow Derpy. Bring all three hunters to the fence on the right. Press H for help.");
@@ -50,7 +51,11 @@ Skyway.createHUD = function(simulation) {
     $("place").textContent=follow ? "Follow Derpy! →" : currentDeck().name;
     if(site) {
       const s=state.site;
-      $("place").textContent=!s.clear?"Unstable scaffold →":s.powered?"Power surge →":
+      if(tower.crane) {
+        $("place").textContent=s.boards?"Blocked passage →":!s.clear?"Unstable scaffold →":
+          s.lowering?"Lowering platform…":s.hoist<1?"Crane controls ↑":
+          s.powered?"Power surge →":"Garden entrance →";
+      } else $("place").textContent=!s.clear?"Unstable scaffold →":s.powered?"Power surge →":
         s.boards?"Maintenance passage →":!s.opening?"Locked gate →":"Meet at the crane →";
       $("notes").parentElement.hidden=!state.notes.length;
     }

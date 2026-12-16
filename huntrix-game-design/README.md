@@ -26,7 +26,7 @@ The remaining campaign chapters are deliberately not specified in detail. These 
 - [x] 01: Opening apartment
 - [x] 02: Seoul rooftops
 - [x] 03: Construction site
-- [ ] 04: Rooftop machinery
+- [x] 04: Rooftop machinery
 - [ ] 05: Derpy's rooftop garden
 - [ ] 06: Restoring harmony
 - [ ] 07: Mysterious portal
@@ -59,8 +59,27 @@ Keep these notes concise and organised by scene.
 - [Start at the site](../index.html?site) or enter from the rooftop fence. The group arrives on foot with the selected hunter, shield position and rooftop note count. Site restarts retain that count. Direct entry has no prior notes.
 - The scaffold shakes and sheds dust before each drop. Zoey’s existing 62-unit raised shield covers one debris lane. After she catches rubble, park her there. Both teammates can walk through independently. The scaffold settles when both reach safety, letting Zoey leave last.
 - The horizontal device warns with a dashed line. A front block exposes the device while Zoey guards the cyan marks. Mira can fire from behind her. The pink firing mark is exposed if Zoey turns away. Safe waiting stops prevent accidental entry, avoiding a timed dash. Hits use the existing hearts and recovery rules.
-- Mira kicks the boards within her normal 38-unit reach. Her stars travel through the gate slot to the wired target. Equipment stays off, boards stay broken and the shutter finishes opening across switches. The crane, suspended platform and Derpy are a visual preview only. The scene ends when all three regroup.
+- Mira kicks the boards within her normal 38-unit reach. Her stars travel through the gate slot to the wired target. Equipment stays off, boards stay broken and the shutter finishes opening across switches. When everyone regroups, choose **To the crane** to enter Scene 04.
 - Verified all six acceptance checks. All 19 simulation tests and the Chromium suites passed, including failed attempts, backtracking, replay and earlier scenes. Reviewed hazard warnings, shield coverage, the gate animation and crane at phone size. Touch testing covered entry and raising the shield via the prior scene. The full site route used simulated time and game inputs. Physical phones and other browser engines remain untested.
+
+### 04 · Rooftop machinery
+
+The layout uses world coordinates. The crane lowers the suspended deck into the gap, placing the guard and firing marks in line with the device.
+
+```text
+                               booth 437–553     hoist
+ y147                         ┌────────────┐      ↓
+ y188 ── boards ── debris ────┴────────────┴─┐                ┌── device ─ gate ─ walkway
+           202      329                     566  636   689  742   814     882     996
+                                                 fire  guard
+```
+
+- [Start at the crane](../index.html?machinery) or continue from the construction site with the selected hunter, shield orientation and rooftop tally. Restart resets only the machinery scene and keeps the tally.
+- Mira’s kick opens the maintenance path. To shorten the repeated debris challenge, only Rumi needs to cross under Zoey’s overhead cover. The scaffold then stabilises. Rumi rises 52.3 units and travels 76.5 before landing on the 41-unit booth. Jumping in place at the stop also works.
+- Landing in the booth automatically lowers the platform over 1.65 seconds. It locks into the floor before anyone can board, keeping the return path safe. The 176-unit gap exceeds Rumi’s 104.5-unit level jump. The screen blocks shots from the near roof. Zoey blocks a bolt on the deck, then Mira fires from behind her at the exposed device. Disabling it raises the wired gate.
+- The motor pulses fade as the gate opens. Derpy and the plants mark the endpoint. The garden encounter and Harmony sequence remain out of scope.
+- All six acceptance checks passed. The quiet full suite passed with 24 simulation tests and all Chromium routes. Checks included failed approaches, wrong-order attacks, lost cover, heart recovery, switching during motion, repeat activation, leaving teammates behind, backtracking, restart and replay. Reviewed phone-size frames of the booth, moving platform, firing lane and entrance.
+- The Scene 04 browser route used keyboard events and a fixed simulation clock in a mobile viewport. Physical devices, touch-only completion of this scene, other browser engines and audio quality remain unverified.
 
 ## Progress tracking rules
 

@@ -12,6 +12,8 @@ Skyway.createSite = function(world,effects,clearInput) {
   const {debris,guard,device,boards,gate,target}=tower;
   const floor=decks[0].y;
   const {burst,wave,tune,onChange}=effects;
+  const crane=tower.crane && Skyway.createCrane(world,effects,say);
+  const boltEnd=crane ? tower.crane.screen+9 : 335;
   let notes=[];
 
   function reset(arrival) {
@@ -23,6 +25,7 @@ Skyway.createSite = function(world,effects,clearInput) {
       powered:true,boards:true,opening:false,gate:0,ready:0,derpy:null,
       get covered() { return covered() },
       get guarding() { return guarding() }};
+    crane?.reset(state.site);
   }
 
   function say(speaker,text) {
@@ -44,6 +47,8 @@ Skyway.createSite = function(world,effects,clearInput) {
   // when a shield is lowered or turned while someone is in the passage.
   function limit(p) {
     const s=state.site, zoey=p===state.team[2];
+    const craneStop=crane?.limit(p);
+    if(craneStop!=null) return craneStop;
     if(!s.clear) {
       if(zoey) return debris;
       if(!covered()) return Math.max(p.x,debris-41);
@@ -52,7 +57,7 @@ Skyway.createSite = function(world,effects,clearInput) {
       if(zoey) return guard;
       // The screened bay is safe even when the shield turns away. Only
       // advance into the line of fire once Zoey intercepts the first bolt.
-      const stop=(guarding() ? guard-53 : guard-125) - (p===state.team[0]?34:0);
+      const stop=(guarding() ? guard-53 : boltEnd-25) - (p===state.team[0]?34:0);
       return Math.max(p.x,stop);
     }
     if(s.boards) return boards-20;
@@ -64,7 +69,7 @@ Skyway.createSite = function(world,effects,clearInput) {
     const s=state.site;
     if(!s.boards || !inReach(boards,floor-21)) return;
     s.boards=false;
-    s.reply=state.time+2.1;
+    if(!crane) s.reply=state.time+2.1;
     burst(boards,floor-19,"#ffb86a",30);
     wave(boards,floor-20,"#ff81af",35);
     tune([196,392,784]);
@@ -74,18 +79,21 @@ Skyway.createSite = function(world,effects,clearInput) {
   function hit(shot) {
     const s=state.site;
     if(shot.vx<=0) return false;
+    if(crane?.intercept(shot)) return true;
     const at=x=>Math.abs(x-shot.x)<10 && Math.abs(shot.y-floor+22)<13;
     if(s.powered && at(device)) {
       if(guarding()) {
+        if(crane) s.opening=true;
         s.powered=false;
         s.bolt=null;
         burst(device,floor-22,"#81ffec",30);
         wave(device,floor-22,"#64fff0",38);
         tune([784,659,988]);
-        say(1,"Power’s off. We’re clear!");
+        say(1,crane?"Gate’s opening! Come on!":"Power’s off. We’re clear!");
       } else burst(device-9,floor-22,"#ce80ff",6);
       return true;
     }
+    if(crane) return false;
     if(s.boards && at(boards)) {
       burst(boards-8,floor-22,"#ffbf7a",5);
       return true;
@@ -111,6 +119,8 @@ Skyway.createSite = function(world,effects,clearInput) {
       s.reply=null;
       say(2,"You say that like it’s a good thing.");
     }
+    crane?.advance(s,dt);
+    if(crane && s.boards) return;
     if(!s.clear) {
       s.dropIn-=dt;
       if(s.dropIn<=0) {
@@ -130,7 +140,7 @@ Skyway.createSite = function(world,effects,clearInput) {
           } else if(!blocked) burst(debris,Math.min(floor,rock.y),"#f9bf7e",9);
         }
       }
-    } else if(s.powered) {
+    } else if(s.powered && (!crane || s.hoist===1)) {
       s.boltIn-=dt;
       if(s.boltIn<=0) {
         s.boltIn=2.15;
@@ -140,8 +150,12 @@ Skyway.createSite = function(world,effects,clearInput) {
       if(bolt) {
         bolt.x+=bolt.vx*dt;
         const blocked=combat.shieldBlocks(bolt);
-        if(bolt.x<335 || combat.enemyHit(bolt,p)) {
+        if(bolt.x<boltEnd || combat.enemyHit(bolt,p)) {
           s.bolt=null;
+          if(crane && blocked && state.team[2].x<guard-26 && !s.prompted) {
+            s.prompted=true;
+            say(2,"I’ll move up to the cyan marks.");
+          }
           if(blocked && state.team[2].x>=guard-26 && !s.blocked) {
             s.blocked=true;
             tune([659,988]);
@@ -161,13 +175,15 @@ Skyway.createSite = function(world,effects,clearInput) {
 
   function visit(p) {
     const s=state.site;
-    if(!s.clear && covered() && state.team.slice(0,2).every(member=>member.x>=debris+36 && member.floor)) {
+    if(!s.clear && covered() && state.team.slice(0,crane?1:2).every(member=>member.x>=debris+36 && member.floor)) {
       s.clear=true;
       s.rock=null;
       wave(debris,floor-48,"#74ffed",30);
       tune([523,659,784]);
-      say(1,"Best umbrella ever.");
+      if(crane) onChange();
+      else say(1,"Best umbrella ever.");
     }
+    crane?.visit(p);
     if(!s.powered && s.boards && !s.spoken && p.x>=boards-88) {
       s.spoken=true;
       say(1,"Finally, something I can kick.");
@@ -189,6 +205,7 @@ Skyway.createSite = function(world,effects,clearInput) {
 
   function hint() {
     const s=state.site;
+    if(crane) return crane.hint();
     if(!s.clear) return covered() ?
       "Leave Zoey here. Walk Rumi and Mira past both striped posts, then bring Zoey through." :
       "Walk Zoey right to the falling rubble. Raise her shield and catch a piece. Leave her there while the others walk underneath.";
