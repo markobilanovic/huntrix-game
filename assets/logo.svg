@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 346 76" fill="none">
+  <defs>
+    <linearGradient id="shine" x1="0" x2="1" y1="0" y2=".15">
+      <stop stop-color="#50dcff"/><stop offset=".19" stop-color="#fff"/><stop offset=".42" stop-color="#ef85ff"/><stop offset=".66" stop-color="#fff"/><stop offset=".85" stop-color="#cbafff"/><stop offset="1" stop-color="#ff64e2"/>
+    </linearGradient>
+    <path id="letters" fill-rule="evenodd" d="M5 7H19V31H5ZM5 36H42V7H56V57H42V48H19V69L5 56Z
+      M59 15H73V35Q73 45 83 45H86Q96 45 96 35V16L110 6V36Q110 57 86 57H83Q59 57 59 36Z
+      M113 48V7H126L149 32V14Q149 7 156 7H163V61L127 25V36Z
+      M165 7H204V19H191V57L178 46V19H165Z
+      M206 7H234Q252 7 252 24Q252 34 241 38L256 57H239L224 37H219V57H206V26H231Q238 26 238 22Q238 19 232 19H206Z
+      M254 7H268L273 11V41L260 54V16Z
+      M278 7H301L289 19Z
+      M266 57L318 7H337L307 36L328 57H310L298 45L285 57Z"/>
+  </defs>
+  <use href="#letters" transform="translate(0 3)" fill="#8447cd" stroke="#47267d" stroke-width="1.8"/>
+  <use href="#letters" fill="url(#shine)" stroke="#ffefff" stroke-width=".9"/>
+  <path fill="white" d="M44 0L46 9L56 11L46 13L44 22L42 13L32 11L42 9ZM331 37L333 44L341 46L333 48L331 56L329 48L321 46L329 44Z"/>
+</svg>
