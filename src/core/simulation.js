@@ -15,17 +15,27 @@ Skyway.createSimulation = function(tower, hooks = {}) {
   const {burst, wave, tune, toast, onChange, onBlocked} = effects;
   const combat = Skyway.createCombat(world, effects, recover);
   const {fire, kick, strikeGuardian, advanceCombat} = combat;
-  const {rideLift, advanceLift, turnZoey, toggleLift, bounds, walkLift, spaceRiders} =
+  const {rideLift, advanceLift, turnZoey, toggleLift, raiseShield, bounds, walkLift, spaceRiders} =
     Skyway.createTravel(world, effects, clearInput);
+
+  const opening=tower===Skyway.apartment ? Skyway.createOpening(world,effects,clearInput) : null;
+
+  const rooftops=tower.gap ? Skyway.createRooftops(world,effects,clearInput,recover) : null;
 
   function clearInput() {
     keys.clear();
     hooks.onClearInput?.();
   }
 
-  function start() {
+  function start(arrival) {
     world.reset();
     combat.resetCombat();
+    opening?.reset();
+    rooftops?.reset();
+    if(rooftops && arrival) {
+      state.active=arrival.active;
+      if(arrival.overhead) raiseShield();
+    }
     clearInput();
     hooks.onReset?.();
     onChange();
@@ -35,7 +45,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
   const actions=[
     {
       Space:{label:"Jump",icon:"jump",run:jump},
-      KeyE:{label:"Drop",icon:"drop",run:drop,available:p=>p.floor && p.floor!==currentDeck() &&
+      KeyE:{label:"Drop",icon:"drop",run:drop,available:p=>p.floor && world.ledges.includes(p.floor) &&
         !riding(p) && p.floor!==currentLock()?.canopy}
     },
     {
@@ -50,9 +60,14 @@ Skyway.createSimulation = function(tower, hooks = {}) {
 
   function press(code) {
     if(state.won) return;
+    if(state.story?.playing) {
+      if(code==="Enter") opening.finish();
+      return;
+    }
     if(code==="Tab") return pass();
     if(["Digit1","Digit2","Digit3"].includes(code)) return pass(Number(code.at(-1))-1);
     if(!state.team[state.active].safe && !state.team[state.active].ride) {
+      if(!world.lifts.length && ["UseLift","ArrowUp","KeyW","ArrowDown"].includes(code)) return;
       if(code==="UseLift") return rideLift(0);
       if(code==="ArrowUp" || code==="KeyW") return rideLift(-1);
       if(code==="ArrowDown") return rideLift(1);
@@ -85,6 +100,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
 
   function pass(target=nextHunter()) {
     const p=state.team[state.active];
+    if(state.won || state.story?.playing) return;
     if (target==null || !p.floor || target===state.active || state.team[target].safe) return;
     p.moving=false;
     p.kick=0;
@@ -118,6 +134,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
 
   function recover(p,reason) {
     p.jumping=false;
+    p.grace=0;
     if(!p.floor) {
       const floor=p.saved;
       p.x=Math.max(floor.x+14,Math.min(floor.x+floor.w-14,p.x));
@@ -155,6 +172,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     if(p.safe) return;
     if(p.ride) return advanceLift(p,dt);
     if(advanceCombat(dt)) return;
+    if(state.story?.playing) return opening.advance(dt);
     const axis=Number(keys.has("ArrowRight")||keys.has("KeyD"))-Number(keys.has("ArrowLeft")||keys.has("KeyA"));
     const lock=currentLock();
     p.moving=axis!==0;
@@ -210,7 +228,9 @@ Skyway.createSimulation = function(tower, hooks = {}) {
       onChange();
     }
     if(state.active===0 && p.jumping && lock?.guardian) strikeGuardian(p,lock);
+    if(opening) return opening.visit(p);
     collectNote(p);
+    if(rooftops) return rooftops.visit(p,dt);
     if(p.floor===summit && p.x<=tower.exitX+17) {
       if(state.active===2 && passengers().length) {
         if(!p.atExit) toast("Switch to each rider and step off into the portal.");

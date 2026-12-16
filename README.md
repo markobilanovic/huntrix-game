@@ -1,6 +1,27 @@
-# HUNTR/X • Seoul Skyway
+# HUNTR/X • Shattered Harmony
 
 Open [index.html](index.html) in a browser. The game runs offline without a build step. Keep `src/`, `assets/`, `style.css` and `mobile.css` beside the HTML file.
+
+## Chapter 1 · Trouble Above Seoul
+
+The game opens in **A quiet evening**. Explore the apartment with any hunter. Stop by the stove, poster or sofa for optional conversation. Walk right to the panoramic window to start the story. It plays once per run. Press **Enter** or tap **Skip** to jump to the objective. When you see **Follow Derpy!**, walk right to the terrace door with any hunter. The whole team steps outside into **Above Seoul**.
+
+### Above Seoul
+
+[Start on the rooftops](index.html?rooftops) to play Scene 02 directly. Follow Derpy across the terraces. Both gold notes are optional. Get everyone together at the striped fence to finish the preview. Restart on the rooftops to retry the crossing without replaying the apartment.
+
+<details>
+<summary>Bridge hint</summary>
+
+With Rumi, hold right at the edge and jump. Keep moving right onto the amber floor switch. When the lights turn green, Mira and Zoey can walk across. You can cross either way and bring riders on Zoey’s shield. A missed jump returns you to safety with your notes and hearts intact.
+
+</details>
+
+See the [scene progress tracker and implementation notes](huntrix-game-design/README.md).
+
+## Seoul Skyway
+
+Choose **Play Seoul Skyway** from Pause or the scene ending, or open [index.html?skyway](index.html?skyway) directly. This starts the original standalone four-floor game.
 
 Guide all three hunters to the summit portal. Change hunters on solid ground or on Zoey’s shield. Each hunter stays where you leave her unless Zoey carries her.
 
@@ -41,7 +62,7 @@ Regular demons telegraph their shots with red lines. Only the selected hunter ta
 
 On desktop, click the fullscreen icon in the top bar to enter or exit fullscreen.
 
-The bottom map tracks all three hunters, guardians, seals and lifts. Press **↑** to go up, **↓** to go down or tap **Use lift** at a blue lift pad. Each hunter rides separately. Set down any shield riders first. You can also press **W** to ride up.
+In Seoul Skyway, the bottom map tracks all three hunters, guardians, seals and lifts. Press **↑** to go up, **↓** to go down or tap **Use lift** at a blue lift pad. Each hunter rides separately. Set down any shield riders first. You can also press **W** to ride up.
 
 | Control | Action |
 | --- | --- |
@@ -59,14 +80,16 @@ npx playwright install chromium
 npm test
 ```
 
-- `npm run test:unit` runs the simulation in Node with no browser or installed packages. It checks the tower data, independent sessions, restart, lift travel and victory.
-- `npm run test:browser` opens the local HTML file in Chromium. It checks keyboard input, a complete playthrough with patrols active, replay, phone and tablet layouts, rotation fallback, multitouch and menus.
+- `npm run test:unit` runs the simulation in Node with no browser or installed packages. It checks the apartment story and abilities, rooftop jumps, bridge access, recovery, backtracking, regrouping, tower data, independent sessions, restart, lift travel and victory.
+- `npm run test:browser` opens the local HTML file in Chromium. It checks the apartment story, dialogue layout, touch skip, the full rooftop route on keyboard and touch, a complete Skyway playthrough with patrols active, replay, phone and tablet layouts, rotation fallback, multitouch and menus.
 - GitHub Actions runs both suites for pull requests and pushes to `main`.
 
 ### Where to make changes
 
 | Concern | Files |
 | --- | --- |
+| Apartment story, staging and effects | [core/apartment.js](src/core/apartment.js) and [render/apartment.js](src/render/apartment.js) |
+| Rooftop route, bridge, notes and fence | [core/rooftops.js](src/core/rooftops.js) and [render/rooftops.js](src/render/rooftops.js) |
 | Tower layout, notes, ledges, seals and patrols | [levels.js](src/core/levels.js) |
 | Floor geometry, camera and world queries | [world.js](src/core/world.js) |
 | Hunter actions, movement and progression | [simulation.js](src/core/simulation.js) |

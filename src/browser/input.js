@@ -1,33 +1,33 @@
 "use strict";
 
-Skyway.bindInput = function(simulation, menus, mobile, sound) {
+Skyway.bindInput = function(app, mobile, sound) {
   const {movementKeys} = Skyway;
-  const {world, clearInput} = simulation;
-  const {state} = world;
-  const {keys} = state;
-  const {show} = menus;
+  const clearInput=()=>app.simulation.clearInput();
+  const show=which=>app.menus.show(which);
   const {isMobile} = mobile;
   const {enableSound} = sound;
 
   function press(code) {
-    if(menus.mode) return;
+    if(app.menus.mode) return;
     if(code==="KeyR") return show("restart");
     if(code==="KeyQ") return show("hint");
     if(code==="KeyH") return show("help");
     if(code==="Escape"||code==="KeyP") return show("pause");
-    simulation.press(code);
+    app.simulation.press(code);
   }
 
   window.addEventListener("keydown",e=>{
-    if(menus.mode || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if(app.menus.mode || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
     if(["Space","ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Tab","Escape"].includes(e.code)) e.preventDefault();
+    if(e.code==="Enter" && app.simulation.world.state.story?.playing) e.preventDefault();
     if(!e.repeat) {enableSound();press(e.code)}
   });
-  window.addEventListener("keyup",e=>keys.delete(e.code));
+  window.addEventListener("keyup",e=>app.simulation.world.state.keys.delete(e.code));
   window.addEventListener("pointerdown",enableSound);
   window.addEventListener("blur",clearInput);
   document.addEventListener("visibilitychange",()=>{
-    if(document.hidden && !menus.mode && state.fighting && state.patrols.some(d=>d.hp)) show("pause");
+    const {state}=app.simulation.world;
+    if(document.hidden && !app.menus.mode && (state.story?.playing || (state.fighting && state.patrols.some(d=>d.hp)))) show("pause");
     if(document.hidden) clearInput();
   });
   // Track each finger separately so changing direction never releases a held shot.
@@ -41,7 +41,7 @@ Skyway.bindInput = function(simulation, menus, mobile, sound) {
     heldButtons.delete(event.pointerId);
     if(!button || [...heldButtons.values()].includes(button)) return;
     button.classList.remove("held");
-    keys.delete(button.dataset.key);
+    app.simulation.world.state.keys.delete(button.dataset.key);
   }
   function holdButton(event,button) {
     heldButtons.set(event.pointerId,button);

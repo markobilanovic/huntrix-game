@@ -4,7 +4,7 @@
   "scripts": {
     "test": "npm run test:unit && npm run test:browser",
     "test:unit": "node --test tests/*.test.cjs",
-    "test:browser": "node tests/playthrough.cjs && node tests/mobile.cjs"
+    "test:browser": "node tests/playthrough.cjs && node tests/mobile.cjs && node tests/apartment.cjs"
   },
   "devDependencies": {
     "playwright": "1.57.0"

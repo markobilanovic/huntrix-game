@@ -26,12 +26,12 @@ Skyway.createWorld = function(tower) {
     });
     for(const group of locksByDeck) group.length=0;
     for(const lock of state.locks) locksByDeck[lock.deck].push(lock);
-    state.notes=decks.map(d=>({x:d.noteX,y:d.y-24-(d.noteRise||0),taken:false}));
+    state.notes=[...decks,...ledges].filter(d=>d.noteX!=null).map(d=>({x:d.noteX,y:d.y-24-(d.noteRise||0),taken:false}));
     state.active=0;
     state.overhead=null;
     state.camera=0;
     state.cameraY=floor.y-188;
-    state.team=[114,76,39].map((x,i)=>({
+    state.team=(tower.spawn ?? [114,76,39]).map((x,i)=>({
       x,y:floor.y,deck:0,vy:0,dir:1,floor,saved:floor,ride:null,
       grace:0,stride:0,moving:false,safe:false,jumping:false,
       get shield() { return i===2 && !this.safe && !state.overhead }

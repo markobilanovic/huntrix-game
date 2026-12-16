@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="mobile.css">
   <script defer src="src/core/config.js"></script>
   <script defer src="src/core/levels.js"></script>
+  <script defer src="src/core/apartment.js"></script>
+  <script defer src="src/core/rooftops.js"></script>
   <script defer src="src/core/world.js"></script>
   <script defer src="src/core/combat.js"></script>
   <script defer src="src/core/travel.js"></script>
@@ -16,6 +18,9 @@
   <script defer src="src/render/drawing.js"></script>
   <script defer src="src/render/scenery.js"></script>
   <script defer src="src/render/actors.js"></script>
+  <script defer src="src/render/companion.js"></script>
+  <script defer src="src/render/apartment.js"></script>
+  <script defer src="src/render/rooftops.js"></script>
   <script defer src="src/render/renderer.js"></script>
   <script defer src="src/browser/audio.js"></script>
   <script defer src="src/browser/mobile.js"></script>
@@ -64,6 +69,8 @@
       <div title="Notes collected"><svg><use href="#note"/></svg><b id="notes">0</b><span id="noteTotal"></span></div>
       <div title="Hunters through the portal"><svg><use href="#people"/></svg><b id="safe">0</b><span>/ 3</span></div>
     </div>
+    <div id="speech" role="status" hidden><i></i><div><strong></strong><span></span></div></div>
+    <button id="skip" hidden>Skip <kbd>Enter</kbd></button>
     <div id="toast" role="status" hidden></div>
   </section>
   <section class="deck" aria-label="Choose a hunter">
@@ -75,7 +82,7 @@
     <div><kbd>A</kbd><kbd>D</kbd> Move</div>
     <button data-key="Space"><kbd>Space</kbd><span>Jump</span></button>
     <button data-key="KeyE"><kbd>E</kbd><span>Drop</span></button>
-    <div><kbd>↑</kbd><kbd>↓</kbd> Use lift</div>
+    <div class="lift-keys"><kbd>↑</kbd><kbd>↓</kbd> Use lift</div>
     <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Switch</div>
     <div><kbd>Tab</kbd> Next</div>
   </footer>

@@ -13,7 +13,7 @@ async function testMobile(browser) {
     Element.prototype.requestFullscreen=async()=>{requests.push("fullscreen")};
     screen.orientation.lock=async dir=>{requests.push(dir);throw new Error("Rotation unavailable")};
   });
-  await page.goto("file://"+process.cwd()+"/index.html");
+  await page.goto("file://"+process.cwd()+"/index.html?skyway");
   const key=code=>page.locator('.touch [data-key="'+code+'"]');
   const menu=name=>page.getByRole("button",{name,exact:true});
   for(const [width,height] of [[568,320],[667,375],[844,390],[812,270],[768,1024],[390,844]]) {

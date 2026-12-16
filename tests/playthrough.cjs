@@ -9,7 +9,7 @@ async function run() {
     const page=await browser.newPage();
     const errors=[];
     page.on("pageerror",e=>errors.push(e));
-    await page.goto("file://"+process.cwd()+"/index.html");
+    await page.goto("file://"+process.cwd()+"/index.html?skyway");
     assert.equal(await page.locator("#end").count(),0);
     assert.equal(await page.locator('[data-key="KeyV"]').count(),0);
     await page.getByRole("button",{name:"Enter fullscreen",exact:true}).click();

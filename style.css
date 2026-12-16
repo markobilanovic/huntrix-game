@@ -172,3 +172,27 @@ html:not(.mobile) .touch [data-key^="Key"] svg,html:not(.mobile) .touch [data-ke
 }
 
 html:fullscreen:not(.mobile) main { width:min(96vw,calc((100svh - 40px)*1.52)) }
+
+/* Story dialogue occupies the staff strip below the hunters. */
+#speech, #skip {
+  position:absolute; bottom:1cqw; border:1px solid #bb9ce580; border-radius:1.2cqw;
+  background:#130d29f5; box-shadow:0 3px 14px #10042055;
+}
+#speech {
+  left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:1cqw;
+  padding:.62cqw 1.6cqw .62cqw .65cqw; width:max-content; max-width:72%;
+  font-size:clamp(12px,1.65cqw,21px); font-weight:600; line-height:1.2;
+  border-color:var(--accent); pointer-events:none;
+}
+#speech i {
+  width:5.3cqw; aspect-ratio:1; flex:none; border-radius:.85cqw;
+  background:url(assets/heroes.png) var(--pos) 50% / 300% 100%;
+}
+#speech strong {
+  display:block; text-transform:uppercase; font-size:.82em; color:var(--accent);
+  letter-spacing:.09em; margin-bottom:.22em;
+}
+#skip { right:1cqw; padding:.85cqw; font-size:max(12px,1.45cqw); font-weight:700 }
+.mobile #skip { min-width:44px; min-height:44px }
+.mobile #skip kbd { display:none }
+.mobile #speech { font-size:clamp(13px,2cqw,19px) }

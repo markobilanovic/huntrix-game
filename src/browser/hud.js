@@ -10,6 +10,8 @@ Skyway.createHUD = function(simulation) {
   const rideButton=document.querySelector('.touch [data-key="UseLift"]');
   const actionButtons=document.querySelectorAll('[data-key="Space"],[data-key="KeyE"]');
   const healthBars=Array.from(cards,card=>{
+    const existing=card.querySelector(".health");
+    if(existing) return existing;
     const bar=document.createElement("div");
     bar.className="health";
     bar.innerHTML='<span>♥</span>'.repeat(MAX_HP);
@@ -17,6 +19,49 @@ Skyway.createHUD = function(simulation) {
     return bar;
   });
   cards.forEach((b,i)=>b.onclick=()=>pass(i));
+
+  const home=tower===Skyway.apartment;
+  const outside=tower===Skyway.rooftops;
+  if(home || outside) {
+    document.title="HUNTR/X • Shattered Harmony";
+    rightHUD.hidden=home;
+    if(outside) {
+      document.querySelector(".stage").setAttribute("aria-label","Seoul rooftops");
+      $("game").setAttribute("aria-label","Follow Derpy. Bring all three hunters to the fence on the right. Press H for help.");
+      $("safe").parentElement.title="Hunters at the construction fence";
+    } else {
+      document.querySelector(".stage").setAttribute("aria-label","Apartment overlooking Seoul");
+      $("game").setAttribute("aria-label","Explore the apartment. Walk right to the window. Press H for help.");
+    }
+    document.querySelector(".lift-keys").hidden=true;
+    rideButton.hidden=true;
+    $("skip").onclick=()=>simulation.press("Enter");
+  }
+
+  function storyHUD() {
+    const {playing,follow,line}=state.story;
+    $("level").textContent="Chapter 1  /  "+(outside ? currentDeck().name : tower.name);
+    $("level").dataset.floor="Chapter 1";
+    $("place").textContent=follow ? "Follow Derpy! →" : currentDeck().name;
+    if(outside) {
+      const b=state.bridge;
+      $("notes").textContent=state.notes.filter(n=>n.taken).length;
+      $("noteTotal").textContent="/ "+state.notes.length;
+      $("safe").textContent=b.ready;
+      if(b.moving) $("place").textContent="Bridge extending…";
+      else if(b.progress===1) $("place").textContent="Regroup at the fence →";
+    }
+    $("skip").hidden=!playing;
+    if(playing) reset();
+    const bubble=$("speech");
+    bubble.hidden=!line;
+    if(line && bubble.querySelector("span").textContent!==line.text) {
+      bubble.style.setProperty("--accent",colors[line.speaker]);
+      bubble.style.setProperty("--pos",line.speaker*50+"%");
+      bubble.querySelector("strong").textContent=Skyway.names[line.speaker];
+      bubble.querySelector("span").textContent=line.text;
+    }
+  }
 
   let toastTime=0;
   function reset() {
@@ -59,13 +104,8 @@ Skyway.createHUD = function(simulation) {
     combatHUD();
     actionHUD();
     const deck=currentDeck(), p=state.team[state.active];
-    const floorLabel="Floor "+(p.deck+1)+" of "+decks.length;
-    $("level").textContent=tower.name+"  /  "+floorLabel;
-    $("level").dataset.floor=floorLabel;
-    $("place").textContent=deck.name+" "+(deck.dir>0?"→":"←");
-    $("notes").textContent=state.notes.filter(n=>n.taken).length;
-    $("noteTotal").textContent="/ "+state.notes.length;
-    $("safe").textContent=state.team.filter(p=>p.safe).length;
+    if(home || outside) storyHUD();
+    else towerHUD(deck,p);
     cards.forEach((el,i)=>{
       el.classList.toggle("selected",i===state.active);
       el.setAttribute("aria-pressed",i===state.active);
@@ -76,6 +116,16 @@ Skyway.createHUD = function(simulation) {
         state.team[i].deck!==p.deck ? "Floor "+(state.team[i].deck+1) :
         state.team[i].shield ? "Front shield" : powers[i];
     });
+  }
+
+  function towerHUD(deck,p) {
+    const floorLabel="Floor "+(p.deck+1)+" of "+decks.length;
+    $("level").textContent=tower.name+"  /  "+floorLabel;
+    $("level").dataset.floor=floorLabel;
+    $("place").textContent=deck.name+" "+(deck.dir>0?"→":"←");
+    $("notes").textContent=state.notes.filter(n=>n.taken).length;
+    $("noteTotal").textContent="/ "+state.notes.length;
+    $("safe").textContent=state.team.filter(p=>p.safe).length;
   }
 
   function updateOverlay() {

@@ -15,6 +15,10 @@ Skyway.createRenderer = function(world, canvas) {
   const {roof, portal, drawNote, drawMap, drawElevator} = Skyway.createScenery(world, drawing);
   const {drawHero, drawLift, drawLock, drawPatrols, drawCombat} = Skyway.createActors(world, drawing, images);
 
+  const apartment = tower===Skyway.apartment ? Skyway.createApartmentView(world,drawing,images.apartment) : null;
+
+  const terrace = tower===Skyway.rooftops ? Skyway.createTerraceView(world,drawing,roof) : null;
+
   let motes=[], rings=[];
   function reset() {
     motes=[];
@@ -64,13 +68,9 @@ Skyway.createRenderer = function(world, canvas) {
     }
   }
 
-  function render() {
-    const {camera, cameraY, team, active, overhead, notes, locks, time}=state;
-    ctx.setTransform(canvas.width/VIEW,0,0,canvas.height/HEIGHT,0,0);
-    drawSky();
+  function drawTower() {
+    const {camera,cameraY,locks}=state;
     const visible=(x,w=0)=>x+w>camera-36 && x<camera+VIEW+36;
-    ctx.save();
-    ctx.translate(-camera,-cameraY);
     platforms.forEach((p,i)=>{
       if(visible(p.x,p.w) && p.y>=cameraY-160 && p.y<cameraY+HEIGHT+10) roof(p,i);
     });
@@ -83,11 +83,26 @@ Skyway.createRenderer = function(world, canvas) {
       const top=Math.min(lock.canopy.y-190, (lock.guardian?.y ?? lock.y)-50);
       if(top<cameraY+HEIGHT) drawLock(lock,lock===pending);
     }
-    for(const note of notes) {
-      if(!note.taken && visible(note.x) && note.y>=cameraY-24 && note.y<cameraY+HEIGHT+24) drawNote(note);
-    }
     if(visible(tower.exitX) && summit.y>=cameraY-24 && summit.y<cameraY+HEIGHT+80) portal(tower.exitX,summit.y);
+  }
 
+  function drawNotes() {
+    const {notes,camera,cameraY}=state;
+    for(const note of notes) {
+      if(!note.taken && note.x>camera-24 && note.x<camera+VIEW+24 && note.y>=cameraY-24 && note.y<cameraY+HEIGHT+24) drawNote(note);
+    }
+  }
+
+  function render() {
+    const {camera, cameraY, team, active, overhead, time}=state;
+    ctx.setTransform(canvas.width/VIEW,0,0,canvas.height/HEIGHT,0,0);
+    if(apartment) apartment();
+    else drawSky();
+    ctx.save();
+    ctx.translate(-camera,-cameraY);
+    if(terrace) terrace();
+    else if(!apartment) drawTower();
+    drawNotes();
     drawPatrols();
     if(overhead) drawLift();
     team.forEach((p,i)=>{if(i!==active) drawHero(p,i)});
@@ -103,6 +118,10 @@ Skyway.createRenderer = function(world, canvas) {
       rect(m.x,m.y,1.6,1.6,m.color);
     }
     ctx.restore();
+    if(apartment) {
+      if(!state.story.line && !state.story.playing) drawMap();
+      return;
+    }
     for(let i=0;i<38;i++) {
       const x=(i*73+time*(6+i%8))%570-15;
       const y=(i*73+time*(6+i%5))%260-10+sin(time+i)*3;
@@ -110,7 +129,7 @@ Skyway.createRenderer = function(world, canvas) {
       oval(0,0,1.8,.5+.42*sin(time*2+i),i%2?"#ffa9dfcd":"#fa5bc2cf");
       ctx.restore();
     }
-    drawMap();
+    if(!state.story?.line) drawMap();
   }
 
   return {render, advance, burst, wave, reset};

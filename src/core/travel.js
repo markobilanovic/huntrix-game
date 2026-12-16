@@ -55,6 +55,11 @@ Skyway.createTravel = function(world, effects, clearInput) {
     state.team[2].dir*=-1;
   }
 
+  function raiseShield() {
+    state.overhead={w:LIFT_WIDTH};
+    syncShield();
+  }
+
   function toggleLift() {
     const z=state.team[2];
     if(state.active!==2 || !z.floor) return;
@@ -66,6 +71,9 @@ Skyway.createTravel = function(world, effects, clearInput) {
         for(const f of platforms) {
           if(f.deck===z.deck && p.x>=f.x && p.x<=f.x+f.w && f.y>=p.y && f.y<landing.y) landing=f;
         }
+        if(state.bridge?.progress<1) {
+          p.x=Math.max(landing.x+3,Math.min(landing.x+landing.w-3,p.x));
+        }
         p.floor=p.saved=landing;
         p.y=landing.y;
         burst(p.x,p.y,colors[2],6);
@@ -75,8 +83,7 @@ Skyway.createTravel = function(world, effects, clearInput) {
       onChange();
       return;
     }
-    state.overhead={w:LIFT_WIDTH};
-    syncShield();
+    raiseShield();
     // Raising the shield scoops up nearby teammates, including non-jumpers.
     for(const p of state.team) {
       if(p===z || p.safe || p.floor!==z.floor || Math.abs(p.x-z.x)>LIFT_WIDTH/2) continue;
@@ -92,6 +99,12 @@ Skyway.createTravel = function(world, effects, clearInput) {
 
   // A guardian extends the seal above the roof. Its defeat is permanent.
   function bounds(lock,p=state.team[state.active]) {
+    // Only a jump can leave a roof before the bridge has finished extending.
+    // Apply the same limits to carried riders and to spacing on the shield.
+    if(state.bridge?.progress<1 && !p.jumping) {
+      const {left,right}=tower.gap;
+      return p.floor?.x!==right && p.x<right ? [10,left-3] : [right+3,tower.width-10];
+    }
     if(!lock || (!lock.guardian && p.y<=lock.canopy.y)) return [10,tower.width-10];
     return p.x<lock.x ? [10,lock.x-19] : [lock.x+19,tower.width-10];
   }
@@ -121,5 +134,5 @@ Skyway.createTravel = function(world, effects, clearInput) {
     b.x=center-side*14;
   }
 
-  return {rideLift, advanceLift, turnZoey, toggleLift, bounds, walkLift, spaceRiders};
+  return {rideLift, advanceLift, turnZoey, toggleLift, raiseShield, bounds, walkLift, spaceRiders};
 };

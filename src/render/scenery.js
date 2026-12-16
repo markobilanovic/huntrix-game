@@ -159,22 +159,33 @@ Skyway.createScenery = function(world, drawing) {
     const x0=165, width=210;
     const mx=x=>x0+x*width/tower.width;
     const scale=26.25/Math.max(1,decks[0].y-summit.y);
-    const my=y=>232-(decks[0].y-y)*scale;
+    const my=y=>state.story ? 219-(188-y)*.12 : 232-(decks[0].y-y)*scale;
     ctx.save();
     ctx.beginPath();ctx.roundRect(x0-8,199,width+16,40,7);
     ctx.fillStyle="#0b0924da";ctx.fill();
+    if(state.story) {
+      for(const offset of [-12,-6,6,12]) rect(x0,219+offset,width,1,"#635486");
+    }
     for(const {x,bottom,top} of lifts) rect(mx(x)-.65,my(top.y),1.3,my(bottom.y)-my(top.y),"#6adffa");
     for(const deck of decks) {
       const y=my(deck.y);
       rect(x0,y-1,width,2,currentDeck()===deck?"#ae8cee":"#635486");
       if(currentDeck()===deck) rect(mx(state.camera),y-3,VIEW*width/tower.width,6,"#dbcaff44");
+      if(state.bridge) {
+        const {left,right,control}=tower.gap;
+        const open=state.bridge.progress===1;
+        rect(mx(left),y-2,mx(right)-mx(left),4,open?"#52edce":"#120c25");
+        if(!open) star(mx(control),y,4,"#ffbf43");
+        for(const n of state.notes) if(!n.taken) star(mx(n.x),my(n.y),3,"#ffdd54");
+      }
     }
     for(const lock of state.locks) if(!lock.open) {
       rect(mx(lock.x)-1,my(decks[lock.deck].y)-2.5,2,5,lock.guardian?colors[0]:colors[1]);
       const g=lock.guardian;
       if(g) star(mx(g.x),my(g.y),3.8,g.armored?colors[2]:colors[0]);
     }
-    star(mx(tower.exitX),my(summit.y),5,"#6bfffc");
+    if(state.story && !state.story.follow) star(mx(260),my(summit.y),5,"#ffdf65");
+    else star(mx(tower.exitX),my(summit.y),5,"#6bfffc");
     const pins=state.team.map((p,i)=>({x:mx(p.x),y:my(p.y),i})).filter(pin=>!state.team[pin.i].safe)
       .sort((a,b)=>a.x-b.x);
     for(let j=0;j<pins.length;j++) {

@@ -152,3 +152,256 @@ test("the last portal entry ends the run until restart", () => {
   assert.equal(state.won, false);
   assert.ok(state.team.every(p=>!p.safe && p.deck===0));
 });
+
+test("apartment is safe and the three existing abilities work before the story",()=>{
+  const game=session(Skyway.apartment);
+  const {state:s,riding}=game.world;
+  const [rumi,mira,zoey]=s.team;
+  assert.equal(s.patrols.length+s.notes.length+s.locks.length,0);
+  game.press("Space");
+  game.press("KeyA");
+  let rise=0;
+  const start=rumi.x;
+  for(let i=0;i<120;i++) {
+    game.step();
+    rise=Math.max(rise,188-rumi.y);
+    if(rumi.floor) break;
+  }
+  assert.ok(rise>51 && rise<53 && start-rumi.x>103 && start-rumi.x<107);
+  game.press("Digit2");
+  game.press("Space");
+  assert.equal(s.shots[0].vx,352);
+  game.press("KeyE");
+  assert.ok(mira.kick>0);
+  game.press("Digit3");
+  game.press("KeyE");
+  assert.equal(zoey.dir,-1);
+  game.press("Space");
+  assert.ok(riding(rumi));
+  game.pass(0);
+  assert.equal(s.overhead.y,143);
+  assert.equal(s.overhead.w,62);
+  assert.ok(!s.story.playing && s.team.every(p=>p.hp===Skyway.MAX_HP));
+});
+
+test("each hunter can trigger the whole opening once, backtrack and reach the door",()=>{
+  for(let i=0;i<3;i++) {
+    let wins=0;
+    const game=session(Skyway.apartment,{onWin:()=>wins++});
+    const {state:s}=game.world;
+    const advance=n=>{for(let j=0;j<n;j++) game.step()};
+    game.pass(i);
+    game.press("KeyD");
+    advance(240);
+    assert.ok(s.story.playing && !s.keys.size);
+    const x=s.team[i].x;
+    game.press("Tab");
+    game.pass((i+1)%3);
+    game.press("Space");
+    game.press("KeyD");
+    const dialogue=new Set();
+    for(let j=0;j<2100;j++) {
+      if(s.story.line) dialogue.add(s.story.line.text);
+      game.step();
+    }
+    assert.equal(dialogue.size,5);
+    assert.equal(s.team[i].x,x);
+    assert.equal(s.active,i);
+    assert.ok(s.story.follow && !s.story.playing);
+    game.press("KeyA");
+    advance(200);
+    game.clearInput();
+    game.press("KeyD");
+    advance(700);
+    assert.equal(wins,1);
+    assert.ok(s.won && !s.keys.size);
+    game.start();
+    assert.ok(!s.won && !s.story.follow && !s.story.playing);
+  }
+});
+
+test("skip and restart work while carrying both hunters through the trigger",()=>{
+  const game=session(Skyway.apartment);
+  const {state:s,passengers}=game.world;
+  function carry() {
+    game.press("Digit3");
+    game.press("KeyD");
+    for(let i=0;i<110;i++) game.step();
+    game.press("Space");
+    for(let i=0;i<150;i++) game.step();
+    assert.equal(passengers().length,2);
+    assert.ok(s.story.playing);
+  }
+  carry();
+  game.start();
+  assert.equal(s.overhead,null);
+  carry();
+  game.press("Enter");
+  assert.ok(s.story.follow);
+  game.press("Digit2");
+  assert.equal(s.active,1);
+  game.press("Digit3");
+  game.press("KeyD");
+  for(let i=0;i<400;i++) game.step();
+  assert.ok(s.won);
+});
+
+test("jumping across the trigger waits for landing and never strands Rumi",()=>{
+  const game=session(Skyway.apartment);
+  const {state:s}=game.world;
+  game.press("KeyD");
+  for(let i=0;i<75;i++) game.step();
+  game.press("Space");
+  for(let i=0;i<70;i++) game.step();
+  assert.ok(!s.story.playing && !s.team[0].floor && s.team[0].x>260);
+  for(let i=0;i<50;i++) game.step();
+  assert.ok(s.story.playing && s.team[0].floor);
+  game.press("Enter");
+  game.press("Space");
+  assert.ok(s.team[0].jumping);
+});
+
+function terrace() {
+  const game=session(Skyway.rooftops);
+  const {state:s}=game.world;
+  const active=()=>s.team[s.active];
+  const advance=n=>{for(let i=0;i<n;i++) game.step()};
+  function walk(x) {
+    game.press(active().x<x?"KeyD":"KeyA");
+    let steps=1400;
+    while(Math.abs(active().x-x)>.6 && !s.won && steps-->0) game.step();
+    game.clearInput();
+    assert.ok(steps>0,"walk to "+x+" stopped at "+active().x);
+  }
+  function jumpRight() {
+    game.press("KeyD");
+    game.press("Space");
+    advance(112);
+    game.clearInput();
+  }
+  return {game,s,advance,walk,jumpRight};
+}
+
+test("rooftop notes use the existing heal and the raised one can be collected from the vent",()=>{
+  const {game,s,walk,advance}=terrace();
+  assert.equal(s.notes.length,2);
+  s.team[0].hp=1;
+  walk(308);
+  assert.equal(s.team[0].hp,Skyway.MAX_HP);
+  assert.ok(s.notes[0].taken && !s.notes[1].taken);
+  game.press("Space");
+  advance(120);
+  assert.equal(s.team[0].floor,game.world.ledges[0]);
+  assert.ok(s.notes[1].taken);
+  game.press("KeyE");
+  advance(60);
+  assert.equal(s.team[0].floor,game.world.decks[0]);
+});
+
+test("Rumi has a generous takeoff window and can retry misses from either side",()=>{
+  const {left,right}=Skyway.rooftops.gap;
+  for(const offset of [39,30,20,10,3]) {
+    const {s,walk,jumpRight}=terrace();
+    walk(left-offset);
+    jumpRight();
+    assert.ok(s.team[0].floor && s.team[0].x>=right);
+    assert.equal(s.bridge.progress,0);
+  }
+  const {s,game,walk,jumpRight,advance}=terrace();
+  walk(left-60);
+  jumpRight();
+  advance(70);
+  const p=s.team[0];
+  assert.ok(p.floor && p.x<left && s.notes[0].taken && !s.keys.size);
+  jumpRight();
+  assert.ok(p.floor && p.x>=right);
+  game.press("KeyA");
+  game.press("Space");
+  advance(60);
+  game.clearInput();
+  advance(120);
+  assert.ok(p.floor && p.x>=right && p.hp===Skyway.MAX_HP && s.notes[0].taken);
+  walk(652);
+  assert.ok(s.bridge.moving);
+});
+
+test("walking, firing, kicking and carrying riders cannot bypass a retracted bridge",()=>{
+  const {game,s,advance,walk}=terrace();
+  game.pass(1);
+  game.press("KeyD");
+  game.press("Space");
+  advance(650);
+  game.press("KeyE");
+  advance(50);
+  game.pass(2);
+  game.press("KeyD");
+  advance(600);
+  assert.equal(s.team[2].x,522);
+  game.press("Space");
+  assert.equal(game.world.passengers().length,1);
+  advance(120);
+  game.pass(1);
+  game.press("KeyD");
+  advance(120);
+  game.pass(2);
+  game.press("Space");
+  assert.ok(s.team.every(p=>p.x<=522 && p.floor));
+  assert.equal(s.bridge.progress,0);
+  walk(140);
+  game.press("Space");
+  game.press("KeyD");
+  advance(650);
+  game.pass(0);
+  assert.ok(game.world.riding(s.team[0]));
+  game.press("KeyD");
+  game.press("Space");
+  advance(170);
+  assert.ok(s.team[0].x>589 && s.team[0].floor);
+});
+
+test("the bridge persists across switches and backtracking, and all three must regroup",()=>{
+  const {game,s,advance,walk,jumpRight}=terrace();
+  walk(510);
+  jumpRight();
+  walk(641);
+  assert.ok(s.bridge.moving && s.bridge.progress>0 && s.bridge.progress<1);
+  game.pass(1);
+  advance(150);
+  assert.equal(s.bridge.progress,1);
+  walk(925);
+  assert.equal(s.bridge.ready,1);
+  game.pass(0);
+  walk(475);
+  walk(933);
+  assert.equal(s.bridge.ready,2);
+  game.pass(1);
+  walk(420);
+  assert.equal(s.bridge.ready,1);
+  game.pass(2);
+  walk(970);
+  assert.ok(!s.won && s.bridge.ready===2);
+  game.pass(1);
+  walk(930);
+  assert.ok(s.won && s.bridge.ready===3 && s.notes[0].taken);
+  game.start();
+  assert.equal(s.bridge.progress,0);
+  assert.ok(!s.won && s.notes.every(n=>!n.taken));
+  game.press("KeyD");
+  advance(650);
+  assert.equal(s.team[0].x,522);
+});
+
+test("Zoey can carry both teammates across the joined bridge to the fence",()=>{
+  const {game,s,walk,jumpRight,advance}=terrace();
+  walk(516);
+  jumpRight();
+  walk(652);
+  advance(160);
+  walk(115);
+  game.pass(2);
+  walk(105);
+  game.press("Space");
+  assert.equal(game.world.passengers().length,2);
+  walk(950);
+  assert.ok(s.won && s.bridge.ready===3);
+});

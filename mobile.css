@@ -125,3 +125,13 @@
 .mobile #actions { margin-top:10px; gap:6px; flex-wrap:wrap }
 .mobile #actions button { min-width:76px; font-size:14px; padding:0 6px; height:44px }
 .mobile #actions button:first-child { flex-grow:1.2 }
+
+/* Keep two-line dialogue below the walkable floor on short phone screens. */
+@container (max-width:550px) {
+  .mobile #speech {
+    left:1cqw; transform:none; max-width:calc(98% - 50px);
+    padding:2px 5px; font-size:12px; line-height:1.16;
+  }
+  .mobile #speech strong { display:inline; margin-right:.5em }
+  .mobile #speech i { width:24px }
+}

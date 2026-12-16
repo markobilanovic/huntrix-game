@@ -1,37 +1,50 @@
 "use strict";
 
-// Wire the browser adapters before starting the first session.
+// Keep the browser input, audio context and fullscreen session across the door.
 Skyway.app = (() => {
   const {STEP} = Skyway;
   const mobile = Skyway.setupMobile();
   const sound = Skyway.createAudio();
-  const simulation = Skyway.createSimulation(Skyway.tower, {
+  const app={step,render};
+  const input = Skyway.bindInput(app, mobile, sound);
+  app.input=input;
+  let renderer,hud;
+  const hooks={
     tune: sound.tune,
     burst: (...args) => renderer.burst(...args),
     wave: (...args) => renderer.wave(...args),
     toast: (...args) => hud.toast(...args),
     onChange: () => hud.refresh(),
-    onClearInput: () => input.clearButtons(),
+    onClearInput: input.clearButtons,
     onReset() {
       renderer.reset();
       hud.reset();
     },
-    onWin: () => menus.show("won"),
-    onBlocked: (lock, seconds) => hud.toast(menus.nextStep(lock), seconds),
+    onWin() {
+      const {tower,state}=app.simulation.world;
+      if(tower===Skyway.apartment) load(Skyway.rooftops,state);
+      else app.menus.show("won");
+    },
+    onBlocked: (lock, seconds) => hud.toast(app.menus.nextStep(lock), seconds),
     onRideBlocked() {
       const action = mobile.isMobile() ? "Tap Front" : "Press Space";
       hud.toast(action+" to set your riders down before riding the lift.");
     }
-  });
-  const renderer = Skyway.createRenderer(simulation.world, document.getElementById("game"));
-  const hud = Skyway.createHUD(simulation);
-  const menus = Skyway.createMenus(simulation, mobile, sound);
-  const input = Skyway.bindInput(simulation, menus, mobile, sound);
+  };
+
+  function load(level,arrival) {
+    const simulation = Skyway.createSimulation(level,hooks);
+    app.simulation=simulation;
+    renderer = Skyway.createRenderer(simulation.world, document.getElementById("game"));
+    hud = Skyway.createHUD(simulation);
+    app.menus = Skyway.createMenus(simulation, mobile, sound);
+    simulation.start(arrival);
+  }
 
   function step() {
     renderer.advance(STEP);
     hud.advance(STEP);
-    simulation.step();
+    app.simulation.step();
   }
   function render() {
     renderer.render();
@@ -40,9 +53,9 @@ Skyway.app = (() => {
 
   let previous=0, elapsed=0;
   function frame(now) {
-    if(!menus.mode) {
+    if(!app.menus.mode) {
       elapsed+=Math.min(.09,(now-previous)/1000);
-      while(elapsed>=STEP && !menus.mode) {
+      while(elapsed>=STEP && !app.menus.mode) {
         step();
         elapsed-=STEP;
       }
@@ -52,7 +65,8 @@ Skyway.app = (() => {
     requestAnimationFrame(frame);
   }
 
-  simulation.start();
+  load(location.search==="?skyway" ? Skyway.tower :
+    location.search==="?rooftops" ? Skyway.rooftops : Skyway.apartment);
   requestAnimationFrame(frame);
-  return {simulation, menus, input, step, render};
+  return app;
 })();
