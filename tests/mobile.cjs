@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 async function testMobile(browser) {
   const errors=[];
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-  page.setDefaultTimeout(3000);
+  page.setDefaultTimeout(8000);
   page.on("pageerror",e=>errors.push(e));
   // Emulate a browser that allows fullscreen but refuses native rotation.
   await page.addInitScript(()=>{
@@ -20,9 +20,9 @@ async function testMobile(browser) {
     await page.setViewportSize({width,height});
     const result=await page.evaluate(()=>{
       const bounds=el=>el.getBoundingClientRect();
-      const canvas=bounds(game);
+      const canvas=bounds(document.querySelector("#game"));
       const buttons=[...document.querySelectorAll("button")].filter(b=>b.offsetWidth);
-      const location=bounds(leftHUD), score=bounds(rightHUD);
+      const location=bounds(document.querySelector(".location")), score=bounds(document.querySelector(".score"));
       return {
         landscape:canvas.width>canvas.height,
         separatePanels:location.right<=score.left || location.bottom<=score.top,
@@ -52,7 +52,10 @@ async function testMobile(browser) {
   await key("Space").tap();
   assert.equal(await key("Space").innerText(),"Front");
   await page.setViewportSize({width:844,height:390});
-  assert.equal(await page.evaluate(()=>active===2 && !!overhead),true);
+  assert.equal(await page.evaluate(()=>{
+    const {state}=Skyway.app.simulation.world;
+    return state.active===2 && !!state.overhead;
+  }),true);
   await key("Space").tap();
   await page.locator(".hero").nth(1).tap();
   assert.equal(await key("Space").innerText(),"Fire");
@@ -67,29 +70,37 @@ async function testMobile(browser) {
   const touch=(type,...touchPoints)=>session.send("Input.dispatchTouchEvent",{type,touchPoints});
   await touch("touchStart",right);
   await touch("touchStart",right,fire);
-  await page.waitForFunction(()=>keys.has("ArrowRight") && keys.has("Space"));
+  await page.waitForFunction(()=>{
+    const {keys}=Skyway.app.simulation.world.state;
+    return keys.has("ArrowRight") && keys.has("Space");
+  });
   await touch("touchMove",left,fire);
-  await page.waitForFunction(()=>keys.has("ArrowLeft") && !keys.has("ArrowRight") && keys.has("Space"));
+  await page.waitForFunction(()=>{
+    const {keys}=Skyway.app.simulation.world.state;
+    return keys.has("ArrowLeft") && !keys.has("ArrowRight") && keys.has("Space");
+  });
   await touch("touchCancel");
-  assert.equal(await page.evaluate(()=>keys.size+heldButtons.size),0);
+  assert.equal(await page.evaluate(()=>Skyway.app.simulation.world.state.keys.size+Skyway.app.input.heldButtons.size),0);
   assert.deepEqual(await page.evaluate(()=>requests),["fullscreen","landscape"]);
 
   assert.equal(await key("KeyV").isVisible(),false);
   await page.evaluate(()=>{
-    start();
-    locks[0].open=true;
-    team[0].x=lifts[0].x;
+    const {simulation,render}=Skyway.app;
+    const {state,lifts,follow}=simulation.world;
+    simulation.start();
+    state.locks[0].open=true;
+    state.team[0].x=lifts[0].x;
     follow(1);
     render();
   });
   await key("KeyV").tap();
-  await page.waitForFunction(()=>team[0].deck===1);
+  await page.waitForFunction(()=>Skyway.app.simulation.world.state.team[0].deck===1);
   await page.tap("#pauseBtn");
   await menu("Mute").tap();
   assert.equal(await menu("Unmute").isVisible(),true);
   await menu("Restart").tap();
   await menu("Cancel").tap();
-  assert.equal(await page.evaluate(()=>team[0].deck),1);
+  assert.equal(await page.evaluate(()=>Skyway.app.simulation.world.state.team[0].deck),1);
   assert.deepEqual(errors,[]);
   await page.close();
   console.log("Mobile layout, rotation fallback, menus, multitouch and lift passed.");

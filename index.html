@@ -7,10 +7,22 @@
   <title>HUNTR/X • Seoul Skyway</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="mobile.css">
-  <script defer src="mobile.js"></script>
-  <script defer src="levels.js"></script>
-  <script defer src="combat.js"></script>
-  <script defer src="game.js"></script>
+  <script defer src="src/core/config.js"></script>
+  <script defer src="src/core/levels.js"></script>
+  <script defer src="src/core/world.js"></script>
+  <script defer src="src/core/combat.js"></script>
+  <script defer src="src/core/travel.js"></script>
+  <script defer src="src/core/simulation.js"></script>
+  <script defer src="src/render/drawing.js"></script>
+  <script defer src="src/render/scenery.js"></script>
+  <script defer src="src/render/actors.js"></script>
+  <script defer src="src/render/renderer.js"></script>
+  <script defer src="src/browser/audio.js"></script>
+  <script defer src="src/browser/mobile.js"></script>
+  <script defer src="src/browser/hud.js"></script>
+  <script defer src="src/browser/menus.js"></script>
+  <script defer src="src/browser/input.js"></script>
+  <script defer src="src/main.js"></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -45,7 +57,7 @@
     </nav>
   </header>
   <section class="stage" aria-label="Rooftop platformer">
-    <canvas id="game" width="1620" height="720" aria-label="Guide all three hunters up four floors to the summit portal. Press H for help."></canvas>
+    <canvas id="game" width="1620" height="720" aria-label="Guide all three hunters to the summit portal. Press H for help."></canvas>
     <div class="location hud"><span id="level"></span><strong id="place"></strong></div>
     <div class="score hud">
       <div title="Notes collected"><svg><use href="#note"/></svg><b id="notes">0</b><span id="noteTotal"></span></div>

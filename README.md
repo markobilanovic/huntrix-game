@@ -1,6 +1,6 @@
 # HUNTR/X • Seoul Skyway
 
-Open [index.html](index.html) in a browser. The game runs offline without a build step. Keep the assets directory and the CSS and JavaScript files beside the HTML file.
+Open [index.html](index.html) in a browser. The game runs offline without a build step. Keep `src/`, `assets/`, `style.css` and `mobile.css` beside the HTML file.
 
 Guide all three hunters to the summit portal. Change hunters on solid ground or on Zoey’s shield. Each hunter stays where you leave her unless Zoey carries her.
 
@@ -47,6 +47,52 @@ The bottom map tracks all three hunters, guardians, seals and lifts. Use **V** o
 | P or Escape | Pause |
 | R | Restart the level with confirmation |
 
-With Playwright and Chromium installed, run `node tests/playthrough.cjs` from this directory. The test checks single jumps, both shield orientations, carrying and dismounting, blocked attempts, reflected shots and a complete playthrough with the patrols active.
+## Development
 
-Run `node tests/mobile.cjs` to check phone and tablet layouts, touch controls, rotation fallback, menus and lift travel.
+Use Node.js 24 to run the tests. From the project root, install the test dependencies and run the full suite.
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+```
+
+- `npm run test:unit` runs the simulation in Node with no browser or installed packages. It checks the tower data, independent sessions, restart, lift travel and victory.
+- `npm run test:browser` opens the local HTML file in Chromium. It checks keyboard input, a complete playthrough with patrols active, replay, phone and tablet layouts, rotation fallback, multitouch and menus.
+- GitHub Actions runs both suites for pull requests and pushes to `main`.
+
+### Where to make changes
+
+| Concern | Files |
+| --- | --- |
+| Tower layout, notes, ledges, seals and patrols | [levels.js](src/core/levels.js) |
+| Floor geometry, camera and world queries | [world.js](src/core/world.js) |
+| Hunter actions, movement and progression | [simulation.js](src/core/simulation.js) |
+| Lifts, shield and riders | [travel.js](src/core/travel.js) |
+| Guardians, patrols, damage and shots | [combat.js](src/core/combat.js) |
+| Canvas drawing, sprites and visual effects | [src/render/](src/render/) |
+| Keyboard, touch, audio, HUD and dialogs | [src/browser/](src/browser/) |
+| Browser startup and frame loop | [main.js](src/main.js) |
+
+The deferred scripts in `index.html` share one namespace, `Skyway`, so the game can load directly from disk. Register new scripts after [config.js](src/core/config.js) and before [main.js](src/main.js). Scripts under `src/core/` also run in the headless tests, in page order.
+
+### Working with the simulation
+
+`Skyway.createSimulation(tower, hooks)` creates an independent session. Call `start()` before the first input and again to restart. The `world.state` object stays the same across restarts, but its hunters, patrols, seals and notes are replaced. Treat the tower definition as read-only. Use optional hooks for browser effects such as sound and HUD updates.
+
+For example, this runs one second of movement in a separate session in the browser console.
+
+```js
+const run = Skyway.createSimulation(Skyway.tower);
+run.start();
+run.press("KeyD");
+for (let i = 0; i < 120; i++) run.step();
+run.clearInput();
+console.log(run.world.state.team[0].x);
+```
+
+### Editing the tower
+
+List decks from bottom to top with decreasing `y` values. Each deck has a `noteX` and a `sky` matching an opaque PNG in `assets/`. Each deck below the summit needs a `liftX` connecting it to the next deck. Travel alternates right and left, starting to the right. The current portal sits on the left of the summit.
+
+Ledges and barriers use zero-based deck indices. Barriers on the same deck activate in list order. Set `climbable: true` when a balcony route reaches the next deck. After changing geometry, update the route in [playthrough.cjs](tests/playthrough.cjs) and run the full suite to check reachability.

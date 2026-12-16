@@ -1,12 +1,12 @@
 "use strict";
 
 // Floors are continuous and lifts always work. Balconies are one-way floors.
-const tower = {
+Skyway.tower = {
   name:"Seoul Skyway", width:1080, exitX:62,
   decks:[
     {name:"Lantern Market", y:1200, liftX:1000, noteX:312, noteRise:82, sky:"seoul"},
     {name:"Moonlight Terrace", y:900, liftX:80, noteX:458, sky:"river"},
-    {name:"The Spire", y:600, liftX:1000, noteX:617, noteRise:246, sky:"eclipse"},
+    {name:"The Spire", climbable:true, y:600, liftX:1000, noteX:617, noteRise:246, sky:"eclipse"},
     {name:"Starfall Summit", y:190, noteX:728, sky:"seoul"}
   ],
   // Rumi can jump about 52 units high. The spire rises 410 units in ten jumps.
