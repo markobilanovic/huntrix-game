@@ -27,7 +27,7 @@ Skyway.createMenus = function(simulation, mobile, sound) {
     if(deck===summit) return "Walk left through the portal with each hunter.";
     if(deck.climbable && state.active===0) return "Climb the balconies or take the blue lift on the right.";
     const side=deck.dir>0?"right":"left";
-    return isMobile() ? "Tap Ride on the blue lift to the "+side+"." : "Ride the blue lift on the "+side+" with V or ↑.";
+    return isMobile() ? "Tap Use lift on the blue lift to the "+side+"." : "Ride the blue lift on the "+side+" with ↑.";
   }
 
   function hint() {
@@ -39,13 +39,13 @@ Skyway.createMenus = function(simulation, mobile, sound) {
       text+=lock?.raised ? "<p>After breaking the chain, raise Mira on the shield. Carry her to the seal, switch to Mira, face left and tap Kick.</p>" :
         lock ? "<p>Hold Fire with Mira to clear demons. Once the chain breaks, face the pink seal and tap Kick beside it.</p>" :
         "<p>Rumi can jump from a balcony’s edge or tap Drop to go through it.</p>";
-      return text+"<p>Tap Ride at a blue lift. Each hunter travels separately.</p>";
+      return text+"<p>Tap Use lift at a blue lift. Each hunter travels separately.</p>";
     }
     if(lock?.guardian?.height>100) text+="<p>Stand beside Rumi with Zoey and press Space. Carry her under the guardian’s flight path. Switch to Rumi and jump as it approaches. If you miss, try again from the shield.</p>";
     if(lock?.raised) text+="<p>Once the guardian is gone, press Space with Zoey beside Mira. Carry her toward the seal, then switch to Mira, face left and press E to kick.</p>";
     else if(lock) text+="<p>Once the guardian is gone, Mira can kick the pink seal with E. Hold Space with Mira to clear the other demons.</p>";
     else if(state.active===0) text+="<p>Walk toward each balcony’s edge before jumping. Press E to drop through an open balcony.</p>";
-    return text+"<p>All lifts work from the start. Stand on a blue pad and press V to ride. Each hunter travels separately.</p>";
+    return text+"<p>All lifts work from the start. Stand on a blue pad and press ↑ to go up or ↓ to go down. Each hunter travels separately.</p>";
   }
 
   function closeDialog() {
@@ -60,13 +60,13 @@ Skyway.createMenus = function(simulation, mobile, sound) {
     const tips=mobile ?
       ["Jump into purple guardians to break their chains. Tap Drop to go through a balcony.",
        "Hold Fire to shoot while moving. Face an exposed pink seal up close and tap Kick.",
-       "Tap Raise beside teammates to lift them. Walk to carry them. Tap Front to lower the shield or Turn to face the other way. Block cyan shots to reflect them."] :
+       "Tap Raise beside teammates to lift them. Walk to carry them. Landing on the raised shield starts riding automatically. Tap Front to lower the shield or Turn to face the other way. Block cyan shots to reflect them."] :
       ["Press Space to jump into purple winged guardians. Breaking the chain exposes a pink seal. Press E to drop through open balconies.",
        "Hold Space to shoot nearby demons. Face a pink seal and press E to kick it.",
-       "Space switches the shield between front and overhead. E turns Zoey in place. Lift nearby teammates, walk to carry them and press Space to set them down. Block cyan shots to reflect them."];
+       "Space switches the shield between front and overhead. E turns Zoey in place. Lift nearby teammates and walk to carry them. Landing on the raised shield starts riding automatically. Press Space to set them down. Block cyan shots to reflect them."];
     const travel=mobile ?
-      "Tap Ride at a blue lift. Bring each hunter to the summit portal. Gold notes restore health. Tap the light bulb for a hint." :
-      "Stand on a blue lift and press <strong>V</strong> or tap <strong>Ride</strong>. Each hunter travels separately. The map shows their positions on every floor.</p>"+
+      "Tap Use lift at a blue lift. Bring each hunter to the summit portal. Gold notes restore health. Tap the light bulb for a hint." :
+      "Stand on a blue lift and press <strong>↑</strong> to go up or <strong>↓</strong> to go down or tap <strong>Use lift</strong>. Each hunter travels separately. The map shows their positions on every floor.</p>"+
       "<p>Gold notes heal whoever collects them. They are optional. Press <strong>Q</strong> for a hint.";
     return "<p>"+intro+"</p>"+tips.map((s,i)=>
       '<article><i style="--pos:'+i*50+'%"></i><div><strong style="color:'+colors[i]+'">'+names[i]+'</strong> '+s+'</div></article>').join("")+

@@ -1,13 +1,13 @@
 "use strict";
 
 Skyway.createHUD = function(simulation) {
-  const {MAX_HP, VIEW, colors, names, powers} = Skyway;
+  const {MAX_HP, VIEW, colors, powers} = Skyway;
   const {actions, world, pass} = simulation;
-  const {state, tower, decks, currentDeck, currentLock, riding, passengers, nextHunter, nearbyLift} = world;
+  const {state, tower, decks, currentDeck, currentLock, riding, passengers, nearbyLift} = world;
   const $ = id => document.getElementById(id);
   const cards = [...document.querySelectorAll(".hero")];
   const leftHUD=document.querySelector(".location"), rightHUD=document.querySelector(".score");
-  const rideButton=document.querySelector('.touch [data-key="KeyV"]');
+  const rideButton=document.querySelector('.touch [data-key="UseLift"]');
   const actionButtons=document.querySelectorAll('[data-key="Space"],[data-key="KeyE"]');
   const healthBars=Array.from(cards,card=>{
     const bar=document.createElement("div");
@@ -16,7 +16,6 @@ Skyway.createHUD = function(simulation) {
     card.querySelector("strong").after(bar);
     return bar;
   });
-  $("end").onclick=()=>pass();
   cards.forEach((b,i)=>b.onclick=()=>pass(i));
 
   let toastTime=0;
@@ -64,9 +63,6 @@ Skyway.createHUD = function(simulation) {
     $("level").textContent=tower.name+"  /  "+floorLabel;
     $("level").dataset.floor=floorLabel;
     $("place").textContent=deck.name+" "+(deck.dir>0?"→":"←");
-    const next=nextHunter();
-    $("next").textContent=names[next] || "—";
-    $("end").disabled=next==null || !!p.ride;
     $("notes").textContent=state.notes.filter(n=>n.taken).length;
     $("noteTotal").textContent="/ "+state.notes.length;
     $("safe").textContent=state.team.filter(p=>p.safe).length;

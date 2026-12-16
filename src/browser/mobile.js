@@ -9,6 +9,23 @@ Skyway.setupMobile = function() {
   mobileInput.addEventListener("change", updateLayout);
 
   const canFullscreen = () => document.fullscreenEnabled && !!document.documentElement.requestFullscreen;
+  const fullscreenButton = document.getElementById("fullscreen");
+  function updateFullscreenButton() {
+    fullscreenButton.hidden = !canFullscreen();
+    const label = document.fullscreenElement ? "Exit fullscreen" : "Enter fullscreen";
+    fullscreenButton.setAttribute("aria-label", label);
+    fullscreenButton.title = label;
+  }
+  fullscreenButton.onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (canFullscreen()) await document.documentElement.requestFullscreen({navigationUI:"hide"});
+    } catch {
+      // Keep the game playable if the browser declines fullscreen.
+    }
+  };
+  updateFullscreenButton();
+  document.addEventListener("fullscreenchange", updateFullscreenButton);
   let locked = false;
   async function enterLandscape() {
     document.removeEventListener("pointerup", beginMobilePlay, true);

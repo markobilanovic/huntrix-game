@@ -53,7 +53,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     if(code==="Tab") return pass();
     if(["Digit1","Digit2","Digit3"].includes(code)) return pass(Number(code.at(-1))-1);
     if(!state.team[state.active].safe && !state.team[state.active].ride) {
-      if(code==="KeyV") return rideLift(0);
+      if(code==="UseLift") return rideLift(0);
       if(code==="ArrowUp" || code==="KeyW") return rideLift(-1);
       if(code==="ArrowDown") return rideLift(1);
       const action=actions[state.active][code];

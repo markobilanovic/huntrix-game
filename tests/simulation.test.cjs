@@ -103,6 +103,8 @@ test("a custom tower supports travel in both directions and multiple seals on a 
   currentLock().open=true;
   assert.equal(currentLock(), undefined);
   p.x=lifts[0].x;
+  game.press("KeyV");
+  assert.equal(p.ride, null);
   for (const [code, dest] of [["ArrowUp", decks[1]], ["ArrowDown", decks[0]]]) {
     assert.equal(nearbyLift(p), lifts[0]);
     game.press(code);
@@ -120,12 +122,12 @@ test("a lift refuses passengers and reports the blocked ride exactly once", () =
   for (const p of state.team) p.x=lifts[0].x;
   game.press("Digit3");
   game.press("Space");
-  game.press("KeyV");
+  game.press("ArrowUp");
   assert.equal(blocked, 1);
   assert.equal(passengers().length, 2);
   assert.equal(state.team[2].ride, null);
   game.press("Space");
-  game.press("KeyV");
+  game.press("ArrowUp");
   assert.ok(state.team[2].ride);
   assert.equal(blocked, 1);
 });

@@ -10,6 +10,12 @@ async function run() {
     const errors=[];
     page.on("pageerror",e=>errors.push(e));
     await page.goto("file://"+process.cwd()+"/index.html");
+    assert.equal(await page.locator("#end").count(),0);
+    assert.equal(await page.locator('[data-key="KeyV"]').count(),0);
+    await page.getByRole("button",{name:"Enter fullscreen",exact:true}).click();
+    await page.waitForFunction(()=>!!document.fullscreenElement);
+    await page.getByRole("button",{name:"Exit fullscreen",exact:true}).click();
+    await page.waitForFunction(()=>!document.fullscreenElement);
     // Exercise real keyboard events before taking control of the simulation clock.
     await page.keyboard.press("2");
     await page.keyboard.down("d");
@@ -96,7 +102,7 @@ function playthrough() {
   function positions() {
     return state.team.map(p=>[p.x,p.y,p.deck].join(","));
   }
-  function ride(x,to,code="KeyV") {
+  function ride(x,to,code="ArrowUp") {
     walk(x);
     const p=on(),old=positions(),startY=p.y;
     tap(code);advance(60);render();

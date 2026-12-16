@@ -34,8 +34,8 @@
   background:#100a25df; border-color:#ab94da70;
 }
 .mobile #hint svg { font-size:22px }
-.mobile .logo, .mobile #hint span, .mobile #help, .mobile #restart, .mobile #sound,
-.mobile footer, .mobile .turn, .mobile .hero kbd, .mobile .hero small svg { display:none }
+.mobile .logo, .mobile #hint span, .mobile #help, .mobile #restart, .mobile #sound, .mobile #fullscreen,
+.mobile footer, .mobile .hero kbd, .mobile .hero small svg { display:none }
 
 .mobile .hud { top:8px; padding:6px 10px; border-radius:10px }
 .mobile .location { left:8px }
@@ -91,11 +91,11 @@
   grid-column:5; background:linear-gradient(155deg,#ffffff45,transparent 65%),var(--accent);
   color:#180c30; border-color:var(--accent);
 }
-.mobile .touch [data-key="KeyV"] {
+.mobile .touch [data-key="UseLift"] {
   display:none; position:absolute; right:2%; bottom:calc(100% + 16px); width:98px; height:46px;
   flex-direction:row; gap:6px; background:#11244af5; border-color:#7ff4ff; color:#94f6ff;
 }
-.mobile .touch .near-lift[data-key="KeyV"] { display:flex }
+.mobile .touch .near-lift[data-key="UseLift"] { display:flex }
 .mobile .touch button.held { transform:translateY(2px); filter:brightness(1.35); box-shadow:inset 0 0 0 2px #fff9 }
 @container (max-width:640px) {
   .mobile .hero i { width:100%; max-width:none; clip-path:none }

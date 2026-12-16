@@ -8,7 +8,7 @@ Guide all three hunters to the summit portal. Change hunters on solid ground or 
 
 On touch devices the game opens in landscape. Turn the phone sideways to play. The first gameplay tap requests fullscreen and landscape locking where supported. If the browser keeps the screen in portrait, the game rotates its layout and controls together.
 
-Hold a direction with your left thumb and slide between arrows to turn. Use your right thumb to jump, fire, kick or change the shield position while moving. Tap a portrait to switch hunters. **Ride** appears when the active hunter reaches a lift.
+Hold a direction with your left thumb and slide between arrows to turn. Use your right thumb to jump, fire, kick or change the shield position while moving. Tap a portrait to switch hunters. **Use lift** appears when the active hunter reaches a lift.
 
 Tap the light bulb for a hint. The pause menu includes instructions, sound, restart and fullscreen controls where available.
 
@@ -22,7 +22,7 @@ Tap the light bulb for a hint. The pause menu includes instructions, sound, rest
 
 Walk with **A / D** or the arrow keys. Choose a hunter with **1 / 2 / 3**, a portrait or **Tab**. The touch controls show the current hunter’s actions.
 
-Zoey starts with her shield in front. Walk to change its direction or press **E** to turn without moving. Press **Space** beside one or both teammates to raise them on the shield. Walk to carry them. Rumi can jump from it and Mira can kick from it. Press **Space** again to set the riders down and return the shield to the front. Zoey keeps her shield position when you switch hunters.
+Zoey starts with her shield in front. Walk to change its direction or press **E** to turn without moving. Press **Space** beside one or both teammates to raise them on the shield. Walk to carry them. Landing on the raised shield starts riding automatically. Rumi can jump from it and Mira can kick from it. Press **Space** again to set the riders down and return the shield to the front. Zoey keeps her shield position when you switch hunters.
 
 ## Breaking guardian chains
 
@@ -39,7 +39,9 @@ Regular demons telegraph their shots with red lines. Only the selected hunter ta
 
 ## Travel and menus
 
-The bottom map tracks all three hunters, guardians, seals and lifts. Use **V** or tap **Ride** at a blue lift pad. Each hunter rides separately. Set down any shield riders first. You can also press **↑** or **W** to ride up and **↓** to ride down.
+On desktop, click the fullscreen icon in the top bar to enter or exit fullscreen.
+
+The bottom map tracks all three hunters, guardians, seals and lifts. Press **↑** to go up, **↓** to go down or tap **Use lift** at a blue lift pad. Each hunter rides separately. Set down any shield riders first. You can also press **W** to ride up.
 
 | Control | Action |
 | --- | --- |

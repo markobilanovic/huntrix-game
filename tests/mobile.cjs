@@ -83,7 +83,7 @@ async function testMobile(browser) {
   assert.equal(await page.evaluate(()=>Skyway.app.simulation.world.state.keys.size+Skyway.app.input.heldButtons.size),0);
   assert.deepEqual(await page.evaluate(()=>requests),["fullscreen","landscape"]);
 
-  assert.equal(await key("KeyV").isVisible(),false);
+  assert.equal(await key("UseLift").isVisible(),false);
   await page.evaluate(()=>{
     const {simulation,render}=Skyway.app;
     const {state,lifts,follow}=simulation.world;
@@ -93,7 +93,7 @@ async function testMobile(browser) {
     follow(1);
     render();
   });
-  await key("KeyV").tap();
+  await key("UseLift").tap();
   await page.waitForFunction(()=>Skyway.app.simulation.world.state.team[0].deck===1);
   await page.tap("#pauseBtn");
   await menu("Mute").tap();
