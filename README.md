@@ -1,8 +1,16 @@
 # HUNTR/X • Seoul Skyway
 
-Open [index.html](index.html) in a browser. The game runs offline without a build step. Keep the assets directory, style.css, levels.js, combat.js and game.js beside the HTML file.
+Open [index.html](index.html) in a browser. The game runs offline without a build step. Keep the assets directory and the CSS and JavaScript files beside the HTML file.
 
 Guide all three hunters to the summit portal. Change hunters on solid ground or on Zoey’s shield. Each hunter stays where you leave her unless Zoey carries her.
+
+## Mobile play
+
+On touch devices the game opens in landscape. Turn the phone sideways to play. The first gameplay tap requests fullscreen and landscape locking where supported. If the browser keeps the screen in portrait, the game rotates its layout and controls together.
+
+Hold a direction with your left thumb and slide between arrows to turn. Use your right thumb to jump, fire, kick or change the shield position while moving. Tap a portrait to switch hunters. **Ride** appears when the active hunter reaches a lift.
+
+Tap the light bulb for a hint. The pause menu includes instructions, sound, restart and fullscreen controls where available.
 
 ## Shared controls
 
@@ -40,3 +48,5 @@ The bottom map tracks all three hunters, guardians, seals and lifts. Use **V** o
 | R | Restart the level with confirmation |
 
 With Playwright and Chromium installed, run `node tests/playthrough.cjs` from this directory. The test checks single jumps, both shield orientations, carrying and dismounting, blocked attempts, reflected shots and a complete playthrough with the patrols active.
+
+Run `node tests/mobile.cjs` to check phone and tablet layouts, touch controls, rotation fallback, menus and lift travel.

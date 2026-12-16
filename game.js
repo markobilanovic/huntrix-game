@@ -63,19 +63,20 @@ const nearbyLift=p=>lifts.find(lift=>Math.abs(p.x-lift.x)<=36 && (p.floor===lift
 // Keyboard and touch buttons read the same bindings for the selected hunter.
 const actions=[
   {
-    Space:{label:"Jump",run:jump},
-    KeyE:{label:"Drop",run:drop,available:p=>p.floor && p.floor!==currentDeck() &&
+    Space:{label:"Jump",icon:"jump",run:jump},
+    KeyE:{label:"Drop",icon:"drop",run:drop,available:p=>p.floor && p.floor!==currentDeck() &&
       !riding(p) && p.floor!==currentLock()?.canopy}
   },
   {
-    Space:{label:"Fire",run:fire,repeat:true},
-    KeyE:{label:"Kick",run:kick}
+    Space:{label:"Fire",icon:"pulse",run:fire,repeat:true},
+    KeyE:{label:"Kick",icon:"kick",run:kick}
   },
   {
-    Space:{label:"Raise",run:toggleLift,pressed:()=>!!overhead},
-    KeyE:{label:"Turn",run:turnZoey}
+    Space:{label:"Raise",icon:"shield",run:toggleLift,pressed:()=>!!overhead},
+    KeyE:{label:"Turn",icon:"turn",run:turnZoey}
   }
 ];
+const rideButton=document.querySelector('.touch [data-key="KeyV"]');
 const actionButtons=document.querySelectorAll('[data-key="Space"],[data-key="KeyE"]');
 function actionHUD() {
   const p=team[active];
@@ -84,6 +85,7 @@ function actionHUD() {
     const pressed=action.pressed?.(p);
     button.disabled=p.safe || !!p.ride || (action.available && !action.available(p));
     button.querySelector("span").textContent=pressed ? "Front" : action.label;
+    button.querySelector("use")?.setAttribute("href","#"+action.icon);
     button.style.setProperty("--accent",colors[active]);
     if(action.pressed) button.setAttribute("aria-pressed",pressed);
     else button.removeAttribute("aria-pressed");
@@ -94,7 +96,9 @@ function hud() {
   combatHUD();
   actionHUD();
   const deck=currentDeck(), p=team[active];
-  $("level").textContent=tower.name+"  /  Floor "+(p.deck+1)+" of "+decks.length;
+  const floorLabel="Floor "+(p.deck+1)+" of "+decks.length;
+  $("level").textContent=tower.name+"  /  "+floorLabel;
+  $("level").dataset.floor=floorLabel;
   $("place").textContent=deck.name+" "+(deck.dir>0?"→":"←");
   const next=nextHunter();
   $("next").textContent=names[next] || "—";
@@ -133,7 +137,7 @@ function start() {
     grace:0,stride:0,moving:false,safe:false,jumping:false,
     get shield() { return i===2 && !this.safe && !overhead }
   }));
-  keys.clear();
+  clearInput();
   resetCombat();
   hud();
 }
@@ -156,12 +160,12 @@ function rideLift(direction) {
   if(!lift) return toast("Stand on a blue lift pad to ride.");
   const dest=p.floor===lift.bottom ? lift.top : lift.bottom;
   if(direction && Math.sign(dest.y-p.y)!==direction) return;
-  if(active===2 && passengers().length) return toast("Press Space to set your riders down before riding the lift.");
+  if(active===2 && passengers().length) return toast((isMobile()?"Tap Front":"Press Space")+" to set your riders down before riding the lift.");
   p.ride={lift,dest};
   p.floor=null;
   p.moving=false;
   p.kick=p.grace=p.vy=0;
-  keys.clear();
+  clearInput();
   tune([523,784,1047]);
   hud();
 }
@@ -184,7 +188,7 @@ function advanceLift(p,dt) {
   p.ride=null;
   p.dir=dest.dir;
   p.immune=.8;
-  keys.clear();
+  clearInput();
   burst(p.x,p.y,"#8ef4ff",18);
   tune([784,1047]);
   hud();
@@ -284,13 +288,21 @@ function nextStep(lock) {
   }
   if(deck===summit) return "Walk left through the portal with each hunter.";
   if(deck.deck===2 && active===0) return "Climb the balconies or take the blue lift on the right.";
-  return "Ride the blue lift on the "+(deck.dir>0?"right":"left")+" with V or ↑.";
+  const side=deck.dir>0?"right":"left";
+  return isMobile() ? "Tap Ride on the blue lift to the "+side+"." : "Ride the blue lift on the "+side+" with V or ↑.";
 }
 
 function hint() {
   const lock=currentLock();
   let text="<p><strong>"+nextStep(lock)+"</strong></p>";
   if(lock?.guardian?.armored) text+="<p>Face the incoming shot with Zoey’s front shield, or raise it under the guardian. Once the armor breaks, switch to Rumi and jump into the purple guardian.</p>";
+  if(isMobile()) {
+    if(lock?.guardian?.height>100) text+="<p>Move Zoey beside Rumi and tap Raise. Carry her under the guardian, tap Rumi’s portrait and Jump as it approaches.</p>";
+    text+=lock?.raised ? "<p>After breaking the chain, raise Mira on the shield. Carry her to the seal, switch to Mira, face left and tap Kick.</p>" :
+      lock ? "<p>Hold Fire with Mira to clear demons. Once the chain breaks, face the pink seal and tap Kick beside it.</p>" :
+      "<p>Rumi can jump from a balcony’s edge or tap Drop to go through it.</p>";
+    return text+"<p>Tap Ride at a blue lift. Each hunter travels separately.</p>";
+  }
   if(lock?.guardian?.height>100) text+="<p>Stand beside Rumi with Zoey and press Space. Carry her under the guardian’s flight path. Switch to Rumi and jump as it approaches. If you miss, try again from the shield.</p>";
   if(lock?.raised) text+="<p>Once the guardian is gone, press Space with Zoey beside Mira. Carry her toward the seal, then switch to Mira, face left and press E to kick.</p>";
   else if(lock) text+="<p>Once the guardian is gone, Mira can kick the pink seal with E. Hold Space with Mira to clear the other demons.</p>";
@@ -314,7 +326,7 @@ function pass(target=nextHunter()) {
   p.kick=0;
   active=target;
   if(active===2 && overhead) spaceRiders();
-  keys.clear();
+  clearInput();
   const next=team[active];
   next.immune=Math.max(next.immune,.4);
   wave(next.x,next.y-17,colors[active],24);
@@ -358,7 +370,7 @@ function recover(p,reason) {
   p.kick=0;
   p.vy=0;
   p.moving=false;
-  keys.clear();
+  clearInput();
   burst(p.x,p.y-10,"#f98cff");
   tune([294,220,147]);
   hud();
@@ -367,7 +379,7 @@ function recover(p,reason) {
 function goal(p) {
   if(active===2) overhead=null;
   p.safe=true;
-  keys.clear();
+  clearInput();
   burst(p.x,p.y-14,"#65ffed",24);
   hud();
   if (team.every(member=>member.safe)) {
@@ -934,6 +946,7 @@ function render() {
   }
   drawMap();
   const player=team[active];
+  rideButton.classList.toggle("near-lift",!player.safe && !!nearbyLift(player));
   const g=pending?.guardian;
   const highGuardian=g && visible(g.x) && g.y-cameraY<85;
   leftHUD.classList.toggle("fade",(player.x-camera<143 && player.y-cameraY<92) ||
@@ -942,26 +955,40 @@ function render() {
     (highGuardian && g.x-camera>406));
 }
 function closeDialog() {
-  dialog.close(); mode=""; keys.clear();
+  dialog.close(); mode=""; clearInput();
   if(document.activeElement instanceof HTMLElement) document.activeElement.blur();
 }
+function helpText() {
+  const mobile=isMobile();
+  const intro=mobile ?
+    "Hold an arrow to move. Slide between arrows to turn. Tap a portrait on solid ground or on the shield to switch hunters." :
+    "Guide each hunter to the summit portal. Walk with <strong>A / D</strong> or arrows. Switch on solid ground with <strong>1, 2, 3</strong>, a portrait or <strong>Tab</strong>.";
+  const tips=mobile ?
+    ["Jump into purple guardians to break their chains. Tap Drop to go through a balcony.",
+     "Hold Fire to shoot while moving. Face an exposed pink seal up close and tap Kick.",
+     "Tap Raise beside teammates to lift them. Walk to carry them. Tap Front to lower the shield or Turn to face the other way. Block cyan shots to reflect them."] :
+    ["Press Space to jump into purple winged guardians. Breaking the chain exposes a pink seal. Press E to drop through open balconies.",
+     "Hold Space to shoot nearby demons. Face a pink seal and press E to kick it.",
+     "Space switches the shield between front and overhead. E turns Zoey in place. Lift nearby teammates, walk to carry them and press Space to set them down. Block cyan shots to reflect them."];
+  const travel=mobile ?
+    "Tap Ride at a blue lift. Bring each hunter to the summit portal. Gold notes restore health. Tap the light bulb for a hint." :
+    "Stand on a blue lift and press <strong>V</strong> or tap <strong>Ride</strong>. Each hunter travels separately. The map shows their positions on all four floors.</p>"+
+    "<p>Gold notes heal whoever collects them. They are optional. Press <strong>Q</strong> for a hint.";
+  return "<p>"+intro+"</p>"+tips.map((s,i)=>
+    '<article><i style="--pos:'+i*50+'%"></i><div><strong style="color:'+colors[i]+'">'+names[i]+'</strong> '+s+'</div></article>').join("")+
+    "<p>"+travel+"</p>";
+}
 function show(which) {
-  keys.clear();
+  clearInput();
   mode=which;
   const help=which==="help"||which==="hint", won=which==="won", restart=which==="restart";
   dialog.querySelector(".close").hidden=won;
   $("eyebrow").textContent=tower.name+"  /  Floor "+(currentDeck().deck+1);
   $("modalTitle").textContent=which==="hint"?currentDeck().name:help?"How to play":won?"Summit cleared!":restart?"Restart level?":"Paused";
-  $("copy").innerHTML=which==="hint"?hint():help ?
-    '<p>Guide each hunter to the summit portal. Walk with <strong>A / D</strong> or arrows. Switch on solid ground with <strong>1, 2, 3</strong>, a portrait or <strong>Tab</strong>.</p>'+
-    ["Press Space to jump into purple winged guardians. Breaking the chain exposes a pink seal. Press E to drop through open balconies.",
-     "Hold Space to shoot nearby demons. Face a pink seal and press E to kick it.",
-     "Space switches the shield between front and overhead. E turns Zoey in place. Lift nearby teammates, walk to carry them and press Space to set them down. Block cyan shots to reflect them."].map((s,i)=>
-      '<article><i style="--pos:'+i*50+'%"></i><div><strong style="color:'+colors[i]+'">'+names[i]+'</strong><br>'+s+'</div></article>').join("")+
-    '<p>Stand on a blue lift and press <strong>V</strong> or tap <strong>Ride</strong>. Each hunter travels separately. The map shows their positions on all four floors.</p>'+
-    '<p>Gold notes heal whoever collects them. They are optional. Press <strong>Q</strong> for a hint.</p>' :
+  $("copy").innerHTML=which==="hint"?hint():help?helpText() :
     won ? '<p>All three hunters reached the portal. You collected '+notes.filter(n=>n.taken).length+' of '+notes.length+' gold notes.</p>' :
     restart ? "This resets all three hunters, seals and notes." : nextStep(currentLock());
+  $("copy").scrollTop=0;
   $("actions").replaceChildren();
   function button(label,fn,primary) {
     const b=document.createElement("button");
@@ -974,7 +1001,13 @@ function show(which) {
   } else if(restart) {
     button("Cancel");button("Restart",start,true);
   } else {
-    if(!help) button("Restart",start);
+    if(!help && isMobile()) {
+      button("How to play",()=>show("help"));
+      button(muted?"Unmute":"Mute",()=>{$("sound").click();show("pause")});
+      if(document.fullscreenElement) button("Exit fullscreen",()=>document.exitFullscreen());
+      else if(canFullscreen()) button("Fullscreen",enterLandscape);
+      button("Restart",()=>show("restart"));
+    } else if(!help) button("Restart",start);
     button(help?"Got it":"Resume",null,true);
   }
   dialog.showModal();
@@ -1027,19 +1060,45 @@ window.addEventListener("keydown",e=>{
 });
 window.addEventListener("keyup",e=>keys.delete(e.code));
 window.addEventListener("pointerdown",enableSound);
-window.addEventListener("blur",()=>keys.clear());
+window.addEventListener("blur",clearInput);
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden && !mode && fighting && patrols.some(d=>d.hp)) show("pause");
-  if(document.hidden) keys.clear();
+  if(document.hidden) clearInput();
 });
+// Track each finger separately so changing direction never releases a held shot.
+const heldButtons=new Map();
+function clearInput() {
+  keys.clear();
+  for(const button of heldButtons.values()) button.classList.remove("held");
+  heldButtons.clear();
+}
+function releaseButton(event) {
+  const button=heldButtons.get(event.pointerId);
+  heldButtons.delete(event.pointerId);
+  if(!button || [...heldButtons.values()].includes(button)) return;
+  button.classList.remove("held");
+  keys.delete(button.dataset.key);
+}
+function holdButton(event,button) {
+  heldButtons.set(event.pointerId,button);
+  button.classList.add("held");
+  press(button.dataset.key);
+}
+window.addEventListener("resize",()=>{if(isMobile()) clearInput()});
 document.querySelectorAll("[data-key]").forEach(b=>{
   b.onpointerdown=e=>{
     e.preventDefault();
     b.setPointerCapture(e.pointerId);
-    enableSound();
-    press(b.dataset.key);
+    holdButton(e,b);
   };
-  b.onlostpointercapture=()=>keys.delete(b.dataset.key);
+  if(movementKeys.includes(b.dataset.key)) b.onpointermove=e=>{
+    if(!heldButtons.has(e.pointerId)) return;
+    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(".touch button");
+    if(!target || !movementKeys.includes(target.dataset.key) || heldButtons.get(e.pointerId)===target) return;
+    releaseButton(e);
+    holdButton(e,target);
+  };
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=releaseButton;
 });
 start();
 let previous=0,elapsed=0;
