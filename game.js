@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const cards = [...document.querySelectorAll(".hero")];
 const names = ["Rumi", "Mira", "Zoey"];
-const powers = ["Jump", "Fire + Kick", "Shield + Lift"];
+const powers = ["Jump", "Fire + Kick", "Shield"];
 const colors = ["#c792ff", "#ff6baf", "#55ffe8"];
 const game = $("game"), ctx = game.getContext("2d");
 const images = {};
@@ -44,8 +44,7 @@ const VIEW=540, HEIGHT=240;
 const decks=tower.decks.map((deck,i)=>({...deck,x:0,w:tower.width,deck:i,dir:i%2?-1:1,tower:i===0}));
 const summit=decks.at(-1);
 const LIFT_HEIGHT=45, LIFT_WIDTH=62;
-// The low roofs clear the shield but are still within Rumi's single jump.
-// This keeps Mira on the side where she can break the seal for Zoey.
+// Once the guardian is gone, Rumi can vault the seal while Mira clears it.
 const canopies=tower.barriers.map(({x,deck,raised})=>({
   x:x-46,y:decks[deck].y-(raised?LIFT_HEIGHT+41:48),w:92,deck
 }));
@@ -73,8 +72,8 @@ const actions=[
     KeyE:{label:"Kick",run:kick}
   },
   {
-    Space:{label:"Guard",run:guard,pressed:p=>p.shield},
-    KeyE:{label:"Raise",run:toggleLift,pressed:()=>!!overhead}
+    Space:{label:"Raise",run:toggleLift,pressed:()=>!!overhead},
+    KeyE:{label:"Turn",run:turnZoey}
   }
 ];
 const actionButtons=document.querySelectorAll('[data-key="Space"],[data-key="KeyE"]');
@@ -84,7 +83,7 @@ function actionHUD() {
     const action=actions[active][button.dataset.key];
     const pressed=action.pressed?.(p);
     button.disabled=p.safe || !!p.ride || (action.available && !action.available(p));
-    button.querySelector("span").textContent=pressed ? "Lower" : action.label;
+    button.querySelector("span").textContent=pressed ? "Front" : action.label;
     button.style.setProperty("--accent",colors[active]);
     if(action.pressed) button.setAttribute("aria-pressed",pressed);
     else button.removeAttribute("aria-pressed");
@@ -111,15 +110,17 @@ function hud() {
       team[i].ride ? "Riding lift" : riding(team[i]) ? "On shield" :
       i===2 && overhead ? (passengers().length ? "Carrying "+passengers().length : "Shield up") :
       team[i].deck!==p.deck ? "Floor "+(team[i].deck+1) :
-      team[i].shield ? "Guarding" : powers[i];
+      team[i].shield ? "Front shield" : powers[i];
   });
 }
 
 function start() {
   const floor=decks[0];
-  locks=tower.barriers.map((data,i)=>({
-    ...data,open:false,canopy:canopies[i],y:decks[data.deck].y-(data.raised?LIFT_HEIGHT:0)
-  }));
+  locks=tower.barriers.map((data,i)=>{
+    const g=data.guardian, base=decks[data.deck].y-g.height;
+    return {...data,open:false,canopy:canopies[i],y:decks[data.deck].y-(data.raised?LIFT_HEIGHT:0),
+      guardian:{...g,x:g.left,y:base,base,phase:0,cooldown:.65}};
+  });
   notes=decks.map(d=>({x:d.noteX,y:d.y-24-(d.noteRise||0),taken:false}));
   active=0;
   overhead=null;
@@ -127,9 +128,10 @@ function start() {
   cameraY=floor.y-188;
   motes=[]; rings=[];
   $("toast").hidden=true;
-  team=[114,76,39].map(x=>({
+  team=[114,76,39].map((x,i)=>({
     x,y:floor.y,deck:0,vy:0,dir:1,floor,saved:floor,ride:null,
-    grace:0,stride:0,moving:false,safe:false
+    grace:0,stride:0,moving:false,safe:false,jumping:false,
+    get shield() { return i===2 && !this.safe && !overhead }
   }));
   keys.clear();
   resetCombat();
@@ -154,11 +156,10 @@ function rideLift(direction) {
   if(!lift) return toast("Stand on a blue lift pad to ride.");
   const dest=p.floor===lift.bottom ? lift.top : lift.bottom;
   if(direction && Math.sign(dest.y-p.y)!==direction) return;
-  if(active===2 && !lowerLift()) return;
+  if(active===2 && passengers().length) return toast("Press Space to set your riders down before riding the lift.");
   p.ride={lift,dest};
   p.floor=null;
   p.moving=false;
-  p.shield=false;
   p.kick=p.grace=p.vy=0;
   keys.clear();
   tune([523,784,1047]);
@@ -173,11 +174,13 @@ function advanceLift(p,dt) {
   const dy=dest.y-p.y;
   if(Math.abs(dy)>dt*155) {
     p.y+=Math.sign(dy)*dt*155;
+    if(active===2 && overhead) syncShield();
     return;
   }
   p.y=dest.y;
   p.floor=p.saved=dest;
   p.deck=dest.deck;
+  if(active===2 && overhead) syncShield();
   p.ride=null;
   p.dir=dest.dir;
   p.immune=.8;
@@ -187,26 +190,39 @@ function advanceLift(p,dt) {
   hud();
 }
 
-function lowerLift() {
-  if(!overhead) return true;
-  const rider=team.findIndex(riding);
-  if(rider>=0) {
-    toast("Switch to "+names[rider]+" and walk off the shield first.");
-    return false;
-  }
-  overhead=null;
-  $("toast").hidden=true;
-  tune([784,523],.06);
-  hud();
-  return true;
+function syncShield() {
+  const z=team[2];
+  overhead.x=z.x-LIFT_WIDTH/2;
+  overhead.y=z.y-LIFT_HEIGHT;
+  overhead.deck=z.deck;
+}
+
+function turnZoey() {
+  team[2].dir*=-1;
 }
 
 function toggleLift() {
-  if(overhead) return lowerLift();
   const z=team[2];
-  if(!z.floor) return;
-  z.shield=false;
-  overhead={x:z.x-LIFT_WIDTH/2,y:z.y-LIFT_HEIGHT,w:LIFT_WIDTH,deck:z.deck};
+  if(active!==2 || !z.floor) return;
+  if(overhead) {
+    // Put riders on the first solid surface under their feet, even if the
+    // shield is over the edge of a balcony. No rider keeps a stale floor.
+    for(const p of passengers()) {
+      let landing=z.floor;
+      for(const f of platforms) {
+        if(f.deck===z.deck && p.x>=f.x && p.x<=f.x+f.w && f.y>=p.y && f.y<landing.y) landing=f;
+      }
+      p.floor=p.saved=landing;
+      p.y=landing.y;
+      burst(p.x,p.y,colors[2],6);
+    }
+    overhead=null;
+    tune([784,523],.06);
+    hud();
+    return;
+  }
+  overhead={w:LIFT_WIDTH};
+  syncShield();
   // Raising the shield scoops up nearby teammates, including non-jumpers.
   for(const p of team) {
     if(p===z || p.safe || p.floor!==z.floor || Math.abs(p.x-z.x)>LIFT_WIDTH/2) continue;
@@ -217,13 +233,12 @@ function toggleLift() {
   wave(z.x,overhead.y,colors[2],26);
   tune([523,659,784],.08);
   hud();
-  if(!passengers().length) toast("Raise beside Mira to lift her. Rumi can jump on.");
+  if(!passengers().length) toast("Rumi can jump on. Raise beside a teammate to lift her.");
 }
 
-// Only the solid section below a canopy stops movement. Above it a hunter
-// can cross in either direction without affecting the seal or anyone else.
+// A guardian extends the seal above the roof. Its defeat is permanent.
 function bounds(lock,p=team[active]) {
-  if(!lock || p.y<=lock.canopy.y) return [10,tower.width-10];
+  if(!lock || (!lock.guardian && p.y<=lock.canopy.y)) return [10,tower.width-10];
   return p.x<lock.x ? [10,lock.x-19] : [lock.x+19,tower.width-10];
 }
 
@@ -238,7 +253,7 @@ function walkLift(axis,dt,lock) {
   z.stopped=!dx;
   z.moving=!!dx;
   z.x=x;
-  overhead.x=x-LIFT_WIDTH/2;
+  syncShield();
   for(const rider of riders) rider.x+=dx;
 }
 
@@ -255,6 +270,12 @@ function spaceRiders() {
 function nextStep(lock) {
   const p=team[active], deck=currentDeck();
   if(p.safe) return "Switch to the next hunter to bring her through.";
+  if(lock?.guardian) {
+    const g=lock.guardian;
+    if(g.armored) return "Block a cyan shot with Zoey to reflect it at the guardian.";
+    if(g.height>100) return "Lift Rumi with Zoey, then jump into the purple guardian.";
+    return "Jump into the moving purple guardian with Rumi.";
+  }
   if(lock && (lock.x-p.x)*deck.dir>0) {
     if(active===0) return lock.raised ? "Jump from the lower balcony or Zoey’s shield onto the high roof." :
       "Jump over the pink seal using the roof above it.";
@@ -269,9 +290,11 @@ function nextStep(lock) {
 function hint() {
   const lock=currentLock();
   let text="<p><strong>"+nextStep(lock)+"</strong></p>";
-  if(active===0) text+="<p>Jump once from each roof. Walk toward the edge before leaping to the next balcony. Press E to drop through an open balcony.</p>";
-  if(lock?.raised) text+="<p>Walk Zoey beside Mira and press E to raise the shield. Switch to Mira, face the seal and press E to kick. Walk off to dismount.</p>";
-  if(lock && active===1) text+="<p>Hold Space to shoot nearby demons. Use E at close range to kick the seal.</p>";
+  if(lock?.guardian?.armored) text+="<p>Face the incoming shot with Zoey’s front shield, or raise it under the guardian. Once the armor breaks, switch to Rumi and jump into the purple guardian.</p>";
+  if(lock?.guardian?.height>100) text+="<p>Stand beside Rumi with Zoey and press Space. Carry her under the guardian’s flight path. Switch to Rumi and jump as it approaches. If you miss, try again from the shield.</p>";
+  if(lock?.raised) text+="<p>Once the guardian is gone, press Space with Zoey beside Mira. Carry her toward the seal, then switch to Mira, face left and press E to kick.</p>";
+  else if(lock) text+="<p>Once the guardian is gone, Mira can kick the pink seal with E. Hold Space with Mira to clear the other demons.</p>";
+  else if(active===0) text+="<p>Walk toward each balcony’s edge before jumping. Press E to drop through an open balcony.</p>";
   return text+"<p>All lifts work from the start. Stand on a blue pad and press V to ride. Each hunter travels separately.</p>";
 }
 
@@ -302,6 +325,7 @@ function jump() {
   const p=team[active];
   if(active!==0 || (!p.floor && p.grace<=0)) return;
   p.floor=null;
+  p.jumping=true;
   p.vy=-226;
   p.grace=0;
   burst(p.x,p.y,colors[0],6);
@@ -324,6 +348,7 @@ function breakSeal(lock) {
 }
 
 function recover(p,reason) {
+  p.jumping=false;
   if(!p.floor) {
     const floor=p.saved;
     p.x=Math.max(floor.x+14,Math.min(floor.x+floor.w-14,p.x));
@@ -341,7 +366,6 @@ function recover(p,reason) {
 }
 function goal(p) {
   if(active===2) overhead=null;
-  p.shield=false;
   p.safe=true;
   keys.clear();
   burst(p.x,p.y-14,"#65ffed",24);
@@ -405,6 +429,7 @@ function step(dt) {
     }
   }
   if(p.floor) {
+    p.jumping=false;
     if(p.floor!==overhead) p.saved=p.floor;
     if(p.floor.deck!==p.deck) {
       p.deck=p.floor.deck;
@@ -420,6 +445,7 @@ function step(dt) {
     }
     hud();
   }
+  if(active===0 && p.jumping && lock?.guardian) strikeGuardian(p,lock);
   collectNote(p);
   if(p.floor===summit && p.x<=tower.exitX+17) {
     if(active===2 && passengers().length) {
@@ -734,10 +760,53 @@ function tag(x,y,text,color,fill="#190f30") {
   ctx.fillText(text,x,y+.4);
   ctx.restore();
 }
-function drawLock({x,y,canopy,deck,raised},current) {
-  const color=colors[1], bottom=decks[deck].y;
+function drawGuardian(g,x,y) {
+  const c=g.armored?colors[2]:colors[0];
+  ctx.save();
+  // The chain leads from the moving target to the seal it protects.
+  const count=Math.ceil(Math.hypot(x-g.x,y-g.y)/9);
+  for(let i=1;i<count;i++) {
+    const t=i/count, a=g.x+(x-g.x)*t, b=g.y+(y-g.y)*t+sin(PI*t)*15;
+    poly([a-4,b,a,b-2,a+4,b,a,b+2],"#240f50",c,.8);
+    if((i+Math.floor(time*6))%6===0) star(a,b,3,"#fff");
+  }
+  ctx.translate(g.x,g.y);
+  glow(0,0,38,c+"b0");
+  const flap=sin(time*7)*4;
+  for(const side of [-1,1]) {
+    ctx.save();
+    ctx.scale(side,1);
+    poly([8,-5,23,-13+flap,33,-14+flap,24,-2,27,0,16,7,8,5],"#452181",c,1.3);
+    poly([13,-1,28,-10+flap,19,1],"#f2ceff");
+    ctx.restore();
+  }
+  poly([0,-19,14,-5,11,10,0,19,-11,10,-14,-5],"#261044",c,1.7);
+  poly([0,-15,10,-3,0,14,-10,-3],"#9c44ef","#f3ccff",1);
+  star(0,-2,9,"#fff7ff");
+  if(g.armored) {
+    ring(0,0,24,c,2);
+    for(let i=0;i<4;i++) {
+      const a=i*PI/2+time;
+      star(24*cos(a),24*sin(a),4,"#ecffff");
+    }
+  }
+  const prompt=g.armored?"ZOEY • REFLECT":g.height>100?"LIFT + JUMP":"RUMI • JUMP";
+  tag(0,-34,prompt,c);
+  ctx.restore();
+}
+
+function drawLock({x,y,canopy,deck,raised,guardian},current) {
+  const color=guardian?colors[0]:colors[1], bottom=decks[deck].y;
   const top=canopy.y+8, height=bottom-top;
   ctx.save();
+  if(guardian) {
+    const beam=ctx.createLinearGradient(0,top-190,0,top);
+    beam.addColorStop(0,"#a266ff00");
+    beam.addColorStop(1,"#994affbd");
+    rect(x-10,top-190,20,190,beam);
+    for(const dx of [-10,8]) rect(x+dx,top-190,2,190,beam);
+    drawGuardian(guardian,x,y-19);
+  }
   rect(x-13,top,26,height,"#431235");
   for(const dx of [-12,10]) {
     rect(x+dx,top,2,height,color);
@@ -749,7 +818,7 @@ function drawLock({x,y,canopy,deck,raised},current) {
   glow(x,y-19,22,"#ff3589b0");
   poly([x,y-36,x+13,y-19,x,y-2,x-13,y-19],"#45133b",color,1.4);
   poly([x+2,y-33,x-4,y-19,x+1,y-18,x-2,y-6,x+5,y-21,x,y-22],"#ffccde");
-  if(current && active!==0) tag(x,y-56,raised?"RAISE + KICK":"KICK",color);
+  if(current && !guardian && active!==0) tag(x,y-56,raised?"RAISE + KICK":"KICK",color);
   ctx.restore();
 }
 function drawMap() {
@@ -765,7 +834,11 @@ function drawMap() {
     rect(x0,y-1,width,2,currentDeck()===deck?"#ae8cee":"#635486");
     if(currentDeck()===deck) rect(mx(camera),y-3,VIEW*width/tower.width,6,"#dbcaff44");
   }
-  for(const lock of locks) if(!lock.open) rect(mx(lock.x)-1,my(decks[lock.deck].y)-2.5,2,5,colors[1]);
+  for(const lock of locks) if(!lock.open) {
+    rect(mx(lock.x)-1,my(decks[lock.deck].y)-2.5,2,5,lock.guardian?colors[0]:colors[1]);
+    const g=lock.guardian;
+    if(g) star(mx(g.x),my(g.y),3.8,g.armored?colors[2]:colors[0]);
+  }
   star(mx(tower.exitX),my(summit.y),5,"#6bfffc");
   const pins=team.map((p,i)=>({x:mx(p.x),y:my(p.y),i})).filter(pin=>!team[pin.i].safe)
     .sort((a,b)=>a.x-b.x);
@@ -861,8 +934,12 @@ function render() {
   }
   drawMap();
   const player=team[active];
-  leftHUD.classList.toggle("fade",player.x-camera<143 && player.y-cameraY<92);
-  rightHUD.classList.toggle("fade",player.x-camera>425 && player.y-cameraY<79);
+  const g=pending?.guardian;
+  const highGuardian=g && visible(g.x) && g.y-cameraY<85;
+  leftHUD.classList.toggle("fade",(player.x-camera<143 && player.y-cameraY<92) ||
+    (highGuardian && g.x-camera<173));
+  rightHUD.classList.toggle("fade",(player.x-camera>425 && player.y-cameraY<79) ||
+    (highGuardian && g.x-camera>406));
 }
 function closeDialog() {
   dialog.close(); mode=""; keys.clear();
@@ -877,9 +954,9 @@ function show(which) {
   $("modalTitle").textContent=which==="hint"?currentDeck().name:help?"How to play":won?"Summit cleared!":restart?"Restart level?":"Paused";
   $("copy").innerHTML=which==="hint"?hint():help ?
     '<p>Guide each hunter to the summit portal. Walk with <strong>A / D</strong> or arrows. Switch on solid ground with <strong>1, 2, 3</strong>, a portrait or <strong>Tab</strong>.</p>'+
-    ["Only Rumi jumps. Press Space once per leap. Use the balconies to clear pink seals and press E to drop through an open balcony.",
+    ["Press Space to jump into purple winged guardians. Breaking the chain exposes a pink seal. Press E to drop through open balconies.",
      "Hold Space to shoot nearby demons. Face a pink seal and press E to kick it.",
-     "Press Space for a front shield or E for overhead cover. Raise the shield beside teammates to lift them. Walk to carry them, then switch to a rider and walk off."].map((s,i)=>
+     "Space switches the shield between front and overhead. E turns Zoey in place. Lift nearby teammates, walk to carry them and press Space to set them down. Block cyan shots to reflect them."].map((s,i)=>
       '<article><i style="--pos:'+i*50+'%"></i><div><strong style="color:'+colors[i]+'">'+names[i]+'</strong><br>'+s+'</div></article>').join("")+
     '<p>Stand on a blue lift and press <strong>V</strong> or tap <strong>Ride</strong>. Each hunter travels separately. The map shows their positions on all four floors.</p>'+
     '<p>Gold notes heal whoever collects them. They are optional. Press <strong>Q</strong> for a hint.</p>' :

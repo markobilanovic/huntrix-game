@@ -17,7 +17,7 @@ let patrols=[], shots=[], fighting=false;
 function resetCombat() {
   shots=[];
   fighting=false;
-  team.forEach(p=>Object.assign(p,{hp:MAX_HP,shield:false,kick:0,immune:0,fireDelay:0,flash:0}));
+  team.forEach(p=>Object.assign(p,{hp:MAX_HP,kick:0,immune:0,fireDelay:0,flash:0}));
   patrols=tower.patrols.map(([left,right,y,spread],i)=>{
     const hp=spread?8:5;
     return {
@@ -41,12 +41,31 @@ function combatHUD() {
 const visibleDemon=d=>d.x>camera+10 && d.x<camera+VIEW-10 && d.y>cameraY+8 && d.y<cameraY+HEIGHT-8;
 const distanceTo=(d,p)=>Math.hypot(d.x-p.x,d.y-(p.y-18));
 
-function guard() {
-  if(active!==2 || !lowerLift()) return;
-  const z=team[2];
-  z.shield=!z.shield;
-  tune(z.shield?[523,784]:[523,392],.07);
-  hud();
+function advanceGuardian(lock,p,dt) {
+  const g=lock.guardian;
+  g.phase+=dt*.96;
+  g.x=g.left+(1-Math.cos(g.phase))*(g.right-g.left)/2;
+  g.y=g.base+Math.sin(g.phase*2)*6;
+  if(!g.armored || !visibleDemon(g) || distanceTo(g,p)>355) return;
+  g.cooldown-=dt;
+  if(g.cooldown>0 || shots.some(s=>s.returning===g)) return;
+  const angle=Math.atan2(p.y-18-g.y,p.x-g.x);
+  shots.push({x:g.x,y:g.y,vx:155*Math.cos(angle),vy:155*Math.sin(angle),
+    life:2.8,color:colors[2],source:g});
+  g.cooldown=1.85;
+  tune([330,247],.1);
+}
+
+// Collision is with the moving guardian during a jump, never a landing point.
+function strikeGuardian(p,lock) {
+  const g=lock.guardian;
+  if(g.armored || Math.abs(p.x-g.x)>33 || Math.abs(p.y-22-g.y)>29) return;
+  lock.guardian=null;
+  burst(g.x,g.y,colors[0],35);
+  wave(g.x,g.y,colors[0],49);
+  wave(lock.x,lock.y-20,colors[1],36);
+  tune([659,784,988,1318]);
+  toast(lock.raised?"Seal exposed • Lift Mira and kick it":"Seal exposed • Mira can kick it",2.5);
 }
 
 function kick() {
@@ -67,7 +86,10 @@ function kickImpact(p) {
     if(d.hp && inReach(d.x,d.y)) hitDemon(d,{damage:5,color:colors[1]});
   }
   const lock=currentLock();
-  if(lock && inReach(lock.x,lock.y-19)) breakSeal(lock);
+  if(lock && inReach(lock.x,lock.y-19)) {
+    if(lock.guardian) toast(nextStep(lock),3);
+    else breakSeal(lock);
+  }
 }
 
 function fire() {
@@ -140,6 +162,12 @@ function enemyHit(s,p) {
     wave(s.x,s.y,"#89fffa",13);
     burst(s.x,s.y,"#72f9ff",8);
     tune([659,880],.05);
+    if(s.source?.armored) {
+      s.returning=s.source;
+      s.source=null;
+      s.life=2;
+      return false;
+    }
     return true;
   }
   if(Math.abs(s.x-p.x)>12 || Math.abs(s.y-p.y+18)>19) return false;
@@ -156,6 +184,8 @@ function enemyHit(s,p) {
 
 function advanceCombat(dt) {
   const p=team[active];
+  const lock=currentLock();
+  if(lock?.guardian) advanceGuardian(lock,p,dt);
   const before=team[1].kick;
   for(const ally of team) {
     for(const key of ["immune","fireDelay","flash","kick"]) ally[key]=Math.max(0,ally[key]-dt);
@@ -168,14 +198,24 @@ function advanceCombat(dt) {
   for(const s of flying) {
     s.life-=dt;
     if(s.life<=0) continue;
-    if(s.target?.hp>0) {
-      const angle=Math.atan2(s.target.y-s.y,s.target.x-s.x);
+    const target=s.returning || s.target;
+    if(s.returning || target?.hp>0) {
+      const angle=Math.atan2(target.y-s.y,target.x-s.x);
       s.vx=352*Math.cos(angle);
       s.vy=352*Math.sin(angle);
     }
     s.x+=s.vx*dt;
     s.y+=s.vy*dt;
-    if(s.source) {
+    if(s.returning) {
+      if(Math.hypot(s.x-target.x,s.y-target.y)<18) {
+        target.armored=false;
+        burst(target.x,target.y,colors[2],28);
+        wave(target.x,target.y,colors[2],37);
+        tune([659,880,1047],.09);
+        toast("Armor broken • Jump into the guardian with Rumi",2.5);
+        continue;
+      }
+    } else if(s.source) {
       if(enemyHit(s,p)) continue;
     } else {
       const d=patrols.find(d=>d.hp>0 && Math.hypot(s.x-d.x,s.y-d.y)<16);
@@ -253,7 +293,10 @@ function drawCombat() {
     ctx.save();ctx.translate(s.x,s.y);ctx.rotate(angle);
     glow(0,0,14,s.color+"cd");
     poly([-15,0,0,-4,0,4],s.color+"b0");
-    if(s.source) {
+    if(s.source?.armored || s.returning) {
+      oval(0,0,6,6,"#007dae");
+      star(0,0,7,colors[2]);star(0,0,4,"#fff");
+    } else if(s.source) {
       oval(0,0,5,5,"#bd1b44");oval(0,0,4,4,"#ff792f");oval(0,0,2.6,2.6,"#fffcb3");
     } else {
       star(0,0,7,s.color);star(0,0,4.3,"#ffffff");

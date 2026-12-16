@@ -2,48 +2,41 @@
 
 Open [index.html](index.html) in a browser. The game runs offline without a build step. Keep the assets directory, style.css, levels.js, combat.js and game.js beside the HTML file.
 
-Guide all three hunters through one four-floor level. Each hunter needs to reach the summit portal. Switch on a roof or shield with **1 / 2 / 3**, **Tab** or a portrait. The others stay where you leave them unless you carry them on Zoey’s shield.
+Guide all three hunters to the summit portal. Change hunters on solid ground or on Zoey’s shield. Each hunter stays where you leave her unless Zoey carries her.
 
-The map shows each hunter as a colored dot. Blue lines connect lift pads. Stand on a blue pad and press **V** or tap **Ride** to move between floors. Each trip takes one hunter. Every lift works from the start. Landing on a balcony never changes another hunter’s route. Gold notes restore the collecting hunter’s hearts and leave everyone else in place.
-
-## The team
-
-- **Rumi** is the only hunter who can jump. Press **Space** for one jump. Land before jumping again. Use **E** to drop through an open balcony. Rumi can take the upper route over intact seals.
-- **Mira** shoots at nearby demons when you hold **Space**. Face an enemy or pink seal and press **E** for a close-range kick.
-- **Zoey** raises her front shield with **Space** and her overhead shield with **E**. Walk to change facing or press the same key again to lower the shield. The shield stays in place when you switch hunters.
-
-To lift teammates, stand Zoey beside them on the same roof and press **E**. Both can ride together. Rumi can also jump onto a raised shield. Move Zoey to carry riders, then switch to a rider to walk off. Mira can step from the shield onto low balconies. Mira can kick from the shield and Rumi can jump from it. Dismount before taking a blue lift.
-
-Demons patrol in real time. A red line warns where they will fire. Crowned demons fire three shots in a fan. Only the selected hunter takes damage. Zoey’s front shield stops shots from the direction she faces. The overhead shield blocks shots from above.
-
-## Route
-
-| Floor | Objective |
-| --- | --- |
-| 1 · Lantern Market | Take the rooftops for the optional note. Jump over the seal with Rumi or break it with Mira. Ride the right lift. |
-| 2 · Moonlight Terrace | Raise Mira to kick the high seal. Rumi can jump over it from the balcony on the right. Take the left lift. |
-| 3 · The Spire | Rumi can climb nine balconies to the summit. Any hunter can take the right lift at any time. |
-| 4 · Starfall Summit | Head left. Rumi can jump across the rooftops. Mira can clear the lower path for Zoey. Guide each hunter into the portal. |
-
-## Controls
-
-The two action buttons change with the selected hunter. The same labels appear on the keyboard guide and touch controls.
+## Shared controls
 
 | Hunter | Space | E |
 | --- | --- | --- |
-| Rumi | Jump | Drop through an open balcony |
-| Mira | Fire (hold to repeat) | Kick |
-| Zoey | Front shield | Overhead shield |
+| Rumi | Jump once | Drop through an open balcony |
+| Mira | Fire stars (hold to repeat) | Kick |
+| Zoey | Toggle front and overhead shield | Turn in place |
+
+Walk with **A / D** or the arrow keys. Choose a hunter with **1 / 2 / 3**, a portrait or **Tab**. The touch controls show the current hunter’s actions.
+
+Zoey starts with her shield in front. Walk to change its direction or press **E** to turn without moving. Press **Space** beside one or both teammates to raise them on the shield. Walk to carry them. Rumi can jump from it and Mira can kick from it. Press **Space** again to set the riders down and return the shield to the front. Zoey keeps her shield position when you switch hunters.
+
+## Breaking guardian chains
+
+A winged guardian protects each seal. Follow the chain to find the guardian and jump into it with Rumi. You can intercept it anywhere on its flight path. The chain stays broken, so Rumi is free to move on. Mira can then face the exposed pink seal and kick it. The balconies are for climbing and there are no pressure plates.
+
+| Floor | How the team gets through |
+| --- | --- |
+| Lantern Market | Clear the demons with Mira. Carry Rumi under the high guardian on Zoey’s shield. Switch to Rumi and jump into it. Mira can then kick through the seal on the right. |
+| Moonlight Terrace | Rumi can jump into this guardian from the street. Raise Mira on Zoey’s shield, carry her left and switch to Mira to kick the elevated seal. |
+| The Spire | Climb the balconies with Rumi or take the right lift. Mira can clear the patrols while Zoey provides cover. |
+| Starfall Summit | Block the guardian’s cyan shot with Zoey’s front or overhead shield to send it back. When the cyan armor breaks, jump into the guardian with Rumi. Use Mira’s kick to clear the lower path and bring everyone through the portal on the left. |
+
+Regular demons telegraph their shots with red lines. Only the selected hunter takes damage. Zoey can protect teammates even while another hunter is selected. Gold notes heal the hunter who collects them.
+
+## Travel and menus
+
+The bottom map tracks all three hunters, guardians, seals and lifts. Use **V** or tap **Ride** at a blue lift pad. Each hunter rides separately. Set down any shield riders first. You can also press **↑** or **W** to ride up and **↓** to ride down.
 
 | Control | Action |
 | --- | --- |
-| A / D or ← / → | Move |
-| V | Ride a blue lift in either direction |
-| ↑ or W / ↓ | Ride up or down |
-| 1 / 2 / 3 | Choose Rumi, Mira or Zoey |
-| Tab | Select the next available hunter |
-| Q / H | Hint or controls |
+| Q / H | Puzzle hint or controls |
 | P or Escape | Pause |
 | R | Restart the level with confirmation |
 
-With Playwright and Chromium installed, run `node tests/playthrough.cjs` from this directory. It checks single jumps, damage and recovery, shield travel, individual lift rides and optional notes. It also tests both routes through the tower, first with Rumi leading and then with Mira and Zoey finishing before Rumi moves.
+With Playwright and Chromium installed, run `node tests/playthrough.cjs` from this directory. The test checks single jumps, both shield orientations, carrying and dismounting, blocked attempts, reflected shots and a complete playthrough with the patrols active.
