@@ -18,10 +18,10 @@ function resetCombat() {
   shots=[];
   fighting=false;
   team.forEach(p=>Object.assign(p,{hp:MAX_HP,shield:false,kick:0,immune:0,fireDelay:0,flash:0}));
-  patrols=room.patrols.map(([left,right,y,spread],i)=>{
+  patrols=tower.patrols.map(([left,right,y,spread],i)=>{
     const hp=spread?8:5;
     return {
-      x:room.x+left,y,left:room.x+left,right:room.x+right,base:y,
+      x:left,y,left,right,base:y,
       phase:i*2.4,spread,hp,max:hp,
       timer:.45+i%2*.55,windup:0,flash:0
     };
@@ -35,12 +35,10 @@ function combatHUD() {
     [...bar.children].forEach((heart,j)=>heart.classList.toggle("empty",j>=p.hp));
     cards[i].classList.toggle("guarding",p.shield || (i===2 && !!overhead));
   });
-  $("guard").setAttribute("aria-pressed",team[2].shield);
-  $("guardKey").setAttribute("aria-pressed",team[2].shield);
 }
 
 
-const visibleDemon=d=>d.x>camera+10 && d.x<camera+VIEW-10;
+const visibleDemon=d=>d.x>camera+10 && d.x<camera+VIEW-10 && d.y>cameraY+8 && d.y<cameraY+HEIGHT-8;
 const distanceTo=(d,p)=>Math.hypot(d.x-p.x,d.y-(p.y-18));
 
 function guard() {
@@ -59,7 +57,7 @@ function kick() {
   tune([392,196],.05);
 }
 
-// Resolve once when the leg extends, including kicks made while jumping.
+// Resolve once when the leg extends, including from Zoey’s shield.
 function kickImpact(p) {
   const inReach=(x,y)=>{
     const forward=(x-p.x)*p.dir;
@@ -69,7 +67,7 @@ function kickImpact(p) {
     if(d.hp && inReach(d.x,d.y)) hitDemon(d,{damage:5,color:colors[1]});
   }
   const lock=currentLock();
-  if(lock?.kind==="seal" && inReach(lock.x,lock.y-19)) unlock(lock);
+  if(lock && inReach(lock.x,lock.y-19)) breakSeal(lock);
 }
 
 function fire() {
@@ -111,12 +109,12 @@ function patrol(d,p,dt) {
   d.windup-=dt;
   if(d.windup>0) return;
   const aim=Math.atan2(d.aimY-d.y,d.aimX-d.x);
-  const speed=139+levelIndex*13;
+  const speed=139+p.deck*6;
   for(const angle of d.spread?[aim-.26,aim,aim+.26]:[aim]) {
     shots.push({x:d.x,y:d.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
       color:"#ff554b",life:2.55,source:d});
   }
-  d.timer=(d.spread?1.9:1.52)-levelIndex*.13;
+  d.timer=(d.spread?1.9:1.52)-p.deck*.06;
   tune([247,147],.085);
 }
 
@@ -164,7 +162,7 @@ function advanceCombat(dt) {
   }
   for(const d of patrols) if(d.hp>0) patrol(d,p,dt);
   if(active===1 && before>KICK_IMPACT && p.kick<=KICK_IMPACT) kickImpact(p);
-  if(keys.has("KeyF")) fire();
+  if(keys.has("Space")) fire();
   const flying=shots;
   shots=[];
   for(const s of flying) {
@@ -201,7 +199,7 @@ function ring(x,y,r,color,width=1) {
 }
 function drawPatrols() {
   for(const d of patrols) {
-    if(!d.hp || d.x<camera-24 || d.x>camera+VIEW+24) continue;
+    if(!d.hp || d.x<camera-24 || d.x>camera+VIEW+24 || d.y<cameraY-30 || d.y>cameraY+HEIGHT+30) continue;
     const {x,y,windup}=d;
     if(windup>0) {
       ctx.save();
