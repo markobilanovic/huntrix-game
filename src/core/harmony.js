@@ -5,12 +5,13 @@ Skyway.harmony = {
   decks:[{name:"Restoring harmony",y:188,sky:"garden"}],
   ledges:[],barriers:[],patrols:[],
   circles:[182,300,418],radius:30,
-  pickup:2.8,repair:4.6,lineDuration:2.9,rippleX:488
+  pickup:2.8,repair:4.6,lineDuration:2.9,rippleX:478
 };
 
 Skyway.createHarmony = function(world,effects,clearInput) {
   const {state,tower,summit}=world;
   const {tune,onChange,wave,burst}=effects;
+  const portal=Skyway.createPortal(world,effects,clearInput);
   const lines=[
     {speaker:0,text:"The Honmoon... it's responding to us."},
     {speaker:2,text:"So we just need to find the other pieces?"},
@@ -26,7 +27,9 @@ Skyway.createHarmony = function(world,effects,clearInput) {
     state.notes.push(...carried);
     state.story={line:null};
     // A restart after pickup loads the restored clearing without replaying the reward.
-    const recovered=!arrival && state.harmony?.fragments===1;
+    const recovered=tower===Skyway.portal || (!arrival && state.harmony?.fragments===1);
+    if(recovered) portal.begin(state.portal?.phase==="gather");
+    else state.portal=null;
     state.harmony={
       collector,owners:tower.circles.map(()=>-1),ready:recovered?3:0,
       since:null,fragments:recovered?1:0,ripple:recovered
@@ -39,7 +42,7 @@ Skyway.createHarmony = function(world,effects,clearInput) {
 
   function visit() {
     const h=state.harmony;
-    if(h.ripple) return;
+    if(h.ripple) return portal.visit();
     if(h.since!==null) return advance();
     // The pads are disjoint. Only feet on the deck count, never a shield passenger.
     let changed=false;
@@ -83,6 +86,7 @@ Skyway.createHarmony = function(world,effects,clearInput) {
     const line=lines[index] || null;
     if(index>=lines.length) {
       h.ripple=true;
+      portal.begin();
       tune([988,1318],.24,.05);
     }
     if(state.story.line!==line || h.ripple) {
@@ -93,7 +97,7 @@ Skyway.createHarmony = function(world,effects,clearInput) {
 
   function hint() {
     const h=state.harmony;
-    if(h.ripple) return "The first fragment is safe. The crystal is stirring again by the flowers. The preview ends here.";
+    if(h.ripple) return portal.hint();
     if(h.fragments) return "Look up! One thread of the Honmoon is shining again.";
     if(busy()) return "Listen to the three voices. The barrier is dissolving!";
     return "Walk a hunter onto each circle. Switch when it lights up to leave her there. Any order works. Riders need to step down.";

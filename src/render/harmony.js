@@ -3,6 +3,7 @@
 Skyway.createHarmonyView = function(world,drawing,image) {
   const {state,tower,summit}=world;
   const {ctx,rect,oval,ring,poly,star,glow}=drawing;
+  const portal=Skyway.createPortalView(world,drawing);
   const {crystal}=Skyway.createCompanion(state,drawing);
   const {sin,cos,PI}=Math;
   const unit=x=>Math.max(0,Math.min(1,x));
@@ -119,6 +120,7 @@ Skyway.createHarmonyView = function(world,drawing,image) {
     const reveal=unit((t-.18)*1.2),light=unit((u-tower.pickup)/1.1);
     const repair=unit((u-3.55)/(tower.repair-3.55));
     garden(1-reveal+reveal*light,repair);
+    if(state.portal) portal.background();
     const power=unit(u*2)*(1-light);
     if(light<1) {
       ctx.save();
@@ -166,14 +168,15 @@ Skyway.createHarmonyView = function(world,drawing,image) {
     const pulse=sin(t*4);
     glow(x,y,23+6*pulse,"#72ffef90");
     crystal(x,y,7+pulse,"#56ffff");
-    if((t<1.3 && !h.fragments) || h.ripple) {
+    const reacting=state.portal?.phase==="ripple";
+    if((t<1.3 && !h.fragments) || reacting) {
       const tx=h.ripple?tower.rippleX:center,ty=h.ripple?129:90;
       for(let i=0;i<7;i++) {
         const f=h.ripple?(i/7+t*.48)%1:unit(t*1.4-i*.09);
         star(x+(tx-x)*f,y+(ty-y)*f-24*sin(f*PI),3*sin(PI*f),mint);
       }
     }
-    if(h.ripple) {
+    if(reacting) {
       ctx.save();
       ctx.translate(tower.rippleX,129);
       glow(0,0,27+4*pulse,"#54ffded9");
@@ -186,6 +189,7 @@ Skyway.createHarmonyView = function(world,drawing,image) {
       }
       ctx.restore();
     }
+    if(state.portal) portal.foreground(x,y);
     if(h.since!==null && u<tower.pickup) {
       ctx.save();
       ctx.globalAlpha=unit(u*3)*.25;

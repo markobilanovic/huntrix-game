@@ -85,7 +85,8 @@ Skyway.createMenus = function(simulation, mobile, sound, proceed) {
       const actions=mobile ? "Try Jump, Fire and Kick, or Raise and Turn with the action buttons." :
         "Space lets Rumi jump, Mira fire or Zoey raise and lower her shield. E lets Mira kick or Zoey turn.";
       return "<p>"+move+" Switch on the floor or on Zoey’s shield.</p><p>"+actions+
-        (harmony ? "</p><p>Stand one hunter on each glowing circle. Leave her there and switch. All three sing automatically.</p>" :
+        (state.portal ? "</p><p>Walk everyone to the portal on the right. Each hunter waits where you leave her until the whole team arrives.</p>" :
+          harmony ? "</p><p>Stand one hunter on each glowing circle. Leave her there and switch. All three sing automatically.</p>" :
           garden ? "</p><p>Walk up to Derpy. Tap Offer ramyeon near the bowl or press ↑ or W. Any hunter can pick up the crystal.</p>" :
           machinery ? "</p><p>Lower the platform and bring everyone to the garden entrance. Switch hunters to leave a shield in place. Use Hint for the current obstacle.</p>" :
           site ? "</p><p>Use both shield positions and Mira’s attacks. Park a hunter in place by switching to another. Bring everyone to the crane.</p>" :
@@ -110,14 +111,26 @@ Skyway.createMenus = function(simulation, mobile, sound, proceed) {
       '<article><i style="--pos:'+i*50+'%"></i><div><strong style="color:'+colors[i]+'">'+names[i]+'</strong> '+s+'</div></article>').join("")+
       "<p>"+travel+"</p>";
   }
+  function completion() {
+    const collected=state.notes.filter(n=>n.taken).length;
+    const notes=collected+(state.notes.length?" / "+state.notes.length:"");
+    return "<p><strong>First Honmoon fragment recovered</strong></p>"+
+      "<p>Gold notes · "+notes+" &nbsp; Hunters safe · "+state.portal.ready+" / "+state.team.length+"</p>"+
+      "<p>Next chapter · <strong>The Midnight Subway</strong><br>Not yet available</p>";
+  }
+
   function show(which) {
     clearInput();
     mode=which;
     const help=which==="help"||which==="hint", won=which==="won", restart=which==="restart";
     dialog.querySelector(".close").hidden=won;
     $("eyebrow").textContent=story ? "Chapter 1  /  "+tower.name : tower.name+"  /  Floor "+(currentDeck().deck+1);
-    $("modalTitle").textContent=which==="hint"?currentDeck().name:help?"How to play":won?(garden?"Crystal recovered!":machinery?"Garden entrance":site?"At the crane!":outside?"Team reunited!":"Summit cleared!"):restart?"Restart level?":"Paused";
+    const chapterComplete=won && !!state.portal;
+    const title=state.portal?Skyway.portal.decks[0].name:currentDeck().name;
+    $("modalTitle").textContent=chapterComplete?"Chapter complete!":which==="hint"?title:help?"How to play":won?(garden?"Crystal recovered!":machinery?"Garden entrance":site?"At the crane!":outside?"Team reunited!":"Summit cleared!"):restart?"Restart level?":"Paused";
     $("copy").innerHTML=which==="hint"?hint():help?helpText() :
+      chapterComplete ? completion() :
+      state.portal && restart ? "Regroup in the restored garden? You keep the fragment and all collected notes." :
       harmony && restart ? (state.harmony.fragments ? "Return to the restored garden? You keep the fragment and notes." : "Try the circles again? You keep the crystal and notes.") :
       garden && won ? "<p>The crystal points beyond the flowers. All three hunters are ready to investigate.</p>" :
       garden && restart ? "Replay Derpy’s encounter? You keep your rooftop notes." :
@@ -141,7 +154,9 @@ Skyway.createMenus = function(simulation, mobile, sound, proceed) {
     if(story && ((won && !proceed) || which==="pause")) {
       button("Play Seoul Skyway",()=>{location.search="?skyway"});
     }
-    if(won) {
+    if(chapterComplete) {
+      button("Replay chapter",()=>{location.search=""},true);
+    } else if(won) {
       if(outside) button("Replay opening",()=>{location.search=""});
       button(garden?"Replay garden":machinery?"Replay machinery":site?"Replay site":outside?"Replay rooftops":"Play again",start,!proceed);
       if(proceed) button(garden?"Enter clearing":outside?"Enter site":machinery?"Enter garden":"To the crane",proceed,true);

@@ -71,7 +71,7 @@ async function run() {
     await key("Shift+Digit6");
     const fresh=await play(1);
     assert.ok(!fresh.ready && !fresh.fragments && !fresh.ripple);
-    await key("Shift+Digit7");
+    await key("Shift+Digit8");
     assert.equal((await play(1)).since,null);
     assert.deepEqual(errors,[]);
     console.log("Clearing, touch movement, Harmony, dialogue, checkpoint and shortcut passed.");

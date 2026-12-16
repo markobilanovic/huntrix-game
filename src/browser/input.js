@@ -18,9 +18,9 @@ Skyway.bindInput = function(app, mobile, sound) {
 
   window.addEventListener("keydown",e=>{
     if(e.altKey || e.metaKey || e.ctrlKey) return;
-    if(e.shiftKey && /^Digit[1-6]$/.test(e.code)) {
+    if(e.shiftKey && /^Digit[1-7]$/.test(e.code)) {
       e.preventDefault();
-      if(!e.repeat) app.jumpToScene(Number(e.code.at(-1)));
+      if(!e.repeat) {enableSound();app.jumpToScene(Number(e.code.at(-1)))}
       return;
     }
     if(app.menus.mode || e.shiftKey) return;
@@ -33,7 +33,8 @@ Skyway.bindInput = function(app, mobile, sound) {
   window.addEventListener("blur",clearInput);
   document.addEventListener("visibilitychange",()=>{
     const {state}=app.simulation.world;
-    if(document.hidden && !app.menus.mode && (state.story?.playing || app.simulation.harmony?.busy() || state.site?.powered || (state.fighting && state.patrols.some(d=>d.hp)))) show("pause");
+    if(document.hidden && !app.menus.mode && (state.story?.playing || app.simulation.harmony?.busy() ||
+      (state.portal && state.portal.phase!=="gather") || state.site?.powered || (state.fighting && state.patrols.some(d=>d.hp)))) show("pause");
     if(document.hidden) clearInput();
   });
   // Track each finger separately so changing direction never releases a held shot.

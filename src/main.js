@@ -5,7 +5,7 @@ Skyway.app = (() => {
   const {STEP} = Skyway;
   const mobile = Skyway.setupMobile();
   const sound = Skyway.createAudio();
-  const scenes=[Skyway.apartment,Skyway.rooftops,Skyway.site,Skyway.machinery,Skyway.garden,Skyway.harmony];
+  const scenes=[Skyway.apartment,Skyway.rooftops,Skyway.site,Skyway.machinery,Skyway.garden,Skyway.harmony,Skyway.portal];
   const app={step,render,jumpToScene};
   function jumpToScene(number) {
     const scene=scenes[number-1];
@@ -45,7 +45,7 @@ Skyway.app = (() => {
     renderer = Skyway.createRenderer(simulation.world, document.getElementById("game"));
     hud = Skyway.createHUD(simulation);
     const index=scenes.indexOf(level);
-    const next=index>0 && scenes[index+1];
+    const next=index>0 && !simulation.harmony && scenes[index+1];
     app.menus = Skyway.createMenus(simulation, mobile, sound, next && (()=>load(next,simulation.world.state)));
     simulation.start(arrival);
   }
@@ -74,7 +74,8 @@ Skyway.app = (() => {
     requestAnimationFrame(frame);
   }
 
-  load(location.search==="?harmony" ? Skyway.harmony :
+  load(location.search==="?portal" ? Skyway.portal :
+    location.search==="?harmony" ? Skyway.harmony :
     location.search==="?garden" ? Skyway.garden :
     location.search==="?machinery" ? Skyway.machinery :
     location.search==="?skyway" ? Skyway.tower :

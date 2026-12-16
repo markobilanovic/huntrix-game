@@ -196,7 +196,11 @@ Skyway.createScenery = function(world, drawing) {
       if(g) star(mx(g.x),my(g.y),3.8,g.armored?colors[2]:colors[0]);
     }
     if(state.harmony) {
-      if(state.harmony.ripple) star(mx(tower.rippleX),my(summit.y),4,"#8fffee");
+      if(state.portal) {
+        const left=mx(Skyway.portal.exitX);
+        rect(left,my(summit.y)-2.5,mx(tower.width)-left,5,"#8fffee66");
+        star(mx(tower.rippleX),my(summit.y),4,"#8fffee");
+      }
       else for(const [i,x] of tower.circles.entries()) {
         const owner=state.harmony.owners[i];
         star(mx(x),my(summit.y),5,colors[owner] || "#ffdf65");

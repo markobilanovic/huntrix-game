@@ -19,7 +19,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
   const {rideLift, advanceLift, turnZoey, toggleLift, raiseShield, bounds, walkLift, spaceRiders} =
     Skyway.createTravel(world, effects, clearInput, site);
 
-  const harmony=tower===Skyway.harmony ? Skyway.createHarmony(world,effects,clearInput) : null;
+  const harmony=tower===Skyway.harmony || tower===Skyway.portal ? Skyway.createHarmony(world,effects,clearInput) : null;
   const garden=tower===Skyway.garden ? Skyway.createGarden(world,effects,clearInput) : null;
   const opening=tower===Skyway.apartment ? Skyway.createOpening(world,effects,clearInput) : null;
 

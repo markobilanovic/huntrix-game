@@ -29,7 +29,7 @@ The remaining campaign chapters are deliberately not specified in detail. These 
 - [x] 04: Rooftop machinery
 - [x] 05: Derpy's rooftop garden
 - [x] 06: Restoring harmony
-- [ ] 07: Mysterious portal
+- [x] 07: Mysterious portal
 
 ## Implementation notes
 
@@ -92,9 +92,17 @@ The layout uses world coordinates. The crane lowers the suspended deck into the 
 
 - [Start in the clearing](../index.html?harmony) or use **Shift + 6** for a fresh puzzle. Entering from Scene 05 keeps the crystal with its collector and carries over the notes, selected hunter and shield orientation. Direct starts give Rumi the crystal.
 - The clearing reuses the garden backdrop facing the other way so the path enters from the left. Three wide rings share a level deck. Any hunter can take any ring. Only feet on the deck count. Colour, musical cues, the staff map and the HUD show occupancy.
-- Harmony starts automatically and uses an original three-part phrase on the existing synth. Movement resumes at pickup after 2.8 seconds. Flowers and lanterns brighten, one sky strand mends and four stay broken. Dialogue plays during free movement. The final ripple leaves the clearing playable without opening a portal.
+- Harmony starts automatically and uses an original three-part phrase on the existing synth. Movement resumes at pickup after 2.8 seconds. Flowers and lanterns brighten, one sky strand mends and four stay broken. Dialogue plays during free movement. The final ripple starts Scene 07 in the same clearing.
 - Restart before pickup to retry. After pickup, restart returns to the restored garden with one fragment and skips the sequence. As in earlier scenes, the checkpoint lasts only for this run. Reloading or using a scene shortcut starts fresh.
 - All six acceptance checks passed. The full quiet suite passed with 30 simulation tests and all Chromium routes, including earlier scenes and Seoul Skyway. Checked all six placements, leaving and sharing rings, shield passengers, interruption, backtracking, one-time recovery and the Scene 05 handoff. Playtested desktop keyboard and emulated phone touch and inspected the reveal, restoration and ripple. Physical devices and other browser engines remain unverified.
+
+### 07 · The mysterious portal
+
+- The ripple opens the portal in place so positions, health, shield riders, notes, the crystal carrier and the one recovered fragment persist. [Direct entry](../index.html?portal) or **Shift + 7** starts at the restored checkpoint with Rumi holding the crystal, one fragment and no notes.
+- Derpy looks at the station, turns back and jumps. The original canvas illustration uses receding rails, a platform, tiled columns, a bench, distant lights and purple mist. The existing synth supplies the cues. No temporary art or missing assets. The Midnight Subway is labelled unavailable and has no playable destination.
+- Movement and switching stay available. Each hunter lights a star at the threshold and can walk back. Completion waits for the dialogue, fragment and all three hunters together, including shield riders. Restart during the reveal retries it. Restart after the dialogue keeps the portal open and skips the story. Replay chapter resets the run.
+- The full quiet suite passed with 33 simulation tests and all Chromium routes. The [chapter playtest](../tests/chapter.cjs) ran from a fresh apartment using keyboard controls and accelerated frames, with a missed jump, damage, a site restart, wrong-order fire, both shield orientations, kick, switching, backtracking, all three notes, one fragment, all three safe and replay. Earlier checkpoint rules remain intact. Each new room starts at its entry positions with full health. Mechanisms reset on local retries and prior note tallies carry forward.
+- Reviewed the opening, bridge, hazard and crane routes, garden cooldown, partial repair and portal. The scripted solution took 196 seconds of simulated play with no time spent finding solutions or reading menus. First-time pacing against the 5–10 minute target remains unmeasured. Verified cue order, dialogue, steady framing, real-time desktop pause and recovery, and emulated 568 × 320 touch completion and Skyway navigation. Physical phones and non-Chromium browsers remain untested.
 
 ## Progress tracking rules
 

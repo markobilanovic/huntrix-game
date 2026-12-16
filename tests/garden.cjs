@@ -35,6 +35,8 @@ async function run() {
       assert.equal(await page.isVisible("#skip"),false);
     }
     await key("Shift+Digit7");
+    assert.equal((await play(1)).name,"The mysterious portal");
+    await key("Shift+Digit5");
     assert.equal((await play(10,null,"start")).phase,"watch");
     await play(90,"d");
     assert.equal((await play(690,null,"offer")).phase,"wait");

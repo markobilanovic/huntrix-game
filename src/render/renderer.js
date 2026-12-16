@@ -15,7 +15,7 @@ Skyway.createRenderer = function(world, canvas) {
   const {roof, portal, drawNote, drawMap, drawElevator} = Skyway.createScenery(world, drawing);
   const {drawHero, drawLift, drawLock, drawPatrols, drawCombat} = Skyway.createActors(world, drawing, images);
 
-  const clearing = tower===Skyway.harmony ? Skyway.createHarmonyView(world,drawing,images.garden) :
+  const clearing = tower===Skyway.harmony || tower===Skyway.portal ? Skyway.createHarmonyView(world,drawing,images.garden) :
     tower===Skyway.garden ? Skyway.createGardenView(world,drawing,images.garden) : null;
   const apartment = tower===Skyway.apartment ? Skyway.createApartmentView(world,drawing,images.apartment) : null;
 

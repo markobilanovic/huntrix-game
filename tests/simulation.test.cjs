@@ -898,8 +898,9 @@ test("all six placements restore once, play three voices and allow backtracking 
     advance(346);
     assert.equal(s.story.line.speaker,1);
     walk(182);
-    advance(1200);
+    advance(2000);
     assert.ok(s.harmony.ripple && !s.story.line && !s.won);
+    assert.equal(s.portal.phase,"gather");
     assert.equal(s.harmony.fragments,1);
     for(const chord of ["392,440,523","494,523,659","587,698,784","784,1047,1318,1568"])
       assert.equal(sounds.filter(p=>p===chord).length,1);
@@ -926,4 +927,82 @@ test("an interrupted Harmony can be retried and the pickup checkpoint keeps the 
   assert.equal(sounds.filter(p=>p==="784,1047,1318,1568").length,1);
   assert.ok(!s.story.line && !s.won);
   assert.equal(clearing().s.harmony.fragments,0);
+});
+
+test("the portal reacts once, waits for the fragment and for all three hunters, and releases leavers",()=>{
+  let wins=0;
+  const cues=[];
+  const {game,s,advance,walk}=garden(Skyway.portal,{onWin:()=>wins++,tune:pitches=>cues.push(pitches.join())});
+  assert.equal(s.harmony.fragments,1);
+  const phases=[],lines=[];
+  for(let tick=0;tick<1400;tick++) {
+    game.step();
+    const phase=s.portal.phase,line=s.story.line;
+    if(phases.at(-1)!==phase) phases.push(phase);
+    if(line && lines.at(-1)!==line.speaker) lines.push(line.speaker);
+  }
+  assert.deepEqual(phases,["ripple","opening","look","jump","gone","gather"]);
+  assert.deepEqual(lines,[1,2,0]);
+  assert.deepEqual(cues,["196,294,392,587","523,784,1047","1047,659,392"]);
+  walk(450);
+  game.pass(1);
+  walk(475);
+  assert.equal(s.portal.ready,2);
+  game.pass(0);
+  walk(361);
+  assert.equal(s.portal.ready,1);
+  game.pass(2);
+  walk(503);
+  advance(2000);
+  assert.ok(!s.won && !s.story.line && s.team.every(p=>!p.safe));
+  game.pass(0);
+  s.harmony.fragments=0;
+  walk(441);
+  assert.equal(s.portal.ready,3);
+  assert.equal(wins,0);
+  s.harmony.fragments=1;
+  advance(1000);
+  assert.ok(s.won && !s.keys.size && s.harmony.fragments===1);
+  assert.equal(wins,1);
+});
+
+test("a shield carrying both riders reaches the portal early without cutting off Derpy or dialogue",()=>{
+  const {game,s,walk,advance}=garden(Skyway.portal);
+  walk(260);
+  game.pass(2);
+  walk(245);
+  game.press("Space");
+  assert.equal(game.world.passengers().length,2);
+  walk(490);
+  assert.equal(s.portal.ready,3);
+  advance(450);
+  assert.ok(!s.won && s.story.line);
+  advance(550);
+  assert.ok(s.won && s.team.every(p=>!p.safe));
+  game.start();
+  assert.ok(!s.won && !s.overhead && s.harmony.fragments===1);
+  assert.equal(s.portal.phase,"gather");
+  advance(1600);
+  assert.ok(!s.story.line && !s.won && !s.portal.ready);
+});
+
+test("the ripple keeps the team in place and a portal restart keeps the fragment, notes and crystal carrier",()=>{
+  const {game,s,activate,advance}=clearing();
+  game.start({active:0,garden:{collector:2},notes:[{taken:true},{taken:false},{taken:true}]});
+  activate();
+  const team=s.team,positions=team.map(p=>p.x);
+  advance(1660);
+  assert.equal(s.portal.phase,"ripple");
+  assert.equal(s.team,team);
+  assert.deepEqual(team.map(p=>p.x),positions);
+  advance(380);
+  assert.equal(s.portal.phase,"look");
+  game.start();
+  assert.equal(s.portal.phase,"ripple");
+  advance(1400);
+  assert.equal(s.portal.phase,"gather");
+  game.start();
+  assert.equal(s.portal.phase,"gather");
+  assert.ok(!s.story.line && s.harmony.fragments===1 && s.harmony.collector===2);
+  assert.deepEqual(Array.from(s.notes,n=>n.taken),[true,false,true]);
 });

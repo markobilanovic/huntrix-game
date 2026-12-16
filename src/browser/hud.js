@@ -71,7 +71,15 @@ Skyway.createHUD = function(simulation) {
     }
     if(harmony) {
       const h=state.harmony;
-      $("place").textContent=h.ripple?"A ripple in the garden":h.fragments?"Fragment recovered!":
+      if(state.portal) {
+        const title=Skyway.portal.decks[0].name;
+        $("level").textContent="Chapter 1  /  "+title;
+        document.querySelector(".stage").setAttribute("aria-label",title);
+        $("place").textContent=state.portal.phase==="ripple"?"A ripple in the garden":
+          state.portal.phase==="gather"?"Follow Derpy! →":state.portal.phase==="gone"?"Where did he go?":"Derpy, wait!";
+        $("safe").parentElement.title="Hunters at the portal";
+        $("game").setAttribute("aria-label","Bring all three hunters to the glowing portal on the right.");
+      } else $("place").textContent=h.fragments?"Fragment recovered!":
         harmony.busy()?"HUNTR/X Harmony":"One per circle";
     }
     if(garden) {
@@ -85,7 +93,7 @@ Skyway.createHUD = function(simulation) {
       const b=state.bridge;
       $("notes").textContent=state.notes.filter(n=>n.taken).length;
       $("noteTotal").textContent="/ "+state.notes.length;
-      $("safe").textContent=(b || state.site || state.garden || state.harmony).ready;
+      $("safe").textContent=(b || state.site || state.garden || state.portal || state.harmony).ready;
       if(b?.moving) $("place").textContent="Bridge extending…";
       else if(b?.progress===1) $("place").textContent="Regroup at the fence →";
     }
