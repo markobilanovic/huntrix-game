@@ -97,6 +97,18 @@ npm test
 - `npm run test:browser` opens the local HTML file in Chromium. It checks story progression, keyboard and touch controls, the complete construction route, a Skyway playthrough with patrols active, replay, mobile layouts, rotation fallback and menus.
 - GitHub Actions runs both suites for pull requests and pushes to `main`.
 
+For shorter test output during development, use the quiet runner. It prints one line on success. On failure it prints a short excerpt and the path to a temporary log, then exits with a nonzero status.
+
+| Command | Coverage |
+| --- | --- |
+| `npm run -s test:quiet -- unit` | Simulation only, without Chromium |
+| `npm run -s test:quiet -- progression` | Simulation plus the apartment, rooftop and construction browser routes |
+| `npm run -s test:quiet -- story` | Story browser routes only |
+| `npm run -s test:quiet -- browser` | All browser checks |
+| `npm run -s test:quiet` | Full `npm test` suite |
+
+Add future story browser routes to `test:story` in `package.json` so the progression and full runs both include them.
+
 ### Where to make changes
 
 | Concern | Files |
