@@ -195,7 +195,12 @@ Skyway.createScenery = function(world, drawing) {
       const g=lock.guardian;
       if(g) star(mx(g.x),my(g.y),3.8,g.armored?colors[2]:colors[0]);
     }
-    if(state.story && !state.story.follow) star(mx(260),my(summit.y),5,"#ffdf65");
+    if(state.garden && state.garden.phase!=="recovered") {
+      const g=state.garden;
+      const aim=g.phase==="watch"?tower.perch:g.phase==="loose"?tower.drop:tower.bowl;
+      star(mx(aim),my(summit.y),5,"#ffdf65");
+    }
+    else if(state.story && !state.story.follow) star(mx(260),my(summit.y),5,"#ffdf65");
     else star(mx(tower.exitX),my(summit.y),5,"#6bfffc");
     const pins=state.team.map((p,i)=>({x:mx(p.x),y:my(p.y),i})).filter(pin=>!state.team[pin.i].safe)
       .sort((a,b)=>a.x-b.x);

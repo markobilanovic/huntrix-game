@@ -15,7 +15,7 @@ Skyway.createCompanion = function(state,drawing) {
   }
 
   // An original little moon fox with a swinging plume, ear tufts and reaching paws.
-  function fox(x,y,dir,run,paw) {
+  function fox(x,y,dir,run,paw,happy=false) {
     const ink="#241637", fur="#fff0cd", violet="#9271ef";
     const bob=sin(state.time*5);
     ctx.save();
@@ -45,8 +45,13 @@ Skyway.createCompanion = function(state,drawing) {
     poly([-10,-5,-6,-9,0,-10,7,-8,10,-5,5,-6,0,-2,-5,-6],violet);
     star(0,-7,3,"#fffab3");
     for(const s of [-1,1]) {
-      oval(1+5*s,0,2.5,3.4,ink);
-      oval(1.6+5*s,-1,1,1.2,"#fff");
+      if(happy) {
+        oval(1+5*s,0,2.8,2.4,ink);
+        oval(1+5*s,1.5,3,2.4,fur);
+      } else {
+        oval(1+5*s,0,2.5,3.4,ink);
+        oval(1.6+5*s,-1,1,1.2,"#fff");
+      }
       oval(1+8*s,3,1.8,.95,"#f79196");
     }
     poly([0,3,3,3,1.5,5],ink);

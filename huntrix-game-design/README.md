@@ -27,7 +27,7 @@ The remaining campaign chapters are deliberately not specified in detail. These 
 - [x] 02: Seoul rooftops
 - [x] 03: Construction site
 - [x] 04: Rooftop machinery
-- [ ] 05: Derpy's rooftop garden
+- [x] 05: Derpy's rooftop garden
 - [ ] 06: Restoring harmony
 - [ ] 07: Mysterious portal
 
@@ -77,9 +77,16 @@ The layout uses world coordinates. The crane lowers the suspended deck into the 
 - [Start at the crane](../index.html?machinery) or continue from the construction site with the selected hunter, shield orientation and rooftop tally. Restart resets only the machinery scene and keeps the tally.
 - Mira’s kick opens the maintenance path. To shorten the repeated debris challenge, only Rumi needs to cross under Zoey’s overhead cover. The scaffold then stabilises. Rumi rises 52.3 units and travels 76.5 before landing on the 41-unit booth. Jumping in place at the stop also works.
 - Landing in the booth automatically lowers the platform over 1.65 seconds. It locks into the floor before anyone can board, keeping the return path safe. The 176-unit gap exceeds Rumi’s 104.5-unit level jump. The screen blocks shots from the near roof. Zoey blocks a bolt on the deck, then Mira fires from behind her at the exposed device. Disabling it raises the wired gate.
-- The motor pulses fade as the gate opens. Derpy and the plants mark the endpoint. The garden encounter and Harmony sequence remain out of scope.
+- The motor pulses fade as the gate opens. When everyone reaches the plants, choose **Enter garden** to continue into Scene 05.
 - All six acceptance checks passed. The quiet full suite passed with 24 simulation tests and all Chromium routes. Checks included failed approaches, wrong-order attacks, lost cover, heart recovery, switching during motion, repeat activation, leaving teammates behind, backtracking, restart and replay. Reviewed phone-size frames of the booth, moving platform, firing lane and entrance.
 - The Scene 04 browser route used keyboard events and a fixed simulation clock in a mobile viewport. Physical devices, touch-only completion of this scene, other browser engines and audio quality remain unverified.
+
+### 05 · Derpy’s rooftop garden
+
+- [Start in the garden](../index.html?garden) or enter from Scene 04 with the rooftop note count, selected hunter and shield orientation. A single screen keeps the table, butterfly, companion and secluded path visible. [Backdrop and generation prompt](garden-art.md).
+- Derpy retreats once. The existing lift keys **↑** and **W** are free here, so they double as a contextual interaction near the table. Touch players can tap **Offer ramyeon**. An early offer during the retreat queues once. There is no timer, combat or inventory.
+- Any hunter can walk up to recover the crystal. It stays with the collector and points to the glow. An optional left-side detour reveals a gold note. Restart resets the local note and encounter. All three can backtrack before regrouping at the glow. The preview ends before any barrier, Harmony interaction or portal.
+- All six checks passed. The full quiet suite passed with 27 simulation tests and all Chromium routes. Verified all nine giver and collector combinations, repeated inputs, waiting, switching, backtracking, resets, the Scene 04 handoff and hidden **Shift + 1–5** shortcuts. Reviewed desktop and phone-size frames. Real-time desktop keyboard and emulated touch interaction were tested. Physical phones and other browser engines remain unverified.
 
 ## Progress tracking rules
 

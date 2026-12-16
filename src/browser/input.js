@@ -17,7 +17,13 @@ Skyway.bindInput = function(app, mobile, sound) {
   }
 
   window.addEventListener("keydown",e=>{
-    if(app.menus.mode || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if(e.altKey || e.metaKey || e.ctrlKey) return;
+    if(e.shiftKey && /^Digit[1-5]$/.test(e.code)) {
+      e.preventDefault();
+      if(!e.repeat) app.jumpToScene(Number(e.code.at(-1)));
+      return;
+    }
+    if(app.menus.mode || e.shiftKey) return;
     if(["Space","ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Tab","Escape"].includes(e.code)) e.preventDefault();
     if(e.code==="Enter" && app.simulation.world.state.story?.playing) e.preventDefault();
     if(!e.repeat) {enableSound();press(e.code)}

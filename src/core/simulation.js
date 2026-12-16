@@ -19,6 +19,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
   const {rideLift, advanceLift, turnZoey, toggleLift, raiseShield, bounds, walkLift, spaceRiders} =
     Skyway.createTravel(world, effects, clearInput, site);
 
+  const garden=tower===Skyway.garden ? Skyway.createGarden(world,effects,clearInput) : null;
   const opening=tower===Skyway.apartment ? Skyway.createOpening(world,effects,clearInput) : null;
 
   const rooftops=tower.gap ? Skyway.createRooftops(world,effects,clearInput,recover) : null;
@@ -34,7 +35,8 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     opening?.reset();
     rooftops?.reset();
     site?.reset(arrival);
-    if((rooftops || site) && arrival) {
+    garden?.reset(arrival);
+    if((rooftops || site || garden) && arrival) {
       state.active=arrival.active;
       if(arrival.overhead) raiseShield();
     }
@@ -69,6 +71,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     if(code==="Tab") return pass();
     if(["Digit1","Digit2","Digit3"].includes(code)) return pass(Number(code.at(-1))-1);
     if(!state.team[state.active].safe && !state.team[state.active].ride) {
+      if(garden && (code==="ArrowUp" || code==="KeyW")) return garden.offer();
       if(!world.lifts.length && ["UseLift","ArrowUp","KeyW","ArrowDown"].includes(code)) return;
       if(code==="UseLift") return rideLift(0);
       if(code==="ArrowUp" || code==="KeyW") return rideLift(-1);
@@ -90,7 +93,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
   // A note belongs to the first hunter who touches it. It never moves anyone.
   function collectNote(p) {
     for(const n of state.notes) {
-      if(n.taken || Math.abs(p.x-n.x)>18 || Math.abs(p.y-20-n.y)>30) continue;
+      if(n.carried || n.taken || Math.abs(p.x-n.x)>18 || Math.abs(p.y-20-n.y)>30) continue;
       n.taken=true;
       p.hp=MAX_HP;
       burst(n.x,n.y,"#ffe869",24);
@@ -234,6 +237,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     if(opening) return opening.visit(p);
     if(site) return site.visit(p);
     collectNote(p);
+    if(garden) return garden.visit(p);
     if(rooftops) return rooftops.visit(p,dt);
     if(p.floor===summit && p.x<=tower.exitX+17) {
       if(state.active===2 && passengers().length) {
@@ -246,5 +250,5 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     p.atExit=false;
   }
 
-  return {world, combat, site, actions, start, step, press, pass, clearInput};
+  return {world, combat, site, garden, actions, start, step, press, pass, clearInput};
 };

@@ -40,9 +40,13 @@ With Rumi, hold right at the edge and jump. Keep moving right onto the amber flo
 1. Kick the boards with Mira. Walk Zoey under the shaking beam, raise her shield and wait for it to catch debris.
 2. Switch to Rumi. Walk right until she stops under the booth and jump straight up. The deck stays down once the lights turn green.
 3. Bring Zoey onto the deck. Face right with the shield in front at the cyan marks. When the target turns pink, leave Zoey there and walk Mira onto the pink marks. Fire right.
-4. Rumi can walk off the booth or drop through it. Bring all three hunters to the garden entrance to finish the preview.
+4. Rumi can walk off the booth or drop through it. Bring all three hunters to the garden entrance and choose **Enter garden**.
 
 </details>
+
+### Derpy’s rooftop garden
+
+[Start in the garden](index.html?garden) to play Scene 05 directly. Explore at your own pace. Any hunter can use **↑**, **W** or the **Offer ramyeon** button near the bowl. Walk up to the crystal after Derpy drops it. Bring everyone to the purple glow to finish the preview.
 
 See the [scene progress tracker and implementation notes](huntrix-game-design/README.md).
 
@@ -99,6 +103,21 @@ In Seoul Skyway, the bottom map tracks all three hunters, guardians, seals and l
 
 ## Development
 
+<details>
+<summary>Hidden scene shortcuts for playtesting</summary>
+
+Hold **Shift** and press a number on the top row to start a fresh run of that scene. This works during play, dialogue and menus. It replaces the current run, including any collected notes, and leaves the page URL unchanged. Normal progression keeps the rooftop tally.
+
+| Keys | Scene |
+| --- | --- |
+| Shift + 1 | Opening apartment |
+| Shift + 2 | Seoul rooftops |
+| Shift + 3 | Construction site |
+| Shift + 4 | Rooftop machinery |
+| Shift + 5 | Derpy’s rooftop garden |
+
+</details>
+
 Use Node.js 24 to run the tests. From the project root, install the test dependencies and run the full suite.
 
 ```sh
@@ -107,8 +126,8 @@ npx playwright install chromium
 npm test
 ```
 
-- `npm run test:unit` runs the simulation in Node with no browser or installed packages. It checks all four story scenes, both shields, attacks, recovery, switching, backtracking, independent sessions and the original tower.
-- `npm run test:browser` opens the local HTML file in Chromium. It checks story progression, keyboard and touch controls, the construction and crane routes, a Skyway playthrough with patrols active, replay, mobile layouts, rotation fallback and menus.
+- `npm run test:unit` runs the simulation in Node with no browser or installed packages. It checks all five story scenes, both shields, attacks, recovery, switching, backtracking, independent sessions and the original tower.
+- `npm run test:browser` opens the local HTML file in Chromium. It checks story progression, keyboard and touch controls, the construction and crane routes, the garden encounter, scene shortcuts, a Skyway playthrough with patrols active, replay, mobile layouts, rotation fallback and menus.
 - GitHub Actions runs both suites for pull requests and pushes to `main`.
 
 For shorter test output during development, use the quiet runner. It prints one line on success. On failure it prints a short excerpt and the path to a temporary log, then exits with a nonzero status.
@@ -116,7 +135,7 @@ For shorter test output during development, use the quiet runner. It prints one 
 | Command | Coverage |
 | --- | --- |
 | `npm run -s test:quiet -- unit` | Simulation only, without Chromium |
-| `npm run -s test:quiet -- progression` | Simulation plus all four story browser routes |
+| `npm run -s test:quiet -- progression` | Simulation plus all five story browser routes |
 | `npm run -s test:quiet -- story` | Story browser routes only |
 | `npm run -s test:quiet -- browser` | All browser checks |
 | `npm run -s test:quiet` | Full `npm test` suite |
@@ -131,6 +150,7 @@ Add future story browser routes to `test:story` in `package.json` so the progres
 | Rooftop route, bridge, notes and fence | [core/rooftops.js](src/core/rooftops.js) and [render/rooftops.js](src/render/rooftops.js) |
 | Construction hazards, obstacles and gate | [core/site.js](src/core/site.js) and [render/site.js](src/render/site.js) |
 | Crane controls, platform and garden threshold | [core/machinery.js](src/core/machinery.js) and [render/machinery.js](src/render/machinery.js) |
+| Garden interaction, companion animation and crystal | [core/garden.js](src/core/garden.js) and [render/garden.js](src/render/garden.js) |
 | Tower layout, notes, ledges, seals and patrols | [levels.js](src/core/levels.js) |
 | Floor geometry, camera and world queries | [world.js](src/core/world.js) |
 | Hunter actions, movement and progression | [simulation.js](src/core/simulation.js) |

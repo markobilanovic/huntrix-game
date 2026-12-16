@@ -733,3 +733,93 @@ test("a missed booth approach and depleted hearts leave the crane route usable",
   walk(180,"Space");
   assert.ok(s.site.gate===1);
 });
+
+function garden() {
+  const game=session(Skyway.garden);
+  const {state:s,tower}=game.world;
+  const advance=n=>{for(let i=0;i<n;i++) game.step()};
+  function walk(x) {
+    const p=s.team[s.active];
+    game.press(p.x<x?"KeyD":"KeyA");
+    let budget=700;
+    while(Math.abs(p.x-x)>.6 && !s.won && budget-->0) game.step();
+    game.clearInput();
+    assert.ok(budget>0);
+  }
+  return {game,s,tower,advance,walk};
+}
+
+test("any pair of hunters can offer ramyeon and retrieve the crystal, including mid-retreat input",()=>{
+  for(let giver=0;giver<3;giver++) for(let collector=0;collector<3;collector++) {
+    const {game,s,tower,advance,walk}=garden();
+    game.pass(giver);
+    walk(tower.bowl);
+    assert.equal(s.garden.phase,"retreat");
+    game.press("ArrowUp");
+    game.pass((giver+1)%3);
+    advance(160);
+    assert.equal(s.garden.phase,"snack");
+    game.pass(collector);
+    advance(250);
+    assert.equal(s.garden.phase,"loose");
+    walk(tower.drop);
+    assert.equal(s.garden.collector,collector);
+    assert.equal(s.garden.phase,"recovered");
+    walk(tower.bowl);
+    game.press("KeyW");
+    advance(650);
+    assert.equal(s.garden.phase,"recovered");
+    assert.ok(s.garden.pulse && !s.locks.length && !s.patrols.length);
+    for(let i=0;i<3;i++) {
+      game.pass(i);
+      walk(480);
+      if(!i) {
+        walk(330);
+        assert.equal(s.garden.ready,0);
+        walk(480);
+      }
+    }
+    assert.ok(s.won && s.garden.ready===3);
+  }
+});
+
+test("Derpy waits indefinitely, ignores repeated offers and never steals the loose crystal",()=>{
+  const {game,s,advance,walk}=garden();
+  game.press("ArrowUp");
+  walk(507);
+  advance(1800);
+  assert.ok(!s.won && !s.garden.offered && s.garden.phase==="wait");
+  walk(126);
+  walk(230);
+  assert.ok(game.garden.canOffer());
+  for(let i=0;i<480;i++) {
+    game.press("KeyW");
+    game.step();
+  }
+  assert.equal(s.garden.phase,"loose");
+  advance(2400);
+  assert.ok(!game.garden.canOffer() && s.garden.phase==="loose");
+  walk(325);
+  assert.equal(s.garden.phase,"recovered");
+});
+
+test("garden restart restores rooftop notes and resets local exploration and the encounter",()=>{
+  const {game,s,walk,advance}=garden();
+  game.start({active:0,overhead:true,notes:[{taken:true},{taken:false}]});
+  assert.ok(s.overhead);
+  advance(30);
+  assert.equal(s.notes.filter(n=>n.taken).length,1);
+  walk(25);
+  game.press("Space");
+  advance(130);
+  assert.equal(s.notes.filter(n=>n.taken).length,2);
+  walk(215);
+  game.press("KeyW");
+  advance(150);
+  assert.equal(s.garden.phase,"snack");
+  game.start();
+  assert.equal(s.garden.phase,"watch");
+  assert.equal(s.notes.length,3);
+  assert.equal(s.notes.filter(n=>n.taken).length,1);
+  assert.ok(!s.garden.offered && !s.story.line && !s.overhead);
+});

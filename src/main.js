@@ -5,7 +5,14 @@ Skyway.app = (() => {
   const {STEP} = Skyway;
   const mobile = Skyway.setupMobile();
   const sound = Skyway.createAudio();
-  const app={step,render};
+  const scenes=[Skyway.apartment,Skyway.rooftops,Skyway.site,Skyway.machinery,Skyway.garden];
+  const app={step,render,jumpToScene};
+  function jumpToScene(number) {
+    const scene=scenes[number-1];
+    if(!scene) return;
+    if(app.menus.mode) app.menus.closeDialog();
+    load(scene);
+  }
   const input = Skyway.bindInput(app, mobile, sound);
   app.input=input;
   let renderer,hud;
@@ -37,7 +44,8 @@ Skyway.app = (() => {
     app.simulation=simulation;
     renderer = Skyway.createRenderer(simulation.world, document.getElementById("game"));
     hud = Skyway.createHUD(simulation);
-    const next=level===Skyway.rooftops ? Skyway.site : level===Skyway.site ? Skyway.machinery : null;
+    const index=scenes.indexOf(level);
+    const next=index>0 && scenes[index+1];
     app.menus = Skyway.createMenus(simulation, mobile, sound, next && (()=>load(next,simulation.world.state)));
     simulation.start(arrival);
   }
@@ -66,7 +74,8 @@ Skyway.app = (() => {
     requestAnimationFrame(frame);
   }
 
-  load(location.search==="?machinery" ? Skyway.machinery :
+  load(location.search==="?garden" ? Skyway.garden :
+    location.search==="?machinery" ? Skyway.machinery :
     location.search==="?skyway" ? Skyway.tower :
     location.search==="?site" ? Skyway.site :
     location.search==="?rooftops" ? Skyway.rooftops : Skyway.apartment);
