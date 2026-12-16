@@ -405,3 +405,153 @@ test("Zoey can carry both teammates across the joined bridge to the fence",()=>{
   walk(950);
   assert.ok(s.won && s.bridge.ready===3);
 });
+
+function construction() {
+  const game=session(Skyway.site);
+  const s=game.world.state;
+  function hold(key,ticks) {
+    if(key) game.press(key);
+    for(let i=0;i<ticks;i++) game.step();
+    game.clearInput();
+  }
+  function cross() {
+    game.pass(2);
+    hold("Space",1);
+    hold("KeyD",340);
+    assert.ok(game.site.covered());
+    game.pass(0);
+    hold("KeyD",400);
+    game.pass(1);
+    hold("KeyD",400);
+    assert.ok(s.site.clear);
+  }
+  function disable() {
+    cross();
+    game.pass(2);
+    game.press("Space");
+    hold("KeyD",480);
+    assert.ok(game.site.guarding());
+    game.pass(1);
+    hold("KeyD",90);
+    hold("Space",100);
+    assert.ok(!s.site.powered);
+  }
+  return {game,s,hold,cross,disable};
+}
+
+test("scaffold warns before each drop, rejects front cover and allows safe retries",()=>{
+  const {game,s,hold}=construction();
+  const z=s.team[2];
+  game.pass(2);
+  hold("KeyD",140);
+  assert.ok(s.site.dropIn>0 && s.site.dropIn<.85 && !s.site.rock);
+  hold(null,80);
+  assert.ok(s.site.rock && z.hp===3);
+  hold(null,65);
+  assert.ok(!s.site.caught && z.hp===2);
+  hold(null,540);
+  assert.equal(z.hp,3);
+  hold("Space",290);
+  assert.ok(game.site.covered());
+  game.pass(0);
+  hold("KeyD",350);
+  assert.ok(!s.site.clear && s.team[0].x>258);
+  game.pass(2);
+  hold("KeyA",60);
+  game.pass(1);
+  hold("KeyD",300);
+  assert.ok(!s.site.clear && s.team[1].x<222);
+  game.pass(2);
+  hold("KeyD",100);
+  game.pass(1);
+  hold("KeyD",240);
+  assert.ok(s.site.clear && s.team[1].hp===3);
+  game.pass(2);
+  hold("KeyD",180);
+  assert.ok(z.x>258);
+});
+
+test("horizontal bolts pass under overhead cover, require a front block and a shot",()=>{
+  const {game,s,hold,cross}=construction();
+  cross();
+  const z=s.team[2];
+  game.pass(2);
+  hold("KeyD",490);
+  assert.ok(!s.site.blocked && z.hp<3);
+  game.pass(1);
+  hold("Space",140);
+  assert.ok(s.site.powered);
+  game.pass(2);
+  game.press("Space");
+  hold("KeyE",300);
+  assert.ok(z.dir===-1 && !s.site.blocked);
+  hold("KeyE",300);
+  assert.ok(game.site.guarding() && s.site.powered);
+  game.pass(1);
+  hold("Space",10);
+  assert.ok(s.site.powered);
+  hold(null,80);
+  assert.ok(!s.site.powered && !s.site.bolt);
+});
+
+test("boards require a close kick, the distant target opens the gate through a switch",()=>{
+  const {game,s,hold,disable}=construction();
+  disable();
+  hold("KeyE",60);
+  hold("KeyD",440);
+  hold("Space",190);
+  assert.ok(s.site.boards && s.site.gate===0);
+  hold("KeyE",50);
+  assert.ok(!s.site.boards);
+  game.pass(0);
+  hold("KeyD",730);
+  game.press("Space");
+  hold("KeyD",125);
+  assert.ok(s.team[0].x<947 && !s.site.boards && !s.site.powered);
+  game.pass(1);
+  hold("KeyD",280);
+  hold("KeyE",50);
+  assert.equal(s.site.gate,0);
+  hold("Space",1);
+  game.pass(2);
+  hold(null,85);
+  assert.ok(s.site.gate>0 && s.site.gate<1);
+  hold("KeyD",940);
+  assert.equal(s.site.gate,1);
+  game.pass(0);
+  hold("KeyD",400);
+  assert.ok(!s.won && s.site.ready===2 && s.site.derpy!==null);
+  hold("KeyA",450);
+  assert.equal(s.site.ready,1);
+  game.pass(1);
+  hold("KeyD",400);
+  game.pass(0);
+  hold("KeyD",500);
+  assert.ok(s.won && s.team.every(p=>p.hp===3));
+  game.start();
+  assert.ok(!s.won && !s.site.clear && s.site.powered && s.site.boards && !s.site.gate);
+});
+
+test("the firing mark is exposed without Zoey and safe behind her front shield",()=>{
+  const {game,s,hold,cross}=construction();
+  cross();
+  const mira=s.team[1];
+  assert.equal(mira.x,310);
+  game.pass(2);
+  game.press("Space");
+  hold("KeyD",500);
+  game.pass(1);
+  hold("KeyD",650);
+  assert.equal(mira.x,382);
+  assert.equal(mira.hp,3);
+  game.pass(2);
+  game.press("KeyE");
+  game.pass(1);
+  hold(null,320);
+  assert.ok(mira.hp<3 && s.site.powered);
+  game.pass(2);
+  game.press("KeyE");
+  game.pass(1);
+  hold("Space",120);
+  assert.ok(!s.site.powered);
+});

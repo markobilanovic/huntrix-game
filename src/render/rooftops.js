@@ -18,33 +18,6 @@ Skyway.createTerraceView = function(world,drawing,roof) {
     ctx.stroke();
   }
 
-  function honmoon() {
-    ctx.save();
-    ctx.translate(state.camera*.93,0);
-    const colors=["#ff93ed","#d8aeff","#91daff","#ffedbd","#77ffe8"];
-    for(let i=0;i<5;i++) {
-      const color=colors[i];
-      for(const sign of [-1,1]) {
-        const points=[];
-        for(let d=28+i*5;d<365;d+=3) {
-          const x=300+d*sign;
-          const y=22+d*d*.00094+4*i+sin(x*.035+state.time*.7+i*.4)*3+
-            unit(1-(d-28-i*5)/55)*(i*6+sin(d*.12+state.time)*5);
-          points.push(x,y);
-        }
-        line(points,color+"26",6);
-        line(points,color+"bf",.8);
-        star(points[0],points[1],2+sin(i+state.time*2),"#fff2ff");
-      }
-    }
-    for(const points of [[306,-1,293,17,302,26,287,44,301,55,284,76,286,85,274,99],
-      [287,44,278,43,265,58,250,59],[301,55,318,43,329,46,347,25],[284,76,304,74,319,90]]) {
-      line(points,"#38104daa",3);
-      line(points,"#ffaffa",.9);
-    }
-    ctx.restore();
-  }
-
   function rail(x,w,h=23) {
     for(let n=x;n<=x+w;n+=9) {
       rect(n,ground-h,2,h,ink);
@@ -228,7 +201,7 @@ Skyway.createTerraceView = function(world,drawing,roof) {
   }
 
   return function terrace() {
-    honmoon();
+    Skyway.drawBrokenSky(state,drawing);
     rail(0,left-20);
     rail(right+95,310);
     balcony(-29,99,109);
@@ -243,3 +216,40 @@ Skyway.createTerraceView = function(world,drawing,roof) {
     site();
   };
 };
+
+Skyway.drawBrokenSky = function(state,drawing) {
+    const {ctx,star}=drawing;
+    const {sin}=Math;
+    const unit=x=>Math.max(0,Math.min(1,x));
+    function line(points,color,width) {
+      ctx.beginPath();
+      for(let i=0;i<points.length;i+=2) ctx.lineTo(points[i],points[i+1]);
+      ctx.strokeStyle=color;
+      ctx.lineWidth=width;
+      ctx.stroke();
+    }
+    ctx.save();
+    ctx.translate(state.camera*.93,0);
+    const colors=["#ff93ed","#d8aeff","#91daff","#ffedbd","#77ffe8"];
+    for(let i=0;i<5;i++) {
+      const color=colors[i];
+      for(const sign of [-1,1]) {
+        const points=[];
+        for(let d=28+i*5;d<365;d+=3) {
+          const x=300+d*sign;
+          const y=22+d*d*.00094+4*i+sin(x*.035+state.time*.7+i*.4)*3+
+            unit(1-(d-28-i*5)/55)*(i*6+sin(d*.12+state.time)*5);
+          points.push(x,y);
+        }
+        line(points,color+"26",6);
+        line(points,color+"bf",.8);
+        star(points[0],points[1],2+sin(i+state.time*2),"#fff2ff");
+      }
+    }
+    for(const points of [[306,-1,293,17,302,26,287,44,301,55,284,76,286,85,274,99],
+      [287,44,278,43,265,58,250,59],[301,55,318,43,329,46,347,25],[284,76,304,74,319,90]]) {
+      line(points,"#38104daa",3);
+      line(points,"#ffaffa",.9);
+    }
+    ctx.restore();
+  };

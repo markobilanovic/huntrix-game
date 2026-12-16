@@ -25,7 +25,7 @@ The remaining campaign chapters are deliberately not specified in detail. These 
 
 - [x] 01: Opening apartment
 - [x] 02: Seoul rooftops
-- [ ] 03: Construction site
+- [x] 03: Construction site
 - [ ] 04: Rooftop machinery
 - [ ] 05: Derpy's rooftop garden
 - [ ] 06: Restoring harmony
@@ -50,9 +50,17 @@ Keep these notes concise and organised by scene.
 - [Start on the rooftops](../index.html?rooftops) or leave the apartment. The team arrives together on foot with the selected hunter, shield orientation, damaged Honmoon and Follow Derpy objective retained. Riders dismount so each hunter has a clear starting position. Scene 01 has no notes to transfer.
 - Reused the Seoul skyline, tiles, hunters, companion, staff map and healing notes. The new terrace details, moving bridge and fence use Canvas drawing. Derpy waits, looks back, bounds across and slips behind the fence. There is no timer. The second optional note sits above a walkable ventilation unit.
 - Rumi jumps 104.5 units horizontally and rises 52.3 units. A 64-unit gap allows early takeoff. Walking stops at the lip, including with riders, to avoid accidental falls. Misses use the existing safe-floor recovery without losing hearts or notes. Stepping on the amber control extends the bridge in 1.1 seconds. The green crossing stays open until restart. The existing hint button replaces the optional bird hint.
-- The group count reflects who is currently at the fence, including riders. Everyone can backtrack until all three regroup. The fence, scaffold and warning lamp are the preview boundary. No construction gameplay is present.
+- The group count reflects who is currently at the fence, including riders. Everyone can backtrack until all three regroup. Choose **Enter site** at the fence to continue into Scene 03.
 - Verified all six acceptance checks with visual review, 15 passing simulation tests and Chromium keyboard and emulated touch playthroughs. Covered early jumps, misses from both sides, blocked crossings, switching during extension, returning across the bridge, carrying both riders, both notes and replay. The apartment and original four-floor Skyway regressions passed.
 - Progress lives in the current session. Restart resets both rooftop notes and the bridge. Reloading the default page starts the apartment again. Physical phones and other browser engines remain untested.
+
+### 03 · The construction site
+
+- [Start at the site](../index.html?site) or enter from the rooftop fence. The group arrives on foot with the selected hunter, shield position and rooftop note count. Site restarts retain that count. Direct entry has no prior notes.
+- The scaffold shakes and sheds dust before each drop. Zoey’s existing 62-unit raised shield covers one debris lane. After she catches rubble, park her there. Both teammates can walk through independently. The scaffold settles when both reach safety, letting Zoey leave last.
+- The horizontal device warns with a dashed line. A front block exposes the device while Zoey guards the cyan marks. Mira can fire from behind her. The pink firing mark is exposed if Zoey turns away. Safe waiting stops prevent accidental entry, avoiding a timed dash. Hits use the existing hearts and recovery rules.
+- Mira kicks the boards within her normal 38-unit reach. Her stars travel through the gate slot to the wired target. Equipment stays off, boards stay broken and the shutter finishes opening across switches. The crane, suspended platform and Derpy are a visual preview only. The scene ends when all three regroup.
+- Verified all six acceptance checks. All 19 simulation tests and the Chromium suites passed, including failed attempts, backtracking, replay and earlier scenes. Reviewed hazard warnings, shield coverage, the gate animation and crane at phone size. Touch testing covered entry and raising the shield via the prior scene. The full site route used simulated time and game inputs. Physical phones and other browser engines remain untested.
 
 ## Progress tracking rules
 

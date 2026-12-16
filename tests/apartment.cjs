@@ -118,8 +118,16 @@ async function run() {
       await release();
     }
     assert.equal(await phone.innerText("#modalTitle"),"Team reunited!");
-    await phone.getByRole("button",{name:"Replay opening"}).tap();
-    await phone.waitForFunction(()=>document.getElementById("place").textContent==="A quiet evening");
+    await phone.getByRole("button",{name:"Enter site"}).tap();
+    await phone.waitForFunction(()=>!!Skyway.app.simulation.world.state.site);
+    assert.equal(await phone.innerText("#notes"),"1");
+    await phone.tap("#hint");
+    assert.match(await phone.innerText("#copy"),/falling rubble/);
+    await phone.tap(".primary");
+    await hold();
+    await phone.waitForFunction(()=>Skyway.app.simulation.world.state.site.caught);
+    await release();
+    assert.equal(await phone.evaluate(()=>Skyway.app.simulation.site.covered()),true);
     assert.deepEqual(errors,[]);
     console.log("Apartment, rooftop bridge, regrouping, replay and Skyway link passed with keyboard and touch.");
   } finally {

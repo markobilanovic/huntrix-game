@@ -1,6 +1,6 @@
 "use strict";
 
-Skyway.createCombat = function(world, effects, recover) {
+Skyway.createCombat = function(world, effects, recover, site) {
   const {MAX_HP, FRONT_OFFSET, FRONT_HEIGHT, KICK_IMPACT, VIEW, HEIGHT, colors} = Skyway;
   const {state, tower, currentLock} = world;
   const {keys} = state;
@@ -76,6 +76,7 @@ Skyway.createCombat = function(world, effects, recover) {
       const forward=(x-p.x)*p.dir;
       return forward>=-3 && forward<=38 && Math.abs(y-(p.y-21))<=21;
     };
+    site?.kick(inReach);
     for(const d of state.patrols) {
       if(d.hp && inReach(d.x,d.y)) hitDemon(d,{damage:5,color:colors[1]});
     }
@@ -146,13 +147,17 @@ Skyway.createCombat = function(world, effects, recover) {
 
   // A hit ends the current projectile. Shield checks come before damage so a
   // parked teammate can intercept a shot even if two hunters are overlapping.
-  function enemyHit(s,p) {
+  function shieldBlocks(s) {
     const z=state.team[2];
     const fromAbove=state.overhead && s.vy>0 && Math.abs(s.x-z.x)<=state.overhead.w/2+3 &&
       Math.abs(s.y-state.overhead.y-2)<6;
     const fromFront=z.shield && s.vx*z.dir<0 && Math.abs(s.x-z.x-z.dir*FRONT_OFFSET)<6 &&
       s.y>=z.y-FRONT_HEIGHT-3 && s.y<=z.y+3;
-    if(fromAbove || fromFront) {
+    return !!(fromAbove || fromFront);
+  }
+
+  function enemyHit(s,p) {
+    if(shieldBlocks(s)) {
       wave(s.x,s.y,"#89fffa",13);
       burst(s.x,s.y,"#72f9ff",8);
       tune([659,880],.05);
@@ -212,6 +217,7 @@ Skyway.createCombat = function(world, effects, recover) {
       } else if(s.source) {
         if(enemyHit(s,p)) continue;
       } else {
+        if(site?.hit(s)) continue;
         const d=state.patrols.find(d=>d.hp>0 && Math.hypot(s.x-d.x,s.y-d.y)<16);
         if(d) { hitDemon(d,s); continue }
       }
@@ -227,5 +233,5 @@ Skyway.createCombat = function(world, effects, recover) {
     return true;
   }
 
-  return {resetCombat, fire, kick, strikeGuardian, advanceCombat, enemyHit};
+  return {resetCombat, fire, kick, strikeGuardian, advanceCombat, enemyHit, shieldBlocks};
 };

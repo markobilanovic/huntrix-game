@@ -171,6 +171,12 @@ Skyway.createScenery = function(world, drawing) {
       const y=my(deck.y);
       rect(x0,y-1,width,2,currentDeck()===deck?"#ae8cee":"#635486");
       if(currentDeck()===deck) rect(mx(state.camera),y-3,VIEW*width/tower.width,6,"#dbcaff44");
+      if(state.site) {
+        const s=state.site;
+        for(const [x,done] of [[tower.debris,s.clear],[tower.device,!s.powered],[tower.boards,!s.boards],[tower.gate,s.gate===1]]) {
+          if(!done) rect(mx(x)-1.2,y-4,2.4,8,"#ffb666");
+        }
+      }
       if(state.bridge) {
         const {left,right,control}=tower.gap;
         const open=state.bridge.progress===1;

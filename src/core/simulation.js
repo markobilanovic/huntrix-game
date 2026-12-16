@@ -13,10 +13,11 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     onBlocked: noop, onRideBlocked: noop, ...hooks
   };
   const {burst, wave, tune, toast, onChange, onBlocked} = effects;
-  const combat = Skyway.createCombat(world, effects, recover);
+  const site=tower===Skyway.site ? Skyway.createSite(world,effects,clearInput) : null;
+  const combat = Skyway.createCombat(world, effects, recover, site);
   const {fire, kick, strikeGuardian, advanceCombat} = combat;
   const {rideLift, advanceLift, turnZoey, toggleLift, raiseShield, bounds, walkLift, spaceRiders} =
-    Skyway.createTravel(world, effects, clearInput);
+    Skyway.createTravel(world, effects, clearInput, site);
 
   const opening=tower===Skyway.apartment ? Skyway.createOpening(world,effects,clearInput) : null;
 
@@ -32,7 +33,8 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     combat.resetCombat();
     opening?.reset();
     rooftops?.reset();
-    if(rooftops && arrival) {
+    site?.reset(arrival);
+    if((rooftops || site) && arrival) {
       state.active=arrival.active;
       if(arrival.overhead) raiseShield();
     }
@@ -171,6 +173,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     const p=state.team[state.active];
     if(p.safe) return;
     if(p.ride) return advanceLift(p,dt);
+    site?.advance(dt,combat);
     if(advanceCombat(dt)) return;
     if(state.story?.playing) return opening.advance(dt);
     const axis=Number(keys.has("ArrowRight")||keys.has("KeyD"))-Number(keys.has("ArrowLeft")||keys.has("KeyA"));
@@ -229,6 +232,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     }
     if(state.active===0 && p.jumping && lock?.guardian) strikeGuardian(p,lock);
     if(opening) return opening.visit(p);
+    if(site) return site.visit(p);
     collectNote(p);
     if(rooftops) return rooftops.visit(p,dt);
     if(p.floor===summit && p.x<=tower.exitX+17) {
@@ -242,5 +246,5 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     p.atExit=false;
   }
 
-  return {world, combat, actions, start, step, press, pass, clearInput};
+  return {world, combat, site, actions, start, step, press, pass, clearInput};
 };

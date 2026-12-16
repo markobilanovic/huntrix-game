@@ -19,6 +19,8 @@ Skyway.createRenderer = function(world, canvas) {
 
   const terrace = tower===Skyway.rooftops ? Skyway.createTerraceView(world,drawing,roof) : null;
 
+  const site = tower===Skyway.site ? Skyway.createSiteView(world,drawing) : null;
+
   let motes=[], rings=[];
   function reset() {
     motes=[];
@@ -100,9 +102,10 @@ Skyway.createRenderer = function(world, canvas) {
     else drawSky();
     ctx.save();
     ctx.translate(-camera,-cameraY);
-    if(terrace) terrace();
+    if(site) site();
+    else if(terrace) terrace();
     else if(!apartment) drawTower();
-    drawNotes();
+    if(!site) drawNotes();
     drawPatrols();
     if(overhead) drawLift();
     team.forEach((p,i)=>{if(i!==active) drawHero(p,i)});
@@ -118,7 +121,7 @@ Skyway.createRenderer = function(world, canvas) {
       rect(m.x,m.y,1.6,1.6,m.color);
     }
     ctx.restore();
-    if(apartment) {
+    if(apartment || site) {
       if(!state.story.line && !state.story.playing) drawMap();
       return;
     }

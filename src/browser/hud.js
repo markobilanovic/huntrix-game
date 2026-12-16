@@ -22,10 +22,15 @@ Skyway.createHUD = function(simulation) {
 
   const home=tower===Skyway.apartment;
   const outside=tower===Skyway.rooftops;
-  if(home || outside) {
+  const site=simulation.site;
+  if(home || outside || site) {
     document.title="HUNTR/X • Shattered Harmony";
     rightHUD.hidden=home;
-    if(outside) {
+    if(site) {
+      document.querySelector(".stage").setAttribute("aria-label","Construction site");
+      $("game").setAttribute("aria-label","Bring all three hunters to the crane. Press Q for a hint.");
+      $("safe").parentElement.title="Hunters at the crane";
+    } else if(outside) {
       document.querySelector(".stage").setAttribute("aria-label","Seoul rooftops");
       $("game").setAttribute("aria-label","Follow Derpy. Bring all three hunters to the fence on the right. Press H for help.");
       $("safe").parentElement.title="Hunters at the construction fence";
@@ -40,16 +45,22 @@ Skyway.createHUD = function(simulation) {
 
   function storyHUD() {
     const {playing,follow,line}=state.story;
-    $("level").textContent="Chapter 1  /  "+(outside ? currentDeck().name : tower.name);
+    $("level").textContent="Chapter 1  /  "+(home ? tower.name : currentDeck().name);
     $("level").dataset.floor="Chapter 1";
     $("place").textContent=follow ? "Follow Derpy! →" : currentDeck().name;
-    if(outside) {
+    if(site) {
+      const s=state.site;
+      $("place").textContent=!s.clear?"Unstable scaffold →":s.powered?"Power surge →":
+        s.boards?"Maintenance passage →":!s.opening?"Locked gate →":"Meet at the crane →";
+      $("notes").parentElement.hidden=!state.notes.length;
+    }
+    if(outside || site) {
       const b=state.bridge;
       $("notes").textContent=state.notes.filter(n=>n.taken).length;
       $("noteTotal").textContent="/ "+state.notes.length;
-      $("safe").textContent=b.ready;
-      if(b.moving) $("place").textContent="Bridge extending…";
-      else if(b.progress===1) $("place").textContent="Regroup at the fence →";
+      $("safe").textContent=(b || state.site).ready;
+      if(b?.moving) $("place").textContent="Bridge extending…";
+      else if(b?.progress===1) $("place").textContent="Regroup at the fence →";
     }
     $("skip").hidden=!playing;
     if(playing) reset();
@@ -104,7 +115,7 @@ Skyway.createHUD = function(simulation) {
     combatHUD();
     actionHUD();
     const deck=currentDeck(), p=state.team[state.active];
-    if(home || outside) storyHUD();
+    if(home || outside || site) storyHUD();
     else towerHUD(deck,p);
     cards.forEach((el,i)=>{
       el.classList.toggle("selected",i===state.active);

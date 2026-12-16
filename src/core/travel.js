@@ -1,6 +1,6 @@
 "use strict";
 
-Skyway.createTravel = function(world, effects, clearInput) {
+Skyway.createTravel = function(world, effects, clearInput, site) {
   const {LIFT_HEIGHT, LIFT_WIDTH, colors} = Skyway;
   const {state, tower, platforms, currentDeck, currentLock, passengers, nearbyLift} = world;
   const {burst, wave, tune, toast, onChange, onBlocked, onRideBlocked} = effects;
@@ -99,6 +99,7 @@ Skyway.createTravel = function(world, effects, clearInput) {
 
   // A guardian extends the seal above the roof. Its defeat is permanent.
   function bounds(lock,p=state.team[state.active]) {
+    if(site) return [10,site.limit(p)];
     // Only a jump can leave a roof before the bridge has finished extending.
     // Apply the same limits to carried riders and to spacing on the shield.
     if(state.bridge?.progress<1 && !p.jumping) {

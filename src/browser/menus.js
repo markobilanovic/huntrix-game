@@ -1,6 +1,6 @@
 "use strict";
 
-Skyway.createMenus = function(simulation, mobile, sound) {
+Skyway.createMenus = function(simulation, mobile, sound, enterSite) {
   const {names, colors} = Skyway;
   const {world, start, clearInput} = simulation;
   const {state, tower, currentDeck, currentLock, summit} = world;
@@ -8,11 +8,13 @@ Skyway.createMenus = function(simulation, mobile, sound) {
   const dialog = document.querySelector("dialog");
   const home=tower===Skyway.apartment;
   const outside=tower===Skyway.rooftops;
+  const site=simulation.site;
   let mode="";
   const $ = id => document.getElementById(id);
 
   function nextStep(lock) {
     const p=state.team[state.active], deck=currentDeck();
+    if(site) return site.hint();
     if(home) {
       if(state.story.follow) return "Follow Derpy! Walk right to the open terrace door with any hunter.";
       if(state.story.playing) return "Watch the skyline. The story continues when you resume.";
@@ -51,7 +53,7 @@ Skyway.createMenus = function(simulation, mobile, sound) {
       const jump=isMobile()?"tap Jump":"press Space";
       text+="<p>Choose Rumi. Hold right at the edge and "+jump+". Keep moving right onto the amber switch to extend the bridge.</p>";
     }
-    if(home || outside) return text;
+    if(home || outside || site) return text;
     if(lock?.guardian?.armored) text+="<p>Face the incoming shot with Zoey’s front shield, or raise it under the guardian. Once the armor breaks, switch to Rumi and jump into the purple guardian.</p>";
     if(isMobile()) {
       if(lock?.guardian?.height>100) text+="<p>Move Zoey beside Rumi and tap Raise. Carry her under the guardian, tap Rumi’s portrait and Jump as it approaches.</p>";
@@ -73,13 +75,14 @@ Skyway.createMenus = function(simulation, mobile, sound) {
   }
   function helpText() {
     const mobile=isMobile();
-    if(home || outside) {
+    if(home || outside || site) {
       const move=mobile ? "Hold an arrow to walk. Tap a portrait to switch." :
         "Walk with A / D or the arrows. Switch with 1, 2, 3, Tab or a portrait.";
       const actions=mobile ? "Try Jump, Fire and Kick, or Raise and Turn with the action buttons." :
         "Space lets Rumi jump, Mira fire or Zoey raise and lower her shield. E lets Mira kick or Zoey turn.";
       return "<p>"+move+" Switch on the floor or on Zoey’s shield.</p><p>"+actions+
-        (outside ? "</p><p>Bring all three hunters to the fence. Gold notes are optional. A missed jump returns you to safety.</p>" :
+        (site ? "</p><p>Use both shield positions and Mira’s attacks. Park a hunter in place by switching to another. Bring everyone to the crane.</p>" :
+          outside ? "</p><p>Bring all three hunters to the fence. Gold notes are optional. A missed jump returns you to safety.</p>" :
           "</p><p>Pause near the stove or poster to chat. Walk right to the window to start the story. Use Skip or Enter to skip it.</p>");
     }
     const intro=mobile ?
@@ -105,10 +108,12 @@ Skyway.createMenus = function(simulation, mobile, sound) {
     mode=which;
     const help=which==="help"||which==="hint", won=which==="won", restart=which==="restart";
     dialog.querySelector(".close").hidden=won;
-    $("eyebrow").textContent=home || outside ? "Chapter 1  /  "+tower.name : tower.name+"  /  Floor "+(currentDeck().deck+1);
-    $("modalTitle").textContent=which==="hint"?currentDeck().name:help?"How to play":won?(outside?"Team reunited!":"Summit cleared!"):restart?"Restart level?":"Paused";
+    $("eyebrow").textContent=home || outside || site ? "Chapter 1  /  "+tower.name : tower.name+"  /  Floor "+(currentDeck().deck+1);
+    $("modalTitle").textContent=which==="hint"?currentDeck().name:help?"How to play":won?(site?"At the crane!":outside?"Team reunited!":"Summit cleared!"):restart?"Restart level?":"Paused";
     $("copy").innerHTML=which==="hint"?hint():help?helpText() :
-      outside && won ? "<p>All three hunters reached the fence. Derpy slipped into the construction site. The preview ends here.</p><p>Gold notes collected · "+state.notes.filter(n=>n.taken).length+" / "+state.notes.length+"</p>" :
+      site && won ? "<p>All three hunters made it through the construction site. Derpy ran ahead to the crane. The preview ends here.</p>" :
+      site && restart ? "Restart at the fence? This resets the equipment and obstacles. You keep your rooftop notes." :
+      outside && won ? "<p>All three hunters reached the fence. Derpy slipped into the construction site.</p><p>Gold notes collected · "+state.notes.filter(n=>n.taken).length+" / "+state.notes.length+"</p>" :
       outside && restart ? "Restart on the terrace? This resets the bridge and both notes." :
       home && restart ? "Return home and replay the opening story?" :
       won ? '<p>All three hunters reached the portal. You collected '+state.notes.filter(n=>n.taken).length+' of '+state.notes.length+' gold notes.</p>' :
@@ -121,12 +126,13 @@ Skyway.createMenus = function(simulation, mobile, sound) {
       b.onclick=()=>{closeDialog();fn?.()};
       $("actions").append(b);
     }
-    if((home || outside) && (won || which==="pause")) {
+    if((home || outside || site) && ((won && !outside) || which==="pause")) {
       button("Play Seoul Skyway",()=>{location.search="?skyway"});
     }
     if(won) {
       if(outside) button("Replay opening",()=>{location.search=""});
-      button(outside?"Replay rooftops":"Play again",start,true);
+      button(site?"Replay site":outside?"Replay rooftops":"Play again",start,!outside);
+      if(outside) button("Enter site",enterSite,true);
     } else if(restart) {
       button("Cancel");button("Restart",start,true);
     } else {

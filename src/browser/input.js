@@ -27,7 +27,7 @@ Skyway.bindInput = function(app, mobile, sound) {
   window.addEventListener("blur",clearInput);
   document.addEventListener("visibilitychange",()=>{
     const {state}=app.simulation.world;
-    if(document.hidden && !app.menus.mode && (state.story?.playing || (state.fighting && state.patrols.some(d=>d.hp)))) show("pause");
+    if(document.hidden && !app.menus.mode && (state.story?.playing || state.site?.powered || (state.fighting && state.patrols.some(d=>d.hp)))) show("pause");
     if(document.hidden) clearInput();
   });
   // Track each finger separately so changing direction never releases a held shot.
