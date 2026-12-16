@@ -2,17 +2,17 @@
 const $ = id => document.getElementById(id);
 const cards = [...document.querySelectorAll(".hero")];
 const names = ["Rumi", "Mira", "Zoey"];
-const powers = ["Double Jump", "Sonic Pulse", "Light Bridge"];
+const powers = ["Double Jump", "Fire + Kick", "Shield + Lift"];
 const colors = ["#c792ff", "#ff6baf", "#55ffe8"];
 const game = $("game"), ctx = game.getContext("2d");
 const images = {};
-for (const name of ["stand","motion",...levels.map(stage=>stage.background)]) {
+for (const name of ["stand","motion","combat","kick","lift","carry",...levels.map(stage=>stage.background)]) {
   const image = new Image();
   image.src = "assets/" + name + ".png";
   images[name] = image;
 }
 const keys = new Set(), dialog = document.querySelector("dialog");
-let levelIndex, level, team, active, turn, jumps, used, platforms;
+let levelIndex, level, team, active, platforms;
 let motes, rings, time = 0, toastTime = 0, mode = "";
 let audio, muted = false;
 function enableSound() {
@@ -42,31 +42,41 @@ function toast(message, seconds=1.8) {
 }
 const number = n => String(n).padStart(2,"0");
 const VIEW = 540;
-let rooms, room, camera, worldWidth, exitX;
+let rooms, room, camera, worldWidth, exitX, overhead;
+const LIFT_HEIGHT=45, LIFT_WIDTH=62;
+const riding=p=>!!overhead && p.floor===overhead;
+const passengers=()=>team.filter(riding);
+const movementKeys=["ArrowRight","ArrowLeft","KeyA","KeyD"];
 const currentLock = () => room.locks.find(lock=>!lock.open);
-const label = pad => String.fromCharCode(65+pad.index);
-const ready = lock => lock.pads.every(pad=>pad.held);
-const nearby = (p,lock) => p.floor && p.y===lock.y && Math.abs(p.x-lock.x)<=58;
-const onPlate = (p,pad) => p.floor && !p.safe && p.y===pad.y && Math.abs(p.x-pad.x)<=19;
-const soloPlate = (lock,user) => lock.pads.find(pad=>pad.held===user &&
-  !team.some(p=>p!==user && onPlate(p,pad)));
+
 const leftHUD=document.querySelector(".location"), rightHUD=document.querySelector(".score");
 
+const nextHunter=()=>[1,2].map(n=>(active+n)%3).find(i=>!team[i].safe);
 function hud() {
+  combatHUD();
   $("level").textContent = "Stage " + number(levelIndex+1) + "  /  " + level.name;
   $("place").textContent = room.name;
-  $("turn").textContent = "Turn " + number(turn);
+  const next=nextHunter();
+  $("next").textContent=names[next] || "—";
+  $("end").disabled=next==null;
   $("notes").textContent = room.index;
+  $("noteTotal").textContent = "/ "+level.rooms.length;
+  for(const button of [$("lift"),$("liftKey")]) {
+    button.disabled=active!==2 || team[2].safe;
+    button.setAttribute("aria-pressed",!!overhead);
+  }
+  $("lift").textContent=$("liftKey").querySelector("span").textContent=overhead?"Lower":"Lift";
   $("safe").textContent = team.filter(p=>p.safe).length;
-  [...$("energy").children].forEach((el,i)=>el.classList.toggle("spent",i>=jumps));
-  $("energy").title = jumps + " jumps remaining";
+  for(const btn of document.querySelectorAll("[data-hunter]")) {
+    btn.disabled=Number(btn.dataset.hunter)!==active || team[active].safe;
+  }
   cards.forEach((el,i) => {
     el.classList.toggle("selected",i===active);
     el.setAttribute("aria-pressed",i===active);
     el.disabled = team[i].safe;
-    const held=room.pads.find(pad=>pad.held===team[i]);
     el.querySelector("small span").textContent = team[i].safe ? "Through portal" :
-      held ? "Holding "+label(held) : i===active && used ? "Ability used" : powers[i];
+      i===2 && overhead ? (passengers().length ? "Carrying "+passengers().length : "Shield up") :
+      team[i].shield ? "Guarding" : riding(team[i]) ? "On shield" : powers[i];
   });
 }
 
@@ -75,14 +85,13 @@ function start(index) {
   level=levels[index];
   platforms=[];
   let offset=0;
-  rooms=[...level.rooms,{name:"To the portal",roofs:level.finish,locks:[],pads:[]}].map((data,index)=>{
+  rooms=[...level.rooms,{name:"To the portal",roofs:level.finish}].map((data,index)=>{
     const roofs=data.roofs.map(([x,y,w])=>({x:x+offset,y,w,tower:w>=119}));
-    const pads=data.pads.map(([x,y],i)=>({x:x+offset,y,index:i,held:null}));
-    const locks=data.locks.map(([kind,x,y,...ids])=>({
-      kind,x:x+offset,y,pads:ids.map(id=>pads[id]),open:false
+    const locks=(data.locks||[]).map(([kind,x,y,index])=>({
+      kind,x:x+offset,y,trigger:roofs[index],open:false
     }));
     platforms.push(...roofs);
-    const section={index,name:data.name,x:offset,roofs,pads,locks};
+    const section={index,name:data.name,x:offset,roofs,locks,patrols:data.patrols||[],tip:data.tip};
     if(data.length) {
       offset+=data.length;
       section.note=offset+96;
@@ -94,21 +103,21 @@ function start(index) {
   exitX=worldWidth-48;
   camera=0;
   motes=[]; rings=[];
-  turn=1; active=0;
+  active=0;
   $("toast").hidden=true;
   regroup(rooms[0]);
 }
 
 function regroup(section) {
   room=section;
+  overhead=null;
   const floor=room.roofs[0];
   team=[114,76,39].map(x=>({
     x:room.x+x,y:floor.y,vy:0,dir:1,floor,saved:floor,
-    grace:0,stride:0,moving:false,safe:false,buffer:0
+    grace:0,doubleUsed:false,stride:0,moving:false,safe:false,buffer:0
   }));
-  jumps=3;
-  used=false;
   keys.clear();
+  resetCombat();
   hud();
 }
 
@@ -117,57 +126,92 @@ function checkpoint() {
   burst(room.note,157,"#ffe869",24);
   wave(room.note,157,"#ffdb40",26);
   tune([784,988,1318,1568],.105);
-  turn++;
   regroup(next);
   team.forEach((p,i)=>burst(p.x,p.y-18,colors[i],10));
-  toast(next.note ? "Note collected • Team regrouped" : "Portal open • Bring everyone through");
+  if(next.name==="Shield steps") toast("Double-jump from Zoey’s raised shield",3);
+  else toast(next.note ? "Note collected • Team regrouped" : "Portal open • Bring everyone through");
 }
 
-function updatePads() {
-  let changed=false;
-  for(const pad of room.pads) {
-    const occupant=team.find(p=>onPlate(p,pad)) || null;
-    if(pad.held===occupant) continue;
-    const wasHeld=!!pad.held;
-    pad.held=occupant;
-    changed=true;
-    if(!wasHeld && occupant) {
-      wave(pad.x,pad.y-2,"#ffdb69",17);
-      tune([523,784],.055);
-    }
+// The shield is a temporary one-way floor. Keep it out of the roof list
+// so it cannot become a respawn point or activate a switch through a ledge.
+function lowerLift() {
+  if(!overhead) return true;
+  const rider=team.findIndex(riding);
+  if(rider>=0) {
+    toast("Let "+names[rider]+" jump off before lowering the shield.");
+    return false;
   }
-  if(changed) hud();
+  overhead=null;
+  tune([784,523],.06);
+  hud();
+  return true;
+}
+function toggleLift() {
+  if(active!==2) return toast("Switch to Zoey to lift her shield.");
+  if(overhead) return lowerLift();
+  const z=team[2];
+  if(!z.floor || z.y<LIFT_HEIGHT+42) return toast("Raise the shield on a lower roof.");
+  z.shield=false;
+  z.flash=0;
+  z.moving=false;
+  overhead={x:z.x-LIFT_WIDTH/2,y:z.y-LIFT_HEIGHT,w:LIFT_WIDTH};
+  wave(z.x,overhead.y,colors[2],26);
+  tune([523,659,784],.08);
+  hud();
+  toast("Switch to Rumi or Mira and jump onto the shield.");
+}
+
+// Move the whole group by the distance Zoey can actually travel. Riders keep
+// their position on the shield, including at a gate or a roof edge.
+function walkLift(axis,dt,lock) {
+  const z=team[2], riders=passengers();
+  const offsets=[0,...riders.map(p=>p.x-z.x)];
+  const min=room.x+8-Math.min(...offsets);
+  const max=(lock ? lock.x-19 : worldWidth-8)-Math.max(...offsets);
+  const destination=z.x+axis*dt*(riders.length?86:102);
+  let x=Math.max(min,Math.min(max,destination));
+  const floor=platforms.find(f=>f.y===z.y && x>=f.x && x<=f.x+f.w);
+  if(floor) z.floor=floor;
+  else x=Math.max(z.floor.x,Math.min(z.floor.x+z.floor.w,x));
+  const dx=x-z.x;
+  if(!dx && !z.stopped) {
+    if(lock && x>=max-.1) toast(nextStep(lock));
+    else if(!floor) toast(riders.length ? "Switch to a rider and jump across." : "Jump to the next roof.");
+  }
+  z.stopped=!dx;
+  z.moving=!!dx;
+  z.x=x;
+  overhead.x=x-LIFT_WIDTH/2;
+  for(const rider of riders) rider.x+=dx;
+}
+
+// If both hunters landed at the same spot, give each a visible footing.
+function spaceRiders() {
+  const [a,b]=passengers();
+  if(!b || Math.abs(a.x-b.x)>=27) return;
+  const x=team[2].x, lock=currentLock();
+  const limit=lock ? lock.x-19 : worldWidth-8;
+  const center=Math.min(limit-14,Math.max(room.x+22,x));
+  const side=a.x>b.x?1:-1;
+  a.x=center+side*14;
+  b.x=center-side*14;
 }
 
 function nextStep(lock) {
-  if(!room.note) return "Take each hunter to the portal on the right.";
-  if(!lock) return "Land by the gold note to regroup.";
-  const missing=lock.pads.filter(pad=>!pad.held);
-  if(missing.length) return "Hold "+(missing.length===1?"plate ":"plates ")+missing.map(label).join(" + ")+
-    (missing.some(pad=>pad.y<105)?" • Double-jump to the high plate":" • Switch hunters on the plate");
-  if(lock.kind==="gate") return "Keep the plates held and cross with a free hunter.";
-  const id=lock.kind==="span"?2:1;
-  const plate=soloPlate(lock,team[id]);
-  if(plate) return "Have a teammate take plate "+label(plate)+" so "+names[id]+" can move.";
-  if(active===id && used) return "Switch hunters to recharge "+names[id]+"’s ability.";
-  const where=id===2?"teal anchor":"demon";
-  return names[id]+" • "+(nearby(team[id],lock)?"Use "+powers[id]+" now":"Use "+powers[id]+" beside the "+where);
+  if(!room.note) return "Guide each hunter through the portal. Switch after each one.";
+  if(!lock) return "Reach the next roof to regroup at the gold note.";
+  if(lock.kind==="seal") return "Mira • Face the pink seal and kick with E.";
+  return lock.trigger.y<80 ? "Double-jump from Zoey’s shield onto the gold roof." :
+    "Rumi • Double-jump onto the gold roof to open the gate.";
 }
 
 function hint() {
   const lock=currentLock();
-  if(!lock) return nextStep(lock);
-  const type=lock.kind==="demon"?"pink demon barrier":lock.kind==="gate"?"gold gate":"teal bridge";
-  const pads=lock.pads.map(pad=>{
-    const state=pad.held?names[team.indexOf(pad.held)]+" is holding it.":pad.y<105?
-      "Use Rumi’s second jump near the peak of her first jump to land here.":
-      "Park a hunter here and switch to someone else.";
-    return "<p><strong>Plate "+label(pad)+"</strong> · "+state+"</p>";
-  }).join("");
-  const action=lock.kind==="gate"?"Walk through the gold gate with the third hunter. It will stay open.":
-    "Stand on the roof beside the "+type+" with "+(lock.kind==="demon"?"Mira and use Sonic Pulse.":"Zoey and use Light Bridge.");
-  return "<p>Next up is the <strong>"+type+"</strong>.</p>"+pads+"<p>"+action+"</p>"+
-    (lock.pads.length?"<p>All linked plates must stay occupied until the lock opens. If the hunter you need is on a plate, have someone else take her place.</p>":"");
+  let text="<p><strong>"+nextStep(lock)+"</strong></p>";
+  if(lock && room.tip) text+="<p>"+room.tip+"</p>";
+  if(lock?.trigger) text+="<p>Jump again near the peak of Rumi’s first jump. Touch down anywhere on the gold roof once. The gate stays open.</p>";
+  if(lock?.kind==="seal") text+="<p>Use Mira’s kick at close range, even in midair. Hold F to clear nearby demons.</p>";
+  return text;
 }
 
 function burst(x,y,color,n=14) {
@@ -179,28 +223,23 @@ function burst(x,y,color,n=14) {
 function wave(x,y,color,size) {
   rings.push({x,y,color,size,life:1});
 }
-function pass(target) {
+function pass(target=nextHunter()) {
   const p=team[active];
-  if (!p.floor || target===active || team[target]?.safe) return;
+  if (target==null || !p.floor || target===active || team[target].safe) return;
   p.moving=false;
   p.buffer=0;
-  if (target==null) {
-    target=(active+1)%3;
-    while(team[target].safe) target=(target+1)%3;
-  }
+  p.kick=0;
   active=target;
-  turn++;
-  jumps=3;
-  used=false;
+  if(active===2 && overhead) spaceRiders();
   keys.clear();
   const next=team[active];
+  next.immune=Math.max(next.immune,.4);
   wave(next.x,next.y-17,colors[active],24);
   tune([392,494,587],.065);
   hud();
 }
 function leap(p,extra) {
-  if (extra) used=true;
-  else jumps--;
+  if(extra) p.doubleUsed=true;
   p.floor=null;
   p.vy=-226;
   p.grace=0;
@@ -212,62 +251,49 @@ function leap(p,extra) {
 }
 function jump() {
   const p=team[active];
-  if ((p.floor || p.grace>0) && jumps>0) leap(p,false);
-  else if(active===0 && !used) leap(p,true);
+  if (p.floor || p.grace>0) leap(p,false);
+  else if(active===0 && !p.doubleUsed) leap(p,true);
   else p.buffer=.12;
 }
 function unlock(lock) {
   lock.open=true;
-  const span=lock.kind==="span";
-  const color=span?colors[2]:lock.kind==="gate"?"#ffdb6a":colors[1];
-  if(span) platforms.push({x:lock.x,y:lock.y,w:GAP,light:true});
+  const color=lock.trigger?"#ffdb6a":colors[1];
   burst(lock.x,lock.y-14,color,32);
   wave(lock.x,lock.y-14,color,48);
-  tune(span?[440,554,659,880]:[784,659,988,1318]);
-  toast(span?"Bridge built • Cross together":lock.kind==="gate"?"Gate unlocked":"Demon banished",1.3);
-}
-function ability() {
-  if(used) return toast("Ability spent • Switch hunters to recharge");
-  const p=team[active];
-  if(active===0) {
-    if (p.floor) return toast("Jump first, then jump again in midair");
-    leap(p,true);
-    return;
-  }
-  const lock=currentLock();
-  if(!lock || lock.kind!==(active===1?"demon":"span") || !ready(lock) || !nearby(p,lock) || soloPlate(lock,p))
-    return toast(nextStep(lock),2.6);
-  used=true;
-  wave(p.x,p.y-15,colors[active],70);
-  unlock(lock);
-  hud();
+  tune([784,659,988,1318]);
+  toast(lock.trigger?"Gate unlocked":"Seal broken",1.3);
 }
 
 function recover(p,reason) {
-  const floor=p.saved;
-  p.x=Math.max(floor.x+14,Math.min(floor.x+floor.w-14,p.x));
-  p.y=floor.y;
+  if(active!==2 || !overhead) {
+    const floor=p.saved;
+    p.x=Math.max(floor.x+14,Math.min(floor.x+floor.w-14,p.x));
+    p.y=floor.y;
+    p.floor=floor;
+  }
+  p.doubleUsed=false;
+  p.kick=0;
   p.vy=0;
-  p.floor=floor;
   p.moving=false;
   p.buffer=0;
   keys.clear();
   burst(p.x,p.y-10,"#f98cff");
   tune([294,220,147]);
-  updatePads();
+  hud();
   toast(reason);
-  pass();
 }
 function goal(p) {
+  if(active===2) overhead=null;
+  p.shield=false;
   p.safe=true;
+  keys.clear();
   burst(p.x,p.y-14,"#65ffed",24);
   hud();
   if (team.every(member=>member.safe)) {
     tune([392,494,587,784,988,1175],.16);
     show("won");
   } else {
-    toast(names[active]+" made it through!");
-    pass();
+    toast(names[active]+" made it through! Switch to the next hunter.",3);
   }
 }
 function step(dt) {
@@ -281,29 +307,27 @@ function step(dt) {
   motes=motes.filter(m=>m.life>0);
   rings.forEach(r=>r.life-=dt*2);
   rings=rings.filter(r=>r.life>0);
+  if(team[active].safe || advanceCombat(dt)) return;
   const p=team[active];
   const axis=Number(keys.has("ArrowRight")||keys.has("KeyD"))-Number(keys.has("ArrowLeft")||keys.has("KeyA"));
+  const lock=currentLock();
   p.moving=axis!==0;
+  if(!axis) p.stopped=false;
   if(axis) {
     p.dir=axis;
     p.stride+=dt*9;
-    p.x=Math.max(room.x+8,Math.min(worldWidth-8,p.x+axis*112*dt));
+    if(active===2 && overhead) walkLift(axis,dt,lock);
+    else p.x=Math.max(room.x+8,Math.min(worldWidth-8,p.x+axis*112*dt));
   }
-  const lock=currentLock();
-  // A sealed barrier spans the whole height. Only another hunter can hold a
-  // remote switch while the crossing hunter moves through an open gate.
-  if(lock && lock.kind!=="span" && p.x>=lock.x-19) {
-    if(lock.kind==="gate" && ready(lock)) {
-      if(p.x>=lock.x) unlock(lock);
-    } else {
-      p.x=lock.x-19;
-      if(axis>0 && !p.warned) toast(nextStep(lock),2.4);
-      p.warned=true;
-    }
+  if(lock && p.x>=lock.x-19) {
+    p.x=lock.x-19;
+    if(axis>0 && !p.warned) toast(nextStep(lock),2.4);
+    p.warned=true;
   } else p.warned=false;
 
   p.buffer-=dt;
   p.grace-=dt;
+  const previousFloor=p.floor;
   if (p.floor && (p.x<p.floor.x-2 || p.x>p.floor.x+p.floor.w+2)) {
     p.floor=null;
     p.grace=.092;
@@ -312,24 +336,41 @@ function step(dt) {
     const lastY=p.y;
     p.vy+=480*dt;
     p.y+=p.vy*dt;
-    for(const f of platforms) {
+    const floors=overhead && active!==2 ? [...platforms,overhead] : platforms;
+    for(const f of floors) {
       if(lastY<=f.y && p.y>=f.y && p.x>=f.x-2 && p.x<=f.x+f.w+2) {
         p.y=f.y; p.vy=0; p.floor=f;
         break;
       }
     }
   }
-  if(p.y>263) return recover(p,lock?.kind==="span" ? nextStep(lock) : "Missed the roof • Turn passed");
-  if(p.floor) p.saved=p.floor;
-  updatePads();
-  if(room.note && !currentLock() && p.floor===rooms[room.index+1].roofs[0] && p.x>=room.note-14) {
+  if(p.y>263) return recover(p,"Back on the last roof");
+  if(p.floor) {
+    p.doubleUsed=false;
+    if(p.floor!==overhead) p.saved=p.floor;
+    if(lock?.trigger===p.floor) unlock(lock);
+  }
+  if(overhead && previousFloor!==p.floor && (p.floor===overhead || previousFloor===overhead)) {
+    if(p.floor===overhead) {
+      spaceRiders();
+      burst(p.x,p.y,colors[2],8);
+      tune([784,1047],.065);
+    }
+    hud();
+  }
+  if(room.note && !currentLock() && p.floor===rooms[room.index+1].roofs[0] && p.x>=room.note-66) {
     return checkpoint();
   }
   if(!room.note && p.floor===room.roofs.at(-1) && p.x>=exitX-17) {
+    if(active===2 && passengers().length) {
+      if(!p.atExit) toast("Switch to each rider and step off into the portal.");
+      p.atExit=true;
+      return;
+    }
     return goal(p);
   }
-  if(p.floor && !jumps) pass();
-  else if(p.floor && p.buffer>0) jump();
+  p.atExit=false;
+  if(p.floor && p.buffer>0) jump();
 }
 
 // The viewport covers 540 × 240 units. Keep the scenery crisp on high-DPI screens.
@@ -541,14 +582,16 @@ const poses = [
   [[140,0,472,720,285],[766,0,550,720,352],[1612,60,390,660,202]],
   [[10,9,405,380,238],[420,10,418,380,261],[890,40,340,350,185]],
   [[30,410,335,418,208],[438,414,350,413,211],[945,438,225,387,112]],
-  [[38,837,334,375,200],[430,837,368,375,230],[920,850,278,360,140]]
+  [[38,837,334,375,200],[430,837,368,375,230],[920,850,278,360,140]],
+  [[77,3,365,471,191],[545,3,417,471,231],[1132,36,321,438,137]]
 ];
 function drawHero(p,i) {
   if(p.safe) return;
-  const pose=!p.floor?3:p.moving?1+Math.floor(p.stride)%2:0;
-  const sheet=pose===0?images.stand:images.motion;
+  const lifting=i===2 && overhead;
+  const pose=!p.floor?3:p.moving?1+Math.floor(p.stride)%2:p.shield || p.flash>0 ? 4 : 0;
+  const sheet=pose===0?images.stand:pose>=4?images.combat:images.motion;
   const [sx,sy,w,h,ax]=poses[pose][i];
-  const height=[41,38,40,36][pose]-(i===2?2:0);
+  const height=[41,38,40,36,41][pose]-(i===2?2:0);
   const scale=height/h;
   ctx.save();ctx.translate(p.x,p.y);
   if(p.floor) oval(0,0,11,1.4,"#130729ab");
@@ -558,21 +601,54 @@ function drawHero(p,i) {
   }
   const dy=pose===0?sin(time*3.6+i*1.9)*.6:0;
   ctx.save();ctx.scale(p.dir,1);
-  if(sheet.naturalWidth) {
+  if(p.immune>.45 && sin(time*30)>0) ctx.globalAlpha=.48;
+  if(p.kick && images.kick.naturalWidth) {
+    const frame=p.kick>KICK_IMPACT ? 0 : p.kick>.08 ? 1 : 2;
+    const [left,width,pivot]=[[30,540,356],[620,830,430],[1480,540,330]][frame];
+    if(frame===1) {
+      glow(21,-21,17,"#ff65b77a");
+      poly([12,-9,21,-15,26,-25,24,-32,29,-25,27,-17,21,-12],"#ffabdc");
+      star(25,-21,5,"#fff7da");
+    }
+    ctx.drawImage(images.kick,left,0,width,708,-pivot*.059,-42,width*.059,42);
+  } else if(lifting && p.moving && images.carry.naturalWidth) {
+    const [center,h]=[[446,704],[1071,711],[1733,703],[1071,711]][Math.floor(p.stride)%4];
+    ctx.drawImage(images.carry,center-240,10,480,h,-14.4,-42,28.8,42);
+  } else if(lifting && images.lift.naturalWidth) {
+    ctx.drawImage(images.lift,172,140,744,1260,-12.4,-42,24.8,42);
+  } else if(sheet.naturalWidth) {
     ctx.shadowColor="#14052ddb";ctx.shadowBlur=5;ctx.shadowOffsetY=2;
     ctx.drawImage(sheet,sx,sy,w,h,-ax*scale,-height+dy,w*scale,height);
   }
   ctx.restore();
   if(i===active) {
-    const y=Math.max(-p.y+8,-height-8+sin(time*4)*1.3);
+    const rider=lifting && team.find(member=>member.floor===overhead);
+    const y=Math.max(-p.y+8,-(rider?86:lifting?46:height)-8+sin(time*4)*1.3);
     ctx.shadowColor="#291346";ctx.shadowBlur=7;
     poly([-6,y-3,6,y-3,0,y+3],"#ffdf40","#5a213d",1);
     poly([-5,y-3,5,y-3,4,y-2,-4,y-2],"#fffabe");
   }
   ctx.restore();
 }
-// The skyline moves more slowly than the rooftops. A short camera catch-up
-// keeps a switch between distant hunters from turning into a long pan.
+function drawLift() {
+  const {x,y,w}=overhead;
+  const c=colors[2];
+  ctx.save();
+  ctx.translate(x+w/2,y);
+  const half=w/2;
+  ctx.shadowColor=c;
+  ctx.shadowBlur=12;
+  poly([-half,0,half,0,half-5,4,11,4,0,7,-11,4,-half+5,4],"#1d749a",c,.9);
+  rect(-half,0,w,1.5,"#e5ffff");
+  ctx.shadowBlur=0;
+  for(const side of [-1,1]) {
+    star(side*half,1,4+sin(time*4),"#c0ffff");
+    for(let i=0;i<3;i++) rect(side*(13+i*4)-1,2,2,1,c);
+  }
+  star(0,3,4,"#fff");
+  ctx.restore();
+}
+
 function follow(dt) {
   const target=Math.max(room.x,team[active].x-195);
   const limit=worldWidth-VIEW;
@@ -592,66 +668,36 @@ function tag(x,y,text,color,fill="#190f30") {
   ctx.fillText(text,x,y+.4);
   ctx.restore();
 }
-function drawPlate(pad,needed) {
-  const {x,y,held}=pad;
-  const color=held?"#8affc7":needed?"#ffe47b":"#c8b3ec";
-  glow(x,y-2,24,color+"6b");
-  rect(x-19,y-3,38,4,"#220e35");
-  rect(x-18,y-3,36,1.8,color);
-  for(let i=-15;i<=15;i+=6) rect(x+i-1,y-1,3,1,color);
-  const title=label(pad)+(held?" ✓":"");
-  tag(x,y+10,title,color);
-  if(!held && needed) {
-    const top=y-13+1.4*sin(time*4);
-    poly([x-5,top-3,x,top,x+5,top-3,x,top+3],color,"#582742",.7);
-  }
-}
-function drawLock(lock,current) {
-  const {x,y,kind}=lock;
-  const span=kind==="span", gate=kind==="gate";
-  const unlocked=ready(lock)&&current;
-  const color=span?colors[2]:gate?"#ffde71":colors[1];
+function drawLock({x,y,trigger},current) {
+  const color=trigger?"#ffde71":colors[1];
   ctx.save();
   if(!current) ctx.globalAlpha=.6;
-  if(span) {
-    for(let i=0;i<=GAP;i+=8) {
-      const h=sin(time*3+i*.08);
-      rect(x+i,y+h,3,1.5,"#72ffefac");
-      if(i%40===0) star(x+i,y+h,3,"#acfff5");
-    }
-    glow(x,y-20,25,"#29ffde99");
-    poly([x,y-39,x+9,y-25,x,y-11,x-9,y-25],"#104061","#8afffa",1.2);
-    star(x,y-25,7,"#84ffff");
-    rect(x-4,y-8,8,8,"#152e4b");rect(x-4,y-8,8,2,color);
-  } else {
-    const alpha=gate&&unlocked?.1:.72;
-    const g=ctx.createLinearGradient(0,0,0,y);
-    g.addColorStop(0,color+"00");
-    g.addColorStop(.52,color+"65");
-    g.addColorStop(1,color+"dd");
-    ctx.globalAlpha*=alpha;
-    rect(x-4,0,8,y,g);
-    rect(x-1,0,2,y,g);
-    for(let i=0;i<8;i++) {
-      const t=(time*25+i*30)%y;
-      star(x+sin(i*31)*6,y-t,2.2,color);
-    }
-    ctx.globalAlpha=current?1:.6;
-    if(!gate) demon({x,y:y-15});
-    else {
-      rect(x-10,y-5,20,5,"#25173a");
-      rect(x-8,y-6,16,2,color);
-      if(!unlocked) {
-        poly([x,y-40,x+10,y-26,x,y-12,x-10,y-26],"#4e2751",color,1.3);
-        star(x,y-26,6,color);
-      }
-    }
+  const g=ctx.createLinearGradient(0,0,0,y);
+  g.addColorStop(0,color+"00");
+  g.addColorStop(.52,color+"65");
+  g.addColorStop(1,color+"dd");
+  rect(x-4,0,8,y,g);
+  rect(x-1,0,2,y,g);
+  for(let i=0;i<8;i++) {
+    const t=(time*25+i*30)%y;
+    star(x+sin(i*31)*6,y-t,2.2,color);
   }
-  const missing=lock.pads.filter(p=>!p.held);
-  const prompt=span?"ZOEY":gate?"GO":"MIRA";
-  const action=!gate && nearby(team[active],lock) && !soloPlate(lock,team[active]) && active===(span?2:1);
-  tag(x,y-52,missing.length?missing.map(label).join(" + "):
-    action?(used?"SWITCH":"E"):prompt,missing.length?"#ffe47b":color);
+  if(trigger) {
+    const mid=trigger.x+trigger.w/2, top=trigger.y;
+    rect(trigger.x,top-2,trigger.w,3,color);
+    glow(mid,top-13,22,"#ffb72b94");
+    star(mid,top-13+sin(time*4)*1.5,9,color);
+    star(mid,top-13+sin(time*4)*1.5,5,"#fffadc");
+    rect(x-10,y-5,20,5,"#25173a");
+    rect(x-8,y-6,16,2,color);
+    poly([x,y-40,x+10,y-26,x,y-12,x-10,y-26],"#4e2751",color,1.3);
+    star(x,y-26,6,color);
+  } else {
+    glow(x,y-19,20,"#ff3589b0");
+    poly([x,y-36,x+11,y-19,x,y-2,x-11,y-19],"#45133b",color,1.4);
+    poly([x+2,y-33,x-4,y-19,x+1,y-18,x-2,y-6,x+5,y-21,x,y-22],"#ffccde");
+    if(current) tag(x,y-51,"KICK",color);
+  }
   ctx.restore();
 }
 function drawMap() {
@@ -698,23 +744,20 @@ function render() {
   ctx.save();
   ctx.translate(-camera,0);
   platforms.forEach((p,i)=>{
-    const {x,y,w}=p;
-    if(!visible(x,w)) return;
-    if(!p.light) return roof(p,i);
-    rect(x,y,w,5,"#32f7ee6b");rect(x,y,w,1,"#cdffff");
-    for(let j=1;j<w;j+=5) rect(x+j,y+1,3,2,"#79ffff");
-    for(let j=0;j<w;j+=8) star(x+j,y+5+sin(j+time*4)*2,1.7,"#63fff4");
+    if(visible(p.x,p.w)) roof(p,i);
   });
   const pending=currentLock();
-  for(const pad of room.pads) drawPlate(pad,pending?.pads.includes(pad));
   for(const lock of room.locks) {
-    if(!lock.open && visible(lock.x,lock.kind==="span"?GAP:0)) drawLock(lock,lock===pending);
+    if(!lock.open) drawLock(lock,lock===pending);
   }
   if(room.note && visible(room.note)) drawNote({x:room.note,y:157});
   if(visible(exitX)) portal(exitX,rooms.at(-1).roofs.at(-1).y);
 
+  drawPatrols();
+  if(overhead) drawLift();
   team.forEach((p,i)=>{if(i!==active) drawHero(p,i)});
   drawHero(team[active],active);
+  drawCombat();
   for(const r of rings) {
     ctx.globalAlpha=r.life;
     ctx.strokeStyle=r.color;ctx.lineWidth=2*r.life;
@@ -750,14 +793,14 @@ function show(which) {
   $("eyebrow").textContent="Stage "+number(levelIndex+1)+"  /  "+level.name;
   $("modalTitle").textContent=which==="hint"?room.name:help?"How to play":won?(last?"Tour complete!":"Stage clear!"):restart?"Restart stage?":"Paused";
   $("copy").innerHTML= which==="hint"?hint():help ?
-    '<p>Open each barrier from left to right. Land at a <strong>gold note</strong> to regroup the team. After three notes, guide all three hunters into the portal.</p>'+
-    '<p>Move with <strong>A / D</strong> or arrows. Jump with <strong>Space</strong>. Each turn has three jumps and one ability. Switch on solid ground with <strong>1, 2, 3</strong> or a portrait. <strong>Tab</strong> ends a turn.</p>'+
-    '<p>Park a hunter on each required <strong>lettered plate</strong> and switch. Keep them there until a teammate crosses the gold gate or uses the right ability. Open paths stay open.</p>'+
-    ["Double Jump • Jump again in midair to reach high plates.","Sonic Pulse • Use E beside a pink demon to clear the barrier.","Light Bridge • Use E at a teal crystal to span a wide gap."].map((s,i)=>
+    '<p>Move with <strong>A / D</strong> or arrows and jump with <strong>Space</strong>. Jump as often as you like. Switch on landing with <strong>1, 2, 3</strong>, a portrait or <strong>Tab</strong>.</p>'+
+    ["Jump again in midair to reach gold roofs. Landing once opens the gate permanently.",
+     "Hold F to shoot nearby demons. Press E to kick enemies or break pink seals up close.",
+     "Press S for a front shield or X for overhead cover. Press again to lower it. Turn by walking. Her shield stays up when you switch."].map((s,i)=>
       '<article><i style="--pos:'+i*50+'%"></i><div><strong style="color:'+colors[i]+'">'+names[i]+'</strong><br>'+s+'</div></article>').join("")+
-    '<p>The strip below the roofs tracks all three hunters. Press <strong>Q</strong> or select Hint for the current puzzle.</p>' :
-
-    won ? '<p>All three hunters made it through in <strong>'+turn+' turns</strong>. '+(last?"You collected all nine notes across Seoul!":"Next up is "+levels[levelIndex+1].name+".")+'</p>' :
+    '<p>Jump onto Zoey’s overhead shield with one or both teammates. Switch to Zoey to carry them along a roof. At a gap, switch to a rider and jump across. Zoey can jump once both riders are off.</p>'+
+    '<p>Watch for red lines and dodge or block incoming shots. Each gold note regroups and heals the team. After five notes, guide each hunter into the portal. Press <strong>Q</strong> for a hint.</p>' :
+    won ? '<p>All three hunters made it through! '+(last?"You collected all fifteen notes across Seoul!":"Next up is "+levels[levelIndex+1].name+".")+'</p>' :
     restart ? "This resets the team and notes on the current stage." : nextStep(currentLock());
   $("actions").replaceChildren();
   function button(label,fn,primary) {
@@ -785,6 +828,7 @@ $("help").onclick=()=>show("help");
 $("pauseBtn").onclick=()=>show("pause");
 $("restart").onclick=()=>show("restart");
 $("end").onclick=()=>pass();
+$("liftKey").onclick=()=>press("KeyX");
 cards.forEach((b,i)=>b.onclick=()=>pass(i));
 $("sound").onclick=()=>{
   muted=!muted;
@@ -795,11 +839,21 @@ $("sound").onclick=()=>{
 };
 function press(code) {
   if(mode) return;
-  keys.add(code);
-  if(["Space","ArrowUp","KeyW"].includes(code)) jump();
-  if(code==="KeyE") ability();
-  if(code==="Tab") pass();
-  if(["Digit1","Digit2","Digit3"].includes(code)) pass(Number(code.at(-1))-1);
+  if(code==="Tab") return pass();
+  if(["Digit1","Digit2","Digit3"].includes(code)) return pass(Number(code.at(-1))-1);
+  if(!team[active].safe) {
+    const jumping=["Space","ArrowUp","KeyW"].includes(code);
+    if(active===2 && code==="KeyX") return toggleLift();
+    if(active===2 && code==="KeyS") return guard();
+    if(active===2 && jumping && !lowerLift()) return;
+    if(movementKeys.includes(code) || jumping || (active===1 && ["KeyF","KeyE"].includes(code))) {
+      keys.add(code);
+      fighting=true;
+    }
+    if(jumping) jump();
+    if(code==="KeyF") fire();
+    if(code==="KeyE") kick();
+  }
   if(code==="KeyR") show("restart");
   if(code==="KeyQ") show("hint");
   if(code==="KeyH") show("help");
@@ -813,7 +867,10 @@ window.addEventListener("keydown",e=>{
 window.addEventListener("keyup",e=>keys.delete(e.code));
 window.addEventListener("pointerdown",enableSound);
 window.addEventListener("blur",()=>keys.clear());
-document.addEventListener("visibilitychange",()=>{if(document.hidden) keys.clear()});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden && !mode && fighting && patrols.some(d=>d.hp)) show("pause");
+  if(document.hidden) keys.clear();
+});
 document.querySelectorAll("[data-key]").forEach(b=>{
   b.onpointerdown=e=>{
     e.preventDefault();

@@ -7,6 +7,7 @@
   <title>HUNTR/X • Seoul Rooftops</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="levels.js"></script>
+  <script defer src="combat.js"></script>
   <script defer src="game.js"></script>
 </head>
 <body>
@@ -19,7 +20,7 @@
  <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4"/></symbol>
  <symbol id="double" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7m-14 7 7-7 7 7" stroke-width="2.8"/></symbol>
  <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></symbol>
- <symbol id="bridge" viewBox="0 0 24 24"><path d="M2 18v-7a17 17 0 0 1 20 0v7M2 15a17 17 0 0 1 20 0m-15-6v4m5-5v4m5-3v4"/></symbol>
+ <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 5v6q0 6 9 11 9-5 9-11V5zM12 6v11"/></symbol>
  <symbol id="skip" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 4l10 8L2 20zm10 0 10 8-10 8z"/></symbol>
  <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1zM16 5q5 3 0 6m2 3q4 1 4 6h-2"/></symbol>
  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
@@ -37,33 +38,39 @@
     </nav>
   </header>
   <section class="stage" aria-label="Rooftop platformer">
-    <canvas id="game" width="1620" height="720" aria-label="Collect the three golden notes and bring the team to the glowing portal. Press H for help."></canvas>
+    <canvas id="game" width="1620" height="720" aria-label="Collect all golden notes and bring the team to the glowing portal. Press H for help."></canvas>
     <div class="location hud"><span id="level"></span><strong id="place"></strong></div>
     <div class="score hud">
-      <div title="Notes collected"><svg><use href="#note"/></svg><b id="notes">0</b><span>/ 3</span></div>
+      <div title="Notes collected"><svg><use href="#note"/></svg><b id="notes">0</b><span id="noteTotal"></span></div>
       <div title="Hunters through the portal"><svg><use href="#people"/></svg><b id="safe">0</b><span>/ 3</span></div>
     </div>
     <div id="toast" role="status" hidden></div>
   </section>
   <section class="deck" aria-label="Choose a hunter">
     <button class="hero selected" style="--color:#bf89ff;--rgb:166,87,255;--pos:0%" aria-label="Rumi, Double Jump" aria-pressed="true"><i></i><div><strong>Rumi</strong><small><svg><use href="#double"/></svg><span>Double Jump</span></small></div><kbd>1</kbd></button>
-    <button class="hero" style="--color:#ff689f;--rgb:255,65,128;--pos:50%" aria-label="Mira, Sonic Pulse" aria-pressed="false"><i></i><div><strong>Mira</strong><small><svg><use href="#pulse"/></svg><span>Sonic Pulse</span></small></div><kbd>2</kbd></button>
-    <button class="hero" style="--color:#4ce9e1;--rgb:45,228,228;--pos:100%" aria-label="Zoey, Light Bridge" aria-pressed="false"><i></i><div><strong>Zoey</strong><small><svg><use href="#bridge"/></svg><span>Light Bridge</span></small></div><kbd>3</kbd></button>
+    <button class="hero" style="--color:#ff689f;--rgb:255,65,128;--pos:50%" aria-label="Mira, Fire + Kick" aria-pressed="false"><i></i><div><strong>Mira</strong><small><svg><use href="#pulse"/></svg><span>Fire + Kick</span></small></div><kbd>2</kbd></button>
+    <button class="hero" style="--color:#4ce9e1;--rgb:45,228,228;--pos:100%" aria-label="Zoey, Shield + Lift" aria-pressed="false"><i></i><div><strong>Zoey</strong><small><svg><use href="#shield"/></svg><span>Shield + Lift</span></small></div><kbd>3</kbd></button>
     <div class="turn">
-      <div class="turnrow"><strong id="turn">Turn 01</strong><div id="energy" aria-label="Jumps remaining" title="Jumps remaining"><i></i><i></i><i></i></div></div>
-      <button id="end">End Turn <svg><use href="#skip"/></svg></button>
+      <div class="turnrow"><span>Next hunter</span><strong id="next">Mira</strong></div>
+      <button id="end">Switch <svg><use href="#skip"/></svg></button>
     </div>
   </section>
   <footer>
     <div><kbd>A</kbd><kbd>D</kbd> Move</div>
     <div><kbd>Space</kbd> Jump</div>
-    <div><kbd>E</kbd> Ability</div>
+    <button data-hunter="1" data-key="KeyF"><kbd>F</kbd> Fire</button>
+    <button data-hunter="1" data-key="KeyE"><kbd>E</kbd> Kick</button>
+    <button data-hunter="2" id="guardKey" data-key="KeyS"><kbd>S</kbd> Front</button>
+    <button id="liftKey" title="Zoey’s overhead shield"><kbd>X</kbd><span>Lift</span></button>
     <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Switch</div>
-    <div><kbd>Tab</kbd> End Turn</div>
+    <div><kbd>Tab</kbd> Next</div>
   </footer>
   <section class="touch" aria-label="Touch controls">
     <button data-key="ArrowLeft" aria-label="Move left">◀</button><button data-key="ArrowRight" aria-label="Move right">▶</button>
-    <button data-key="KeyE">Ability</button><button data-key="Space">Jump</button>
+    <button data-hunter="2" data-key="KeyS" id="guard" aria-pressed="false">Front</button>
+    <button data-key="KeyX" id="lift" title="Zoey’s overhead shield">Lift</button>
+    <button data-hunter="1" data-key="KeyF">Fire</button>
+    <button data-hunter="1" data-key="KeyE">Kick</button><button data-key="Space">Jump</button>
   </section>
 </main>
 <dialog aria-labelledby="modalTitle">
