@@ -29,10 +29,12 @@ async function run() {
     }
     async function finish() {
       await play(["2","d"],100,"access");
+      assert.equal(await page.locator('.touch [data-key="KeyE"].suggested').count(),1);
       assert.ok(!(await play(["e"],55)).boards);
       await play(["3","Space","d"],550,"cover");
       const booth=await play(["1","d"],600,"booth");
       assert.ok(booth.clear && !booth.hoist);
+      assert.equal(await page.locator('.touch [data-key="Space"].suggested').count(),1);
       assert.ok((await play(["Space"],175,"lowering")).lowering);
       await play(["3","Space"],160);
       const blocked=await play(["d"],650,"guard");

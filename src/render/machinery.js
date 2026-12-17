@@ -3,8 +3,8 @@
 Skyway.createMachineryView = function(world,drawing,site) {
   const {tower,state}=world;
   const {left,right,screen}=tower.crane;
-  const {ctx,rect,oval,poly,star,glow,ring,tag}=drawing;
-  const {line,beam,stripes,lamp,scaffold,walkway,supplies,dropZone,emitter,barricade,shutter,fox,crystal}=site;
+  const {ctx,rect,oval,poly,star,glow,ring}=drawing;
+  const {line,beam,stripes,lamp,scaffold,backdrop,walkway,supplies,dropZone,emitter,barricade,shutter,fox,crystal}=site;
   const {sin,cos,PI}=Math;
   const ink="#19122f",steel="#62517b",amber="#ffbf53",mint="#6ffff1";
 
@@ -37,14 +37,10 @@ Skyway.createMachineryView = function(world,drawing,site) {
     beam(x,y,w);rect(x,y,w,2,c);
     const a=x+54;
     rect(a-18,y-29,36,29,ink);rect(a-15,y-26,30,14,steel);
-    line([a-8,y-23,a,y-16,a+8,y-23],c,2.5);
+    if(state.site.hoist>0) line([a-8,y-23,a,y-16,a+8,y-23],c,2.5);
     for(let n=0;n<4;n++) rect(a-13+n*7,y-8,4,3,n%2?amber:c);
     lamp(x+10,y-63,c);
     lamp(x+w-10,y-63,c);
-    if(state.site.hoist===0) {
-      const h=y-8+sin(state.time*4)*2;
-      for(let i=0;i<2;i++) line([x+78,h-i*6,x+84,h-5-i*6,x+90,h-i*6],"#f5d5ff",2);
-    }
   }
 
   function hoist(s) {
@@ -60,8 +56,7 @@ Skyway.createMachineryView = function(world,drawing,site) {
     line([359,34,409,-8,645,34,497,34,409,-8,747,34],ink,2);
     truss(339,32,426);
     stripes(344,52,46);
-    line([543,84,543,65,517,65,517,49,725,49],ink,5);
-    line([543,84,543,65,517,65,517,49,725,49],c,1.6);
+    drawing.cable([543,84,543,65,517,65,517,49,725,49],c,state.time,s.clear && s.hoist<1);
     booth(c);
     for(const x of [left+18,right-18]) {
       for(const dx of [-5,5]) {
@@ -90,7 +85,7 @@ Skyway.createMachineryView = function(world,drawing,site) {
     if(s.hoist<1) {
       for(let a=left+10;a<right;a+=10) rect(a,188,5,1.4,"#ffdc93af");
       const mid=(left+right)/2;
-      if(y<137) for(let i=0;i<2;i++) {
+      if(s.lowering && y<137) for(let i=0;i<2;i++) {
         const h=y+23+i*7+sin(state.time*4)*2;
         line([mid-7,h,mid,h+5,mid+7,h],amber,2);
       }
@@ -151,7 +146,6 @@ Skyway.createMachineryView = function(world,drawing,site) {
       }
     }
     if(s.opening) {
-      tag(1026,83,"MEET HERE  "+s.ready+"/3","#bbffd6");
       fox(1070,188,-1,0,0);
       crystal(1059,175,5,"#72fff8");
     }
@@ -160,11 +154,13 @@ Skyway.createMachineryView = function(world,drawing,site) {
   return function machinery(s) {
     scaffold(5,18,3);scaffold(105,18,3);
     supplies(8);supplies(222);
+    backdrop();
     walkway(0,left);walkway(right,tower.width);
     threshold(s);
     if(s.boards) barricade();
     dropZone(s);
     hoist(s);
+    if(!s.clear) rect(390,0,370,188,"#1a123b80");
     shutter(s);
     emitter(s);
   };

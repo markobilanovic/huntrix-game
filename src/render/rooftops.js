@@ -2,7 +2,7 @@
 
 Skyway.createTerraceView = function(world,drawing,roof) {
   const {state,tower,decks}=world;
-  const {ctx,rect,oval,poly,glow,ring,star,tag}=drawing;
+  const {ctx,rect,oval,poly,glow,ring,star}=drawing;
   const {left,right,control}=tower.gap;
   const {fox,crystal}=Skyway.createCompanion(state,drawing);
   const {sin,cos,PI}=Math;
@@ -138,8 +138,8 @@ Skyway.createTerraceView = function(world,drawing,roof) {
       const a=i*PI/3-progress*9;
       oval(right+25+4*cos(a),y+13+4*sin(a),1,1,lamp);
     }
-    const cable=[right+4,y+6,right+16,y-11,control-27,y-11,control-14,y-23,control,y-23];
-    line(cable,ink,5);line(cable,lamp,1.75);
+    drawing.cable([control,y-23,control-14,y-23,control-27,y-11,right+16,y-11,right+4,y+6],
+      lamp,state.time,!ready);
     rect(right+12,y-16,4,16,ink);
     rect(right+13,y-15,1,14,steel);
     rect(control-3,y-42,6,42,ink);
@@ -183,7 +183,6 @@ Skyway.createTerraceView = function(world,drawing,roof) {
     rect(x-5,ground-65,12,14,ink);rect(x-3,ground-63,8,10,"#ff6632");
     glow(x,ground-59,16+7*sin(state.time*4),"#ff7025e6");
     rect(x-2,ground-62,5,6,"#fff2ad");
-    tag(942,ground-70,"MEET HERE  "+state.bridge.ready+"/3","#91fff0");
   }
 
   function derpy() {
@@ -202,7 +201,10 @@ Skyway.createTerraceView = function(world,drawing,roof) {
 
   return function terrace() {
     Skyway.drawBrokenSky(state,drawing);
-    rail(0,left-20);
+    const shade=ctx.createLinearGradient(0,58,0,188);
+    shade.addColorStop(0,"#180e3a00");shade.addColorStop(1,"#180e3a80");
+    rect(state.camera,58,Skyway.VIEW,130,shade);
+    rail(0,left-40);
     rail(right+95,310);
     balcony(-29,99,109);
     balcony(738,110,105);
@@ -211,9 +213,10 @@ Skyway.createTerraceView = function(world,drawing,roof) {
     vent(world.ledges[0]);
     roof({x:0,y:ground,w:left,tower:true},2);
     roof({x:right,y:ground,w:tower.width-right,tower:true},2);
+    site();
+    rect(tower.exitX,36,140,ground-36,"#20153966");
     bridge();
     derpy();
-    site();
   };
 };
 

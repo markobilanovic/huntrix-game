@@ -126,6 +126,7 @@ Skyway.createMenus = function(simulation, mobile, sound, proceed) {
     dialog.querySelector(".close").hidden=won;
     $("eyebrow").textContent=story ? "Chapter 1  /  "+tower.name : tower.name+"  /  Floor "+(currentDeck().deck+1);
     const chapterComplete=won && !!state.portal;
+    $("reunited").hidden=!(won && story);
     const title=state.portal?Skyway.portal.decks[0].name:currentDeck().name;
     $("modalTitle").textContent=chapterComplete?"Chapter complete!":which==="hint"?title:help?"How to play":won?(garden?"Crystal recovered!":machinery?"Garden entrance":site?"At the crane!":outside?"Team reunited!":"Summit cleared!"):restart?"Restart level?":"Paused";
     $("copy").innerHTML=which==="hint"?hint():help?helpText() :
@@ -148,6 +149,7 @@ Skyway.createMenus = function(simulation, mobile, sound, proceed) {
     function button(label,fn,primary) {
       const b=document.createElement("button");
       b.textContent=label; b.className=primary?"primary":"secondary";
+      if(won && proceed && primary) b.classList.add("continue");
       b.onclick=()=>{closeDialog();fn?.()};
       $("actions").append(b);
     }

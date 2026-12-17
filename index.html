@@ -20,6 +20,8 @@
   <script defer src="src/core/combat.js"></script>
   <script defer src="src/core/travel.js"></script>
   <script defer src="src/core/simulation.js"></script>
+  <script defer src="src/core/guidance.js"></script>
+  <script defer src="src/render/guidance.js"></script>
   <script defer src="src/render/drawing.js"></script>
   <script defer src="src/render/scenery.js"></script>
   <script defer src="src/render/actors.js"></script>
@@ -80,7 +82,7 @@
       <div title="Hunters through the portal"><svg><use href="#people"/></svg><b id="safe">0</b><span>/ 3</span></div>
     </div>
     <div id="speech" role="status" hidden><i></i><div><strong></strong><span></span></div></div>
-    <button id="offer" hidden><kbd>↑</kbd> Offer ramyeon</button>
+    <button id="offer" hidden><kbd>↑</kbd><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 11h20a10 10 0 0 1-20 0ZM9 22h6M7 8c-3-3 2-3 0-6m5 6c-3-3 2-3 0-6m5 6c-3-3 2-3 0-6"/></svg>Offer ramyeon</button>
     <button id="skip" hidden>Skip <kbd>Enter</kbd></button>
     <div id="toast" role="status" hidden></div>
   </section>
@@ -90,9 +92,9 @@
     <button class="hero" style="--color:#4ce9e1;--rgb:45,228,228;--pos:100%" aria-label="Zoey, Shield + Lift" aria-pressed="false"><i></i><div><strong>Zoey</strong><small><svg><use href="#shield"/></svg><span>Shield + Lift</span></small></div><kbd>3</kbd></button>
   </section>
   <footer>
-    <div><kbd>A</kbd><kbd>D</kbd> Move</div>
-    <button data-key="Space"><kbd>Space</kbd><span>Jump</span></button>
-    <button data-key="KeyE"><kbd>E</kbd><span>Drop</span></button>
+    <div><kbd>A</kbd><kbd id="moveRight">D</kbd> Move</div>
+    <button data-key="Space"><kbd>Space</kbd><svg aria-hidden="true"><use href="#jump"/></svg><span>Jump</span></button>
+    <button data-key="KeyE"><kbd>E</kbd><svg aria-hidden="true"><use href="#drop"/></svg><span>Drop</span></button>
     <div class="lift-keys"><kbd>↑</kbd><kbd>↓</kbd> Use lift</div>
     <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Switch</div>
     <div><kbd>Tab</kbd> Next</div>
@@ -108,6 +110,9 @@
 </div>
 <dialog aria-labelledby="modalTitle">
   <button class="close" aria-label="Close"><svg><use href="#close"/></svg></button>
+  <div id="reunited" hidden aria-hidden="true">
+    <i class="arrived" style="--pos:0%"></i><i class="arrived" style="--pos:50%"></i><i class="arrived" style="--pos:100%"></i>
+  </div>
   <div id="eyebrow"></div>
   <h1 id="modalTitle"></h1>
   <div id="copy"></div>

@@ -4,6 +4,8 @@ Open [index.html](index.html) in a browser. The game runs offline without a buil
 
 ## Chapter 1 · Trouble Above Seoul
 
+Look for the portrait and action icon above each obstacle. A gold outline shows who to switch to or which action is ready. At the rooftop gap, hold right while jumping along the dotted arc. At a glowing meeting area, bring all three hunters into the light. A check appears on each portrait as she arrives.
+
 The game opens in **A quiet evening**. Explore the apartment with any hunter. Stop by the stove, poster or sofa for optional conversation. Walk right to the panoramic window to start the story. It plays once per run. Press **Enter** or tap **Skip** to jump to the objective. When you see **Follow Derpy!**, walk right to the terrace door with any hunter. The whole team steps outside into **Above Seoul**.
 
 ### Above Seoul
@@ -56,7 +58,7 @@ Once the first fragment reaches the team, you can move again and watch a strand 
 
 ### The mysterious portal
 
-[Start at the portal](index.html?portal) to play Scene 07 directly with one recovered fragment and no collected notes. Watch Derpy, then bring all three hunters to the light on the right. A coloured star lights up for each arrival. You can switch, walk back or carry teammates on Zoey’s shield. The team stays together until the last line of dialogue and all three have arrived.
+[Start at the portal](index.html?portal) to play Scene 07 directly with one recovered fragment and no collected notes. Watch Derpy, then bring all three hunters to the light on the right. A check appears on each portrait as she arrives. You can switch, walk back or carry teammates on Zoey’s shield. The team stays together until the last line of dialogue and all three have arrived.
 
 The ending shows the fragment, hunters and actual note tally. A full run has three optional notes. Choose **Replay chapter** to start over in the apartment or **Play Seoul Skyway** to visit the standalone game. The Midnight Subway is a glimpse through the portal only.
 

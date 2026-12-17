@@ -1006,3 +1006,61 @@ test("the ripple keeps the team in place and a portal restart keeps the fragment
   assert.ok(!s.story.line && s.harmony.fragments===1 && s.harmony.collector===2);
   assert.deepEqual(Array.from(s.notes,n=>n.taken),[true,false,true]);
 });
+
+test("the rooftop guide follows takeoff, the switch and individual arrivals",()=>{
+  const {game,walk,jumpRight,advance}=terrace();
+  const guide=()=>Skyway.chapterGuide(game.world);
+  assert.equal(guide().icon,"jump");
+  assert.ok(!guide().key);
+  walk(512);
+  assert.equal(guide().key,"Space");
+  jumpRight();
+  assert.equal(guide().x,Skyway.rooftops.gap.control);
+  walk(652);
+  assert.equal(guide(),undefined);
+  advance(155);
+  walk(909);
+  assert.deepEqual([...guide().arrived],[true,false,false]);
+  walk(860);
+  assert.deepEqual([...guide().arrived],[false,false,false]);
+  game.start();
+  assert.equal(guide().icon,"jump");
+  assert.equal(Skyway.chapterGuide(session().world),undefined);
+});
+
+test("both barricades show the kick key only in reach and facing the boards",()=>{
+  for(const site of [Skyway.site,Skyway.machinery]) {
+    const {game,disable,hold,walk}=site.crane?machinery():construction();
+    const guide=()=>Skyway.chapterGuide(game.world);
+    if(disable) {
+      assert.equal(guide().icon,"shield");
+      disable();
+    }
+    const move=(key,ticks)=>hold?hold(key,ticks):walk(ticks,key);
+    assert.equal(guide().hero,1);
+    assert.equal(guide().icon,"kick");
+    assert.ok(!guide().key);
+    game.pass(1);
+    move("KeyD",400);
+    assert.equal(guide().key,"KeyE");
+    move("KeyA",1);
+    assert.ok(!guide().key);
+    move("KeyD",2);
+    move("KeyE",60);
+    assert.equal(guide().icon,site.crane?"shield":"pulse");
+  }
+});
+
+test("the booth jump cue clears while docking and returns to the first task on restart",()=>{
+  const {game,access,walk}=machinery();
+  const guide=()=>Skyway.chapterGuide(game.world);
+  access();
+  assert.equal(guide().hero,0);
+  assert.equal(guide().key,"Space");
+  walk(120,"Space");
+  assert.equal(guide(),undefined);
+  walk(240,null);
+  assert.equal(guide().hero,2);
+  game.start();
+  assert.equal(guide().icon,"kick");
+});

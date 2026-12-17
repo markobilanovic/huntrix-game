@@ -174,7 +174,20 @@ Skyway.createHUD = function(simulation) {
     $("safe").textContent=state.team.filter(p=>p.safe).length;
   }
 
-  function updateOverlay() {
+  const rightControls=document.querySelectorAll('#moveRight, .touch [data-key="ArrowRight"]');
+  function updateOverlay(guide) {
+    const {arrived,hero,key}=guide || {};
+    const canSwitch=!!state.team[state.active].floor;
+    cards.forEach((card,i)=>{
+      card.classList.toggle("arrived",!!arrived?.[i]);
+      const needed=arrived ? arrived[state.active] && !arrived[i] : hero===i;
+      card.classList.toggle("suggested",canSwitch && i!==state.active && needed);
+    });
+    const action=hero===state.active && key;
+    for(const button of actionButtons) button.classList.toggle("suggested",action===button.dataset.key);
+    const goRight=(action && state.bridge) || (guide?.exit && !arrived[state.active]);
+    for(const control of rightControls) control.classList.toggle("suggested",!!goRight);
+
     if(garden) offer.hidden=!garden.canOffer();
     const {team, active, camera, cameraY}=state;
     const visible=x=>x>camera-36 && x<camera+VIEW+36;

@@ -51,7 +51,10 @@ async function chapter(page) {
   await play(36,"d","Space");
   assert.equal((await play(150)).bridge,0);
   await play(60,"d");
+  assert.equal(await page.locator('footer [data-key="Space"].suggested').count(),1);
   assert.equal((await play(500,"d","Space")).bridge,1);
+  assert.equal(await page.locator(".hero.arrived").count(),1);
+  assert.equal(await page.locator(".hero.suggested").count(),2);
   await play(965,"2","d");
   await play(980,"3","d");
 
@@ -123,7 +126,9 @@ async function chapter(page) {
   assert.match(await label("speech"),/Together/);
   assert.equal((await play(240)).phase,"gather");
   assert.equal((await play(80,"d")).ready,1);
+  assert.equal(await page.locator(".hero.selected.arrived").count(),1);
   assert.equal((await play(90,"a")).ready,0);
+  assert.equal(await page.locator(".hero.arrived, .hero.suggested").count(),0);
   await play(300,"1","d");
   assert.equal((await play(200,"2","d")).ready,2);
   const end=await play(170,"3","d");

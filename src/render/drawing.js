@@ -34,6 +34,21 @@ Skyway.createDrawing = function(ctx) {
     ctx.lineWidth=width;
     ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
   }
+  // Trace the connection from the control to the part that moves.
+  function cable(points,color,time,running) {
+    ctx.save();
+    ctx.lineJoin="round";
+    ctx.beginPath();
+    for(let i=0;i<points.length;i+=2) ctx.lineTo(points[i],points[i+1]);
+    ctx.lineWidth=6;ctx.strokeStyle="#130c29";ctx.stroke();
+    ctx.lineWidth=running?3:1.5;ctx.strokeStyle=color;ctx.stroke();
+    if(running) {
+      ctx.setLineDash([6,30]);
+      ctx.lineDashOffset=-time*55;
+      ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
+    }
+    ctx.restore();
+  }
   function tag(x,y,text,color,fill="#190f30") {
     ctx.save();
     ctx.font="bold 8px Arial";
@@ -47,5 +62,5 @@ Skyway.createDrawing = function(ctx) {
     ctx.restore();
   }
 
-  return {ctx, rect, oval, poly, glow, star, ring, tag};
+  return {ctx, rect, oval, poly, glow, star, ring, cable, tag};
 };

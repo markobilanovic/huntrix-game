@@ -2,7 +2,7 @@
 
 Skyway.createSiteView = function(world,drawing) {
   const {state,tower}=world;
-  const {ctx,rect,oval,poly,star,glow,tag,ring}=drawing;
+  const {ctx,rect,oval,poly,star,glow,ring}=drawing;
   const {debris,guard,device,boards,gate}=tower;
   const {sin,PI}=Math;
   const {fox,crystal}=Skyway.createCompanion(state,drawing);
@@ -78,6 +78,10 @@ Skyway.createSiteView = function(world,drawing) {
     }
     for(const dx of [16,50]) rect(x+dx,152,3,36,steel);
   }
+  function backdrop() {
+    // Keep the silhouettes, but let the puzzle and hunters own the bright edges.
+    rect(state.camera,0,Skyway.VIEW,188,"#21173e80");
+  }
   function dropZone(s) {
     const x=debris, warning=!(tower.crane && s.boards) && !s.clear && s.dropIn<.85;
     const y=68+(warning?sin(state.time*36)*2:0);
@@ -104,7 +108,7 @@ Skyway.createSiteView = function(world,drawing) {
       }
       for(let n=0;n<3;n++) line([x-6,86+n*9,x,91+n*9,x+6,86+n*9],"#ffdb84",2);
     }
-    if(!s.clear) {
+    if(!s.clear && !(tower.crane && s.boards)) {
       rect(x-24,185,48,3,c);
       for(let n=0;n<2;n++) line([x-9,133+n*5,x,127+n*5,x+9,133+n*5],mint,1.8);
       if(s.rock) {
@@ -134,7 +138,7 @@ Skyway.createSiteView = function(world,drawing) {
     glow(x,166,27,c+"97");
     star(x,166,8+sin(state.time*5)*2,c);
     star(x,166,4,"#fff");
-    if(tower.crane && s.hoist<1) return;
+    if(!s.clear || (tower.crane && s.hoist<1)) return;
     const screen=tower.crane?.screen ?? 329;
     if(!tower.crane) {
       rect(screen-3,148,7,40,ink);
@@ -142,9 +146,12 @@ Skyway.createSiteView = function(world,drawing) {
       rect(screen-2,155,3,30,steel);
       lamp(screen,141,s.guarding?mint:gold);
     }
-    arrowPad(guard-53,38,s.guarding?pink:edge);arrowPad(guard,40,mint);
-    line([guard+11,125,guard+19,132,guard+19,154,guard+11,161],mint,2);
-    if(s.clear && s.boltIn<.85) {
+    if(s.guarding) arrowPad(guard-53,38,pink);
+    else {
+      arrowPad(guard,40,mint);
+      line([guard+11,125,guard+19,132,guard+19,154,guard+11,161],mint,2);
+    }
+    if(!s.guarding && s.boltIn<.85) {
       for(let i=screen+7;i<x-15;i+=10) rect(i,165,6,1.5,"#fa96ff");
       ring(x,166,12+s.boltIn*19,"#fcc2ff",1.4);
     }
@@ -166,14 +173,12 @@ Skyway.createSiteView = function(world,drawing) {
     }
     line([x-3,113,x+5,133,x-3,140,x+5,151,x-5,165,x,179,x-6,188],ink,3);
     line([x-13,161,x-4,166,x+11,159,x+18,147],ink,2);
-    glow(x-3,166,19,pink+"8a");star(x-5,166,5,"#ffe2dc");
   }
   function shutter(s) {
-    const x=gate,c=s.opening?mint:pink;
+    const live=tower.crane ? s.guarding : !s.boards;
+    const x=gate,c=s.opening?mint:live?pink:steel;
     const target=tower.crane?device:tower.target;
-    const cable=[x,84,x,62,target,62,target,166];
-    line(cable,ink,5);line(cable,c,1.6);
-    for(let n=0;n<4;n++) rect(tower.crane ? x+(target-x)*(n+1)/5 : x+14+n*29,59,4,7,steel);
+    drawing.cable([target,166,target,62,x,62,x,84],c,state.time,live && s.gate<1);
     // A firing slot through the closed shutter lines up with Mira's stars.
     const y=188-s.gate*104;
     for(let a=y-10;a>88;a-=10) {
@@ -184,21 +189,16 @@ Skyway.createSiteView = function(world,drawing) {
     beam(x-23,81,46);lamp(x,86,c);
     for(const a of [x-18,x+15]) rect(a,90,3,98,edge);
     if(tower.crane) return;
-    if(!s.opening) {
-      arrowPad(x-49,66,pink);
-      for(let a=x-13;a<target-15;a+=9) rect(a,165,4,1.5,pink);
-    }
+    if(live && !s.opening) arrowPad(x-49,66,pink);
     rect(target-3,166,6,22,ink);
     oval(target,166,17,17,ink);
     ring(target,166,14,c,2);ring(target,166,9,c,1.6);
-    glow(target,166,25,c+"88");star(target,166,7,"#fff");
+    glow(target,166,25,c+"88");star(target,166,7,live?"#fff":steel);
   }
   function preview(s) {
-    crane(1276,48,1.12);
     const x=1154,y=99+sin(state.time)*1.3;
     for(const dx of [-31,31]) line([x+dx,61,x+dx,y],ink,2);
     beam(x-42,y,84);stripes(x-42,y,84);
-    tag(1223,130,"MEET HERE  "+s.ready+"/3",mint);
     if(s.derpy===null) return;
     const t=(state.time-s.derpy)/2;
     if(t<1) {
@@ -210,15 +210,15 @@ Skyway.createSiteView = function(world,drawing) {
   }
 
   const machinery=tower.crane && Skyway.createMachineryView(world,drawing,{
-    line,beam,stripes,lamp,scaffold,walkway,supplies,dropZone,emitter,barricade,shutter,fox,crystal
+    line,beam,stripes,lamp,scaffold,backdrop,walkway,supplies,dropZone,emitter,barricade,shutter,fox,crystal
   });
 
   return function drawSite() {
     const s=state.site;
     Skyway.drawBrokenSky(state,drawing);
-    rect(state.camera,0,540,240,"#181b4660");
+    rect(state.camera,0,540,240,"#181b4626");
     if(machinery) return machinery(s);
-    crane(628,75,.64);
+    crane(628,75,.64);crane(1276,48,1.12);
     for(const x of [-36,80,291,492,764,969]) scaffold(x,18,3);
     for(const x of [0,343,746]) {
       const cord=[];
@@ -227,6 +227,7 @@ Skyway.createSiteView = function(world,drawing) {
       for(const n of [70,247]) lamp(x+n,54,gold);
     }
     supplies(5);supplies(247);supplies(601);supplies(766);
+    backdrop();
     walkway();
     dropZone(s);
     emitter(s);

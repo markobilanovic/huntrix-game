@@ -1,5 +1,10 @@
 "use strict";
 
+Skyway.inKickReach = function(p,x,y) {
+  const forward=(x-p.x)*p.dir;
+  return forward>=-3 && forward<=38 && Math.abs(y-(p.y-21))<=21;
+};
+
 Skyway.createCombat = function(world, effects, recover, site) {
   const {MAX_HP, FRONT_OFFSET, FRONT_HEIGHT, KICK_IMPACT, VIEW, HEIGHT, colors} = Skyway;
   const {state, tower, currentLock} = world;
@@ -72,10 +77,7 @@ Skyway.createCombat = function(world, effects, recover, site) {
 
   // Resolve once when the leg extends, including from Zoey’s shield.
   function kickImpact(p) {
-    const inReach=(x,y)=>{
-      const forward=(x-p.x)*p.dir;
-      return forward>=-3 && forward<=38 && Math.abs(y-(p.y-21))<=21;
-    };
+    const inReach=(x,y)=>Skyway.inKickReach(p,x,y);
     site?.kick(inReach);
     for(const d of state.patrols) {
       if(d.hp && inReach(d.x,d.y)) hitDemon(d,{damage:5,color:colors[1]});

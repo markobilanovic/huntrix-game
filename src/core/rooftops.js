@@ -79,7 +79,7 @@ Skyway.createRooftops = function(world,effects,clearInput,recover) {
       b.miraAcross=true;
       say(1,"Nice. No jumping required.");
     }
-    const ready=state.team.filter(member=>member.floor && member.x>=tower.exitX).length;
+    const ready=state.team.filter(world.atExit).length;
     if(b.ready!==ready) {
       b.ready=ready;
       onChange();

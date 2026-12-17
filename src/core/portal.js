@@ -9,7 +9,7 @@ Skyway.portal = {
 
 Skyway.createPortal = function(world,effects,clearInput) {
   const {state}=world;
-  const {exitX,open,look,jump,land}=Skyway.portal;
+  const {open,look,jump,land}=Skyway.portal;
   const {tune,onChange,wave}=effects;
   const beats=[
     {at:0,phase:"ripple"},
@@ -39,7 +39,7 @@ Skyway.createPortal = function(world,effects,clearInput) {
       onChange();
     }
     // Keep everyone present and switchable. A rider reaches the exit with Zoey.
-    const ready=state.team.filter(member=>member.floor && member.x>=exitX).length;
+    const ready=state.team.filter(world.atExit).length;
     if(ready!==p.ready) {
       if(ready>p.ready && p.phase==="gather") tune([523,784],.1);
       p.ready=ready;

@@ -38,6 +38,9 @@ Skyway.createWorld = function(tower) {
     }));
   }
 
+  // The portal can open in the same world as the harmony circles.
+  const exitX=()=>state.portal ? Skyway.portal.exitX : tower.exitX;
+  const atExit=p=>!!p.floor && p.x>=exitX();
   const riding=p=>!!state.overhead && p.floor===state.overhead;
   const passengers=()=>state.team.filter(riding);
   const currentDeck=()=>decks[state.team[state.active].deck];
@@ -63,7 +66,7 @@ Skyway.createWorld = function(tower) {
   }
 
   return {
-    tower, state, decks, summit, ledges, platforms, lifts, reset, follow,
+    tower, state, decks, summit, ledges, platforms, lifts, reset, follow, exitX, atExit,
     riding, passengers, currentDeck, currentLock, nextHunter, nearbyLift
   };
 };

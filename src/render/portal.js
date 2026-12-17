@@ -5,7 +5,7 @@ Skyway.createPortalView = function(world,drawing) {
   const {ctx,rect,oval,poly,star,glow,ring}=drawing;
   const {fox,crystal}=Skyway.createCompanion(state,drawing);
   const {sin,cos,PI}=Math;
-  const {open,look,jump,land,exitX}=Skyway.portal;
+  const {open,look,jump,land}=Skyway.portal;
   const unit=v=>Math.max(0,Math.min(1,v));
   const cx=tower.rippleX,cy=120,mint="#96fff8",gold="#ffdf86";
 
@@ -98,18 +98,7 @@ Skyway.createPortalView = function(world,drawing) {
     ctx.globalAlpha=amount;
     oval(cx,188,49,4,"#5c1f81ac");
     oval(cx,188,46,1.3,"#e6a2ff");
-    for(let i=0;i<3;i++) {
-      const x=exitX-25+i*7+2*sin(t*3);
-      poly([x,181,x+5,185,x,189,x+2,185],mint);
-    }
     ctx.restore();
-    // Show each arrival even when hunters stop at the same spot.
-    if(p.phase==="gather") state.team.forEach((hunter,i)=>{
-      const x=cx+(i-1)*14,arrived=hunter.floor && hunter.x>=exitX;
-      oval(x,190,5,5,"#241337");
-      ring(x,190,4.5,Skyway.colors[i]);
-      if(arrived) star(x,190,4.3,Skyway.colors[i]);
-    });
   }
 
   function foreground(x,y) {

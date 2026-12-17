@@ -56,8 +56,9 @@ Skyway.app = (() => {
     app.simulation.step();
   }
   function render() {
-    renderer.render();
-    hud.updateOverlay();
+    const guide=Skyway.chapterGuide(app.simulation.world);
+    renderer.render(guide);
+    hud.updateOverlay(guide);
   }
 
   let previous=0, elapsed=0;

@@ -7,11 +7,12 @@ Skyway.createRenderer = function(world, canvas) {
   const drawing = Skyway.createDrawing(canvas.getContext("2d"));
   const {ctx, rect, oval, star} = drawing;
   const images = {};
-  for (const name of ["stand","motion","combat","kick","lift","carry",...new Set(tower.decks.map(deck=>deck.sky))]) {
+  for (const name of ["heroes","stand","motion","combat","kick","lift","carry",...new Set(tower.decks.map(deck=>deck.sky))]) {
     const image = new Image();
     image.src = "assets/" + name + ".png";
     images[name] = image;
   }
+  const drawGuide=Skyway.createGuideView(world,drawing,images.heroes);
   const {roof, portal, drawNote, drawMap, drawElevator} = Skyway.createScenery(world, drawing);
   const {drawHero, drawLift, drawLock, drawPatrols, drawCombat} = Skyway.createActors(world, drawing, images);
 
@@ -97,7 +98,7 @@ Skyway.createRenderer = function(world, canvas) {
     }
   }
 
-  function render() {
+  function render(guide) {
     const {camera, cameraY, team, active, overhead, time}=state;
     ctx.setTransform(canvas.width/VIEW,0,0,canvas.height/HEIGHT,0,0);
     if(clearing) clearing.background();
@@ -109,6 +110,7 @@ Skyway.createRenderer = function(world, canvas) {
     else if(terrace) terrace();
     else if(!apartment && !clearing) drawTower();
     if(!site && (!clearing || state.garden?.noteVisible)) drawNotes();
+    if(guide) drawGuide(guide);
     drawPatrols();
     if(overhead) drawLift();
     team.forEach((p,i)=>{if(i!==active) drawHero(p,i)});

@@ -89,7 +89,7 @@ Skyway.createGarden = function(world,effects,clearInput) {
       }
     }
     if(g.phase!=="recovered") return;
-    const ready=state.team.filter(member=>member.floor && member.x>=tower.exitX).length;
+    const ready=state.team.filter(world.atExit).length;
     if(ready!==g.ready) {
       g.ready=ready;
       onChange();

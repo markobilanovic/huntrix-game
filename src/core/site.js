@@ -190,7 +190,7 @@ Skyway.createSite = function(world,effects,clearInput) {
     }
     if(s.gate!==1) return;
     if(s.derpy===null && p.x>=gate+24) s.derpy=state.time;
-    const ready=state.team.filter(member=>member.floor && member.x>=tower.exitX).length;
+    const ready=state.team.filter(world.atExit).length;
     if(ready!==s.ready) {
       s.ready=ready;
       onChange();
