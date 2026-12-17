@@ -5,6 +5,7 @@ Skyway.createSaves = function(scenes, notify) {
   const key="shattered-harmony.v1";
   const slots=[null,null,null];
   let recent=[], muted=false, temporary=false;
+  const volumes={music:55,effects:85};
   const ids=scenes.map(level=>[...level.decks,...level.ledges].filter(d=>d.noteId).map(d=>d.noteId));
   const noteIds=ids.flat();
   const hunter=i=>Number.isInteger(i) && i>=0 && i<3;
@@ -22,6 +23,10 @@ Skyway.createSaves = function(scenes, notify) {
       });
       if(Array.isArray(data.recent)) recent=data.recent.filter(i=>Number.isInteger(i) && slots[i]);
       muted=data.muted===true;
+      for(const key of Object.keys(volumes)) {
+        const value=data.volumes?.[key];
+        if(Number.isInteger(value) && value>=0 && value<=100) volumes[key]=value;
+      }
     }
   } catch(error) {
     if(!(error instanceof SyntaxError)) temporary=true;
@@ -29,7 +34,7 @@ Skyway.createSaves = function(scenes, notify) {
 
   function write(indicate=true) {
     try {
-      localStorage.setItem(key,JSON.stringify({slots,recent,muted}));
+      localStorage.setItem(key,JSON.stringify({slots,recent,muted,volumes}));
       temporary=false;
       if(indicate) notify("Saved");
     } catch {
@@ -77,7 +82,7 @@ Skyway.createSaves = function(scenes, notify) {
   function restoreNotes(save,state) {
     for(const n of state.notes) if(!n.carried) n.taken=save.notes.includes(n.id);
   }
-  return {slots,select,remove,write,checkpoint,gather,collect,arrival,restoreNotes,total:noteIds.length,
+  return {slots,select,remove,write,checkpoint,gather,collect,arrival,restoreNotes,volumes,total:noteIds.length,
     get last(){return recent[0] ?? slots.findIndex(Boolean)},
     get temporary(){return temporary},
     get muted(){return muted},set muted(value){muted=value;write(false)}};

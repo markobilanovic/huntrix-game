@@ -5,7 +5,7 @@
     "test": "npm run test:unit && npm run test:browser",
     "test:unit": "node --test tests/*.test.cjs",
     "test:browser": "node tests/playthrough.cjs && node tests/mobile.cjs && npm run test:story",
-    "test:story": "node tests/menu.cjs && node tests/apartment.cjs && node tests/site.cjs && node tests/machinery.cjs && node tests/garden.cjs && node tests/harmony.cjs && node tests/chapter.cjs",
+    "test:story": "node tests/menu.cjs && node tests/audio.cjs && node tests/apartment.cjs && node tests/site.cjs && node tests/machinery.cjs && node tests/garden.cjs && node tests/harmony.cjs && node tests/chapter.cjs",
     "test:progression": "npm run test:unit && npm run test:story",
     "test:quiet": "node tests/quiet.cjs"
   },

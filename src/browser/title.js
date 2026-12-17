@@ -42,6 +42,8 @@ Skyway.createTitle = function(scenes,saves,sound,mobile,play,skyway) {
     button(choices,"Story Mode",slots,last<0?"gold":"","bookIcon");
     button(choices,"Seoul Skyway",skyway,"","skyIcon");
     button(choices,"Settings",settings,"","settingsIcon");
+    button(root,"",sound.toggle,"menuSound","volume");
+    sound.updateButton();
   }
 
   // Paint a still of the scene without running gameplay or showing puzzle guides.
@@ -152,6 +154,7 @@ Skyway.createTitle = function(scenes,saves,sound,mobile,play,skyway) {
   }
   function settings() {
     const body=screen("panel","<h2>Settings</h2>",home);
+    sound.addControls(body);
     button(body,sound.muted?"Sound off":"Sound on",()=>{
       document.getElementById("sound").click();
       settings();
@@ -174,8 +177,9 @@ Skyway.createTitle = function(scenes,saves,sound,mobile,play,skyway) {
   window.addEventListener("keydown",event=>{
     if(root.hidden || event.altKey || event.metaKey || event.ctrlKey) return;
     if(event.key==="Escape") {back?.();return}
-    if(event.target.matches("input") || !event.key.startsWith("Arrow")) return;
-    const buttons=[...root.querySelectorAll("button:enabled")];
+    if(!event.key.startsWith("Arrow") || event.target.matches("input:not([type=range])") ||
+      (event.target.matches("input") && ["ArrowLeft","ArrowRight"].includes(event.key))) return;
+    const buttons=[...root.querySelectorAll("button:enabled,input[type=range]")];
     const current=buttons.indexOf(document.activeElement);
     const dir=["ArrowRight","ArrowDown"].includes(event.key)?1:-1;
     event.preventDefault();

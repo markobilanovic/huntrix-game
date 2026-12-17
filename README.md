@@ -10,7 +10,13 @@ The game saves each scene entrance, the recovered fragment, the final regrouping
 
 Saves live in this browser on this device. Clearing site data removes them. If the browser blocks storage, a warning appears and progress lasts only until the page closes or reloads. Direct scene links, playtesting shortcuts and Seoul Skyway run separately from your saves.
 
-Open **Settings** to toggle sound, enter or exit fullscreen where available, or see the controls. Use Tab or the arrow keys to move through menus, Enter to choose and Escape to go back.
+Open **Settings** for volume, fullscreen and controls. Use Tab or the arrow keys to move through menus, Enter to choose and Escape to go back.
+
+### Music and sound
+
+Menu music starts automatically when the browser allows it. If autoplay is blocked, a tap, click or keypress in the menu starts the music. **Settings** and **Pause** have separate **Music** and **Sound effects** sliders. Drag or use the left and right arrows to adjust them. The browser remembers both levels across saves. Muting keeps your mix.
+
+The menu loops a softer arrangement of *Golden*. Chapter 1 crossfades into a slower remix of *Takedown* (the supplied JEONGYEON, JIHYO and CHAEYOUNG recording). It keeps playing across scenes, softens during the opening and garden, and dips under musical cues. The standalone Seoul Skyway uses effects only.
 
 ## Chapter 1 · Trouble Above Seoul
 
@@ -186,9 +192,12 @@ Add future story browser routes to `test:story` in `package.json` so the progres
 | Guardians, patrols, damage and shots | [combat.js](src/core/combat.js) |
 | Canvas drawing, sprites and visual effects | [src/render/](src/render/) |
 | Keyboard, touch, audio, HUD and dialogs | [src/browser/](src/browser/) |
+| Music playback and offline loop assets | [music.js](src/browser/music.js) and [assets/music/](assets/music/) |
 | Browser startup and frame loop | [main.js](src/main.js) |
 
 The deferred scripts in `index.html` share one namespace, `Skyway`, so the game can load directly from disk. Register new scripts after [config.js](src/core/config.js) and before [main.js](src/main.js). Scripts under `src/core/` also run in the headless tests, in page order.
+
+Music loads on demand. Each music asset is a classic script containing a Base64 stereo MP3 and the loop duration in seconds. Before encoding, copy the last 250 ms of the mix to the front and the first 250 ms to the end. Exclude both pads from the duration. The player blends the seam after decoding. The original WAVs in `music-source/` stay local and are unnecessary for playback.
 
 ### Working with the simulation
 

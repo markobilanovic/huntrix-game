@@ -23,15 +23,21 @@ Skyway.bindInput = function(app, mobile, sound) {
       if(!e.repeat) {enableSound();app.jumpToScene(Number(e.code.at(-1)))}
       return;
     }
-    if(app.inMenu || app.menus.mode || e.shiftKey) return;
+    if(app.inMenu) {
+      if(!e.repeat && !e.target.closest(".menuSound")) enableSound();
+      return;
+    }
+    if(app.menus.mode || e.shiftKey) return;
     if(["Space","ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Tab","Escape"].includes(e.code)) e.preventDefault();
     if(e.code==="Enter" && app.simulation.world.state.story?.playing) e.preventDefault();
     if(!e.repeat) {enableSound();press(e.code)}
   });
   window.addEventListener("keyup",e=>app.simulation?.world.state.keys.delete(e.code));
-  window.addEventListener("pointerdown",e=>{
-    if(!e.target.closest("#sound")) enableSound();
-  });
+  function unlock(e) {
+    if(!e.target.closest("#sound,.menuSound")) enableSound();
+  }
+  window.addEventListener("pointerdown",unlock);
+  window.addEventListener("pointerup",unlock);
   window.addEventListener("blur",clearInput);
   document.addEventListener("visibilitychange",()=>{
     if(app.inMenu) return;

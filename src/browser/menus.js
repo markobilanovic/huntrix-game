@@ -70,6 +70,7 @@ Skyway.createMenus = function(simulation, mobile, sound, {proceed,menu,selection
   }
 
   function closeDialog() {
+    sound.pause(false);
     dialog.close(); mode=""; clearInput();
     if(document.activeElement instanceof HTMLElement) document.activeElement.blur();
   }
@@ -118,6 +119,7 @@ Skyway.createMenus = function(simulation, mobile, sound, {proceed,menu,selection
   function show(which) {
     clearInput();
     if(home) sound.stop();
+    sound.pause(which!=="won");
     mode=which;
     const help=which==="help"||which==="hint", won=which==="won", restart=which==="restart";
     dialog.querySelector(".close").hidden=won;
@@ -141,6 +143,7 @@ Skyway.createMenus = function(simulation, mobile, sound, {proceed,menu,selection
       home && restart ? "Return home and replay the opening story?" :
       won ? '<p>All three hunters reached the portal. You collected '+state.notes.filter(n=>n.taken).length+' of '+state.notes.length+' gold notes.</p>' :
       restart ? "This resets all three hunters, seals and notes." : nextStep(currentLock());
+    if(which==="pause") sound.addControls($("copy"));
     $("copy").scrollTop=0;
     $("actions").replaceChildren();
     function button(label,fn,primary) {
@@ -166,13 +169,15 @@ Skyway.createMenus = function(simulation, mobile, sound, {proceed,menu,selection
     } else if(restart) {
       button("Cancel");button("Restart",start,true);
     } else {
-      if(!help && isMobile()) {
-        button("How to play",()=>show("help"));
+      if(!help) {
+        if(isMobile()) button("How to play",()=>show("help"));
         button(sound.muted?"Unmute":"Mute",()=>{$("sound").click();show("pause")});
-        if(document.fullscreenElement) button("Exit fullscreen",()=>document.exitFullscreen());
-        else if(canFullscreen()) button("Fullscreen",enterLandscape);
-        button("Restart",()=>show("restart"));
-      } else if(!help) button("Restart",start);
+        if(isMobile()) {
+          if(document.fullscreenElement) button("Exit fullscreen",()=>document.exitFullscreen());
+          else if(canFullscreen()) button("Fullscreen",enterLandscape);
+          button("Restart",()=>show("restart"));
+        } else button("Restart",start);
+      }
       button(help?"Got it":"Resume",null,true);
     }
     dialog.showModal();

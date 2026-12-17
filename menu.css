@@ -107,12 +107,44 @@
   border:1px solid var(--border); width:min(460px,60cqw); padding:clamp(14px,4cqh,38px);
   box-shadow:0 18px 80px #10052488;
 }
-.panel .menuBody button,.panel input { width:100%; margin-top:.6em }
+.panel .menuBody button,.panel #saveName { width:100%; margin-top:.6em }
 .panel p { line-height:1.4; overflow-wrap:anywhere }
 .panel table { width:100%; font-size:.9em; line-height:1.6 }
 .panel th { color:var(--gold) }
 .panel label { display:block; text-align:left; color:#edd9ff }
-.panel input { background:#130c24; border:1px solid var(--border); color:white; padding:.7em; border-radius:.6em; font:inherit; user-select:text }
+.panel #saveName { background:#130c24; border:1px solid var(--border); color:white; padding:.7em; border-radius:.6em; font:inherit; user-select:text }
+#titleScreen .menuSound {
+  position:absolute; right:3.6cqw; top:4cqh; width:46px; height:46px; padding:0;
+  border-radius:50%; color:var(--gold);
+}
+.volumes {
+  display:grid; gap:2px; margin:.65em 0 0; font-size:clamp(14px,1em,16px);
+  color:#f1e7ff; font-weight:700;
+}
+.volumes label,.panel .volumes label {
+  display:grid; grid-template-columns:7em 1fr 3em; align-items:center; gap:.5em;
+  text-align:left;
+}
+.volumes span { color:#ffe5a4; font-variant-numeric:tabular-nums; text-align:right }
+.volumes input {
+  width:100%; min-width:0; height:40px; margin:0; cursor:pointer;
+  accent-color:#ffcf82; touch-action:none;
+}
+.volumes input:focus-visible { outline:2px solid #ffde86; outline-offset:1px; border-radius:6px }
+.mobile .volumes input { height:44px }
+@media (max-height:330px), (max-width:330px) {
+  .mobile dialog:has(.volumes) { width:min(680px,94vmax); padding-block:10px }
+  .mobile #copy .volumes { grid-template-columns:1fr 1.25fr; margin:0; gap:16px; font-size:14px }
+  .mobile #copy .volumes label { grid-template-columns:auto 1fr 3em }
+}
+@container (max-height:380px) and (min-width:540px) {
+  .panel .menuBody:has(.volumes) {
+    display:grid; grid-template-columns:1fr 1fr; gap:6px 10px;
+    padding:10px 16px; width:min(68cqw,520px);
+  }
+  .panel :is(h2,.volumes),.panel .volumes + button { grid-column:1/-1 }
+  .panel .menuBody:has(.volumes) > * { margin:0 }
+}
 #titleScreen .danger { color:#ffb5c9; border-color:transparent; box-shadow:none; background:none }
 #saveStatus,#titleScreen small {
   position:absolute; z-index:4; bottom:3%; right:3%; padding:.6em 1em; pointer-events:none;

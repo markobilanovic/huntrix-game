@@ -24,6 +24,7 @@ Skyway.app = (() => {
 
   function menu(story=false) {
     sound.stop();
+    sound.scene(null);
     app.simulation?.clearInput();
     main.hidden=true;
     document.title="HUNTR/X • Shattered Harmony";
@@ -67,6 +68,7 @@ Skyway.app = (() => {
     onChange() {
       hud.refresh();
       const {state}=app.simulation.world;
+      if(state.portal) sound.scene(Skyway.portal);
       if(!save || !state.harmony?.fragments) return;
       // The ripple starts Scene 07 in place, without a new simulation.
       if(single) {
@@ -100,6 +102,7 @@ Skyway.app = (() => {
     title.hide();
     main.hidden=false;
     sound.stop();
+    sound.scene(level);
     const simulation = Skyway.createSimulation(level,hooks);
     app.simulation=simulation;
     renderer = Skyway.createRenderer(simulation.world, document.getElementById("game"));
@@ -147,7 +150,10 @@ Skyway.app = (() => {
   const direct=["?apartment","?rooftops","?site","?machinery","?garden","?harmony","?portal"].indexOf(location.search);
   if(direct>=0) jumpToScene(direct+1);
   else if(location.search==="?skyway") skyway();
-  else menu();
+  else {
+    menu();
+    if(saves.volumes.music>0) sound.enableSound();
+  }
   requestAnimationFrame(frame);
   return app;
 })();
