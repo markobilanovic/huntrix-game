@@ -75,32 +75,38 @@ Keep the antagonist and the crystal's exact origin unresolved for now. Reveal th
 -   **Zoey:** Enthusiastic, playful and optimistic. Particularly attached to Derpy.
 -   **Derpy:** Recurring companion and accidental troublemaker. Leads the girls towards discoveries, steals objects, chases butterflies, falls asleep in inconvenient places and occasionally helps solve puzzles. He is not responsible for breaking the Honmoon.
 -   **Sussie:** Potential in-world hint system. Can land near switches, fly towards relevant objects or reveal hidden paths. Integrate with existing hint functionality where practical.
+-   **The Saja Boys:** Recurring musical rivals. They carry fragments for the collector in exchange for a promised route home. Their rivalry with HUNTR/X starts with a subway sighting, becomes a friendly stage competition and ends with both groups performing together.
 
 ## Campaign direction
 
-These chapters are provisional creative direction, not current implementation requirements.
+Chapter 1 is playable. Chapters 2–8 are a provisional campaign outline. Each chapter has its own goal and setting, with story beats that carry into the next chapter.
 
-  ----------------------------------------------------------------------------------------------------
-  Chapter                             Location and theme
-  ----------------------------------- ----------------------------------------------------------------
-  1\. Trouble Above Seoul             Apartment, rooftops, construction site, first fragment
+| Chapter | What the player gets | What changes in the story |
+| --- | --- | --- |
+| **1. Trouble Above Seoul** | A cozy apartment opening gives way to rooftop exploration, construction puzzles and a quiet garden restoration. | The girls recover the first fragment and mend one strand. Derpy jumps through the portal to the Midnight Subway. |
+| **2. The Midnight Subway** | Abandoned platforms, tunnels and railway switches. The girls help a frightened creature escape with a fragment it has been keeping safe. **Last Train Encore** is an optional musical detour. | The girls mend a second strand and realize someone is deliberately collecting fragments. Across the tracks, the Saja Boys depart on an express train carrying another fragment. The rescued creature leads the girls toward its forest home. |
+| **3. The Whispering Forest** | Glowing plants, mushrooms and hidden paths. The creature helps the girls reconnect neighbors who have been cut off from one another. | The third strand mends. The girls see what the fracture has done to people on the other side of the portals. |
+| **4. The Frozen Melody** | Ice caves and frozen waterfalls preserve sounds from the night the Honmoon broke. Each hunter discovers a different piece of the same memory. | Recovering the fourth fragment mends another strand. The girls hear their concert melody played backward just before the break and realize someone used their music to cause it. |
+| **5. Derpy's Sweet Escape** | Oversized sweets, a glowing soda shop and a comic rescue. Derpy discovers the **Soda Pop** power-up, and the shop hosts the optional **Soda Pop** stage challenge. | In their first conversation with the Saja Boys, the girls learn the group has been delivering fragments in exchange for a promised route home. Derpy recognizes the crystal's chime inside the machinery that moves the fragments. |
+| **6. The Upside-Down World** | Floating islands and gravity-defying paths give the player a larger cooperative platforming challenge. | The girls follow the fragment shipments and discover they end beneath the concert arena. Both groups head there to find the collector. |
+| **7. The Silent Concert** | A familiar arena has gone quiet. The girls restore its sound piece by piece in a main-story music level that ends with both groups performing together. | The Saja Boys find their microphones dead. The collector used their recordings to open a permanent doorway and threatens both worlds in the process. The two groups recover the final fragment together. |
+| **8. The Broken Honmoon** | A finale in the demon realm brings back the strongest cooperative ideas. The friends the girls helped along the way help them reach the final restoration. | The collector wanted to bring a stranded community home. With help from the Saja Boys and their new friends, the girls find a way to get the community home and restore the Honmoon. The story closes back at the apartment over fresh ramyeon. |
 
-  2\. The Midnight Subway             Abandoned stations, trains, railway switches and tunnels
+The five visible Honmoon strands track the campaign. Chapters 1–4 mend one strand each. Chapters 5–6 follow the fragment shipments. Chapter 7 recovers the fifth fragment, and Chapter 8 mends the final strand.
 
-  3\. The Whispering Forest           Magical plants, mushrooms, hidden passages and friendly demons
+### Musical levels
 
-  4\. The Frozen Melody               Ice caves, frozen waterfalls and ancient musical structures
+| Stage | How it plays |
+| --- | --- |
+| **Last Train Encore** · Chapter 2 bonus | Follow a melody into a hidden platform. The hunters take separate routes to ring three bells, and the platform plays the completed phrase. |
+| **Soda Pop** · Chapter 5 bonus | Take on the Saja Boys in a playful stage challenge. Lights preview the next pads, and landing on the beat earns extra notes. Completing the routine opens a faster replay. |
+| **The Silent Concert** · Chapter 7 story | Restore sections of the arena and place the three hunters so their parts build into an arrangement. The Saja Boys answer with the musical phrase introduced in the Soda Pop stage, which also plays during their story encounter at the shop. |
 
-  5\. Derpy's Sweet Escape            Playful world of oversized sweets and food-related puzzles
+Use visible cues alongside sound. Keep precise beat timing for bonuses and replay scores. The story performance uses the same forgiving placement approach as the Chapter 1 garden harmony. Bonus stages award musical notes and can be skipped during the campaign. Use original, licensed or existing audio.
 
-  6\. The Upside-Down World           Floating islands and gravity-defying architecture
+### Soda Pop power-up
 
-  7\. The Silent Concert              Corrupted concert arena and musical puzzles
-
-  8\. The Broken Honmoon              Demon realm, combined mechanics and resolution of the mystery
-  ----------------------------------------------------------------------------------------------------
-
-Each chapter should tell a miniature story, introduce a distinct environmental theme, contain memorable encounters and reveal something about the larger mystery. Not every chapter needs a boss or combat encounter.
+In Chapter 5, Derpy knocks a can off the soda shop counter and floats into the rafters inside a giant bubble. A hunter who uses a can gets a short vertical lift to a nearby ledge. Later cans can lead to optional notes, hidden balconies or short alternate routes. Put the first can beside a clearly visible ledge and leave room to try the lift safely. The hunters' existing abilities carry the main route through each chapter.
 
 ## Chapter 1: Trouble Above Seoul
 

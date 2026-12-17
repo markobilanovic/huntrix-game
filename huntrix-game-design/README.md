@@ -19,7 +19,7 @@ Read `00-game-design-brief.md` as persistent context. Implement the numbered sce
 
 Read the game design brief, both references and the next numbered scene brief. Inspect the current implementation and completed scenes. Implement only the requested scene, adapting the layout to existing mechanics. Playtest it and report assumptions, limitations and placeholders before proceeding.
 
-The remaining campaign chapters are deliberately not specified in detail. These documents are design prompts, not verified implementation specifications.
+The [campaign outline](00-game-design-brief.md#campaign-direction) covers Chapters 2–8, including the Saja Boys, musical bonus stages and the Soda Pop power-up. The numbered scene briefs cover the playable first chapter.
 
 ## Implementation progress
 
