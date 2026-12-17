@@ -6,7 +6,7 @@ Open [index.html](index.html) in a browser. The game runs offline without a buil
 
 Look for the portrait and action icon above each obstacle. A gold outline shows who to switch to or which action is ready. At the rooftop gap, hold right while jumping along the dotted arc. At a glowing meeting area, bring all three hunters into the light. A check appears on each portrait as she arrives.
 
-The game opens in **A quiet evening**. Explore the apartment with any hunter. Stop by the stove, poster or sofa for optional conversation. Walk right to the panoramic window to start the story. It plays once per run. Press **Enter** or tap **Skip** to jump to the objective. When you see **Follow Derpy!**, walk right to the terrace door with any hunter. The whole team steps outside into **Above Seoul**.
+The game opens with a 28-second movie, **A quiet evening**. Select **Enable sound** to hear the score. Press **P** to pause or **Enter** to skip, or use the on-screen pause and **Skip** buttons. The movie leads straight into **Above Seoul** with Rumi ready to chase Derpy.
 
 ### Above Seoul
 
@@ -60,7 +60,7 @@ Once the first fragment reaches the team, you can move again and watch a strand 
 
 [Start at the portal](index.html?portal) to play Scene 07 directly with one recovered fragment and no collected notes. Watch Derpy, then bring all three hunters to the light on the right. A check appears on each portrait as she arrives. You can switch, walk back or carry teammates on Zoey’s shield. The team stays together until the last line of dialogue and all three have arrived.
 
-The ending shows the fragment, hunters and actual note tally. A full run has three optional notes. Choose **Replay chapter** to start over in the apartment or **Play Seoul Skyway** to visit the standalone game. The Midnight Subway is a glimpse through the portal only.
+The ending shows the fragment, hunters and actual note tally. A full run has three optional notes. Choose **Replay chapter** to replay the opening movie or **Play Seoul Skyway** to visit the standalone game. The Midnight Subway is a glimpse through the portal only.
 
 See the [scene progress tracker and implementation notes](huntrix-game-design/README.md).
 
@@ -124,7 +124,7 @@ Hold **Shift** and press a number on the top row to start a fresh run of that sc
 
 | Keys | Scene |
 | --- | --- |
-| Shift + 1 | Opening apartment |
+| Shift + 1 | Opening movie |
 | Shift + 2 | Seoul rooftops |
 | Shift + 3 | Construction site |
 | Shift + 4 | Rooftop machinery |
@@ -162,7 +162,7 @@ Add future story browser routes to `test:story` in `package.json` so the progres
 
 | Concern | Files |
 | --- | --- |
-| Apartment story, staging and effects | [core/apartment.js](src/core/apartment.js) and [render/apartment.js](src/render/apartment.js) |
+| Opening movie, staging and effects | [core/apartment.js](src/core/apartment.js) and [render/apartment.js](src/render/apartment.js) |
 | Rooftop route, bridge, notes and fence | [core/rooftops.js](src/core/rooftops.js) and [render/rooftops.js](src/render/rooftops.js) |
 | Construction hazards, obstacles and gate | [core/site.js](src/core/site.js) and [render/site.js](src/render/site.js) |
 | Crane controls, platform and garden threshold | [core/machinery.js](src/core/machinery.js) and [render/machinery.js](src/render/machinery.js) |

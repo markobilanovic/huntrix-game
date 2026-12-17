@@ -2,9 +2,25 @@
 
 Skyway.createAudio = function() {
   let audio, muted = false;
+  const button=document.getElementById("sound");
+  const playing=new Set();
+  function stop() {
+    for(const source of playing) source.stop();
+    playing.clear();
+  }
+  function updateButton() {
+    const silent=!audio && !muted && !!window.AudioContext && !!document.querySelector("main.intro");
+    button.classList.toggle("silent",silent);
+    button.querySelector("use").setAttribute("href",muted || silent?"#mute":"#volume");
+    button.title=silent?"Enable sound":muted?"Turn sound on":"Mute sound";
+    button.setAttribute("aria-label",button.title);
+  }
   function enableSound() {
     if (muted || !window.AudioContext) return;
-    audio ??= new AudioContext();
+    if(!audio) {
+      audio=new AudioContext();
+      updateButton();
+    }
     if (audio.state === "suspended") audio.resume();
   }
   function tune(pitches, duration=.09, peak=.095) {
@@ -18,18 +34,18 @@ Skyway.createAudio = function() {
       vol.gain.exponentialRampToValueAtTime(peak, t+.012);
       vol.gain.exponentialRampToValueAtTime(.0001, t + duration * 2);
       source.connect(vol).connect(audio.destination);
+      playing.add(source);
+      source.onended=()=>playing.delete(source);
       source.start(t);
       source.stop(t + duration * 2);
     });
   }
-  const button=document.getElementById("sound");
   button.onclick=()=>{
-    muted=!muted;
-    button.querySelector("use").setAttribute("href",muted?"#mute":"#volume");
-    button.title=muted?"Turn sound on":"Mute sound";
-    button.setAttribute("aria-label",button.title);
-    if(!muted) { enableSound(); tune([494,659]) }
+    if(!button.classList.contains("silent")) muted=!muted;
+    if(muted) stop();
+    else { enableSound(); tune([494,659]); }
+    updateButton();
   };
 
-  return {enableSound, tune, get muted() { return muted }};
+  return {enableSound, tune, stop, updateButton, get muted() { return muted }};
 };

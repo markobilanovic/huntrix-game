@@ -32,7 +32,7 @@ async function run() {
       await key("Shift+Digit"+(i+1));
       assert.equal((await play(1)).name,name);
       assert.equal(await page.locator(".health").count(),3);
-      assert.equal(await page.isVisible("#skip"),false);
+      assert.equal(await page.isVisible("#skip"),i===0);
     }
     await key("Shift+Digit7");
     assert.equal((await play(1)).name,"The mysterious portal");

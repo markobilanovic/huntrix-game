@@ -58,5 +58,4 @@ Skyway.chapterGuide = function(world) {
     if(!garden.offered) return walk(tower.bowl);
     return;
   }
-  if(!story.follow) return walk(260);
 };

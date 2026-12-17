@@ -153,112 +153,50 @@ test("the last portal entry ends the run until restart", () => {
   assert.ok(state.team.every(p=>!p.safe && p.deck===0));
 });
 
-test("apartment is safe and the three existing abilities work before the story",()=>{
-  const game=session(Skyway.apartment);
-  const {state:s,riding}=game.world;
-  const [rumi,mira,zoey]=s.team;
-  assert.equal(s.patrols.length+s.notes.length+s.locks.length,0);
-  game.press("Space");
-  game.press("KeyA");
-  let rise=0;
-  const start=rumi.x;
-  for(let i=0;i<120;i++) {
+test("the opening plays once without inputs, chat or gameplay prompts",()=>{
+  let wins=0;
+  const game=session(Skyway.apartment,{onWin:()=>wins++});
+  const {state:s}=game.world;
+  const captions=new Set();
+  assert.ok(s.story.playing && !s.won);
+  const start=s.team.map(p=>p.x);
+  for(let i=0;i<120*(Skyway.apartment.shots.end+1);i++) {
+    if(i%120===0) {
+      game.pass(1);
+      for(const key of ["Digit3","Space","KeyE","KeyD"]) game.press(key);
+    }
+    captions.add(s.story.caption);
+    assert.ok(!s.story.line && !Skyway.chapterGuide(game.world));
     game.step();
-    rise=Math.max(rise,188-rumi.y);
-    if(rumi.floor) break;
   }
-  assert.ok(rise>51 && rise<53 && start-rumi.x>103 && start-rumi.x<107);
-  game.press("Digit2");
-  game.press("Space");
-  assert.equal(s.shots[0].vx,352);
-  game.press("KeyE");
-  assert.ok(mira.kick>0);
-  game.press("Digit3");
-  game.press("KeyE");
-  assert.equal(zoey.dir,-1);
-  game.press("Space");
-  assert.ok(riding(rumi));
-  game.pass(0);
-  assert.equal(s.overhead.y,143);
-  assert.equal(s.overhead.w,62);
-  assert.ok(!s.story.playing && s.team.every(p=>p.hp===Skyway.MAX_HP));
+  assert.equal(wins,1);
+  assert.equal(s.active,0);
+  assert.deepEqual(s.team.map(p=>p.x),start);
+  assert.ok(!s.shots.length && !s.overhead && !s.keys.size);
+  assert.ok(s.won && !s.story.playing);
+  assert.match([...captions].join(" "),/Seoul.*ramyeon.*Honmoon.*Derpy.*crystal.*shadow.*Portals.*Colour.*fragment.*noodles/);
 });
 
-test("each hunter can trigger the whole opening once, backtrack and reach the door",()=>{
-  for(let i=0;i<3;i++) {
+test("restart rewinds the movie and skipping at any point opens a clean chase",()=>{
+  for(const time of [0,12,17,27]) {
     let wins=0;
     const game=session(Skyway.apartment,{onWin:()=>wins++});
     const {state:s}=game.world;
-    const advance=n=>{for(let j=0;j<n;j++) game.step()};
-    game.pass(i);
-    game.press("KeyD");
-    advance(240);
-    assert.ok(s.story.playing && !s.keys.size);
-    const x=s.team[i].x;
-    game.press("Tab");
-    game.pass((i+1)%3);
-    game.press("Space");
-    game.press("KeyD");
-    const dialogue=new Set();
-    for(let j=0;j<2100;j++) {
-      if(s.story.line) dialogue.add(s.story.line.text);
-      game.step();
-    }
-    assert.equal(dialogue.size,5);
-    assert.equal(s.team[i].x,x);
-    assert.equal(s.active,i);
-    assert.ok(s.story.follow && !s.story.playing);
-    game.press("KeyA");
-    advance(200);
-    game.clearInput();
-    game.press("KeyD");
-    advance(700);
+    for(let i=0;i<120*time;i++) game.step();
+    game.press("Enter");
+    game.press("Enter");
     assert.equal(wins,1);
-    assert.ok(s.won && !s.keys.size);
+    assert.ok(s.won && !s.story.playing);
+    const next=Skyway.createSimulation(Skyway.rooftops);
+    next.start(s);
+    const roof=next.world.state;
+    assert.ok(roof.bridge.entering && roof.story.follow && !roof.story.playing);
+    next.press("Space");
+    assert.ok(roof.team[0].jumping);
     game.start();
-    assert.ok(!s.won && !s.story.follow && !s.story.playing);
+    assert.ok(!s.won && s.story.playing && !s.time);
+    assert.match(s.story.caption,/last song/);
   }
-});
-
-test("skip and restart work while carrying both hunters through the trigger",()=>{
-  const game=session(Skyway.apartment);
-  const {state:s,passengers}=game.world;
-  function carry() {
-    game.press("Digit3");
-    game.press("KeyD");
-    for(let i=0;i<110;i++) game.step();
-    game.press("Space");
-    for(let i=0;i<150;i++) game.step();
-    assert.equal(passengers().length,2);
-    assert.ok(s.story.playing);
-  }
-  carry();
-  game.start();
-  assert.equal(s.overhead,null);
-  carry();
-  game.press("Enter");
-  assert.ok(s.story.follow);
-  game.press("Digit2");
-  assert.equal(s.active,1);
-  game.press("Digit3");
-  game.press("KeyD");
-  for(let i=0;i<400;i++) game.step();
-  assert.ok(s.won);
-});
-
-test("jumping across the trigger waits for landing and never strands Rumi",()=>{
-  const game=session(Skyway.apartment);
-  const {state:s}=game.world;
-  game.press("KeyD");
-  for(let i=0;i<75;i++) game.step();
-  game.press("Space");
-  for(let i=0;i<70;i++) game.step();
-  assert.ok(!s.story.playing && !s.team[0].floor && s.team[0].x>260);
-  for(let i=0;i<50;i++) game.step();
-  assert.ok(s.story.playing && s.team[0].floor);
-  game.press("Enter");
-  game.press("Space");
-  assert.ok(s.team[0].jumping);
 });
 
 function terrace() {

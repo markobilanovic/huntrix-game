@@ -191,10 +191,11 @@ Skyway.createTerraceView = function(world,drawing,roof) {
     const chase=b.chase===null?0:unit((state.time-b.chase)/1.45);
     if(chase===1) return;
     const jump=unit((t-.55)/1.05), run=unit((t-1.6)/1.24);
-    const x=470+152*jump+163*run+160*chase;
+    const entrance=b.entering ? unit(state.time/1.35) : 1;
+    const x=185+285*entrance+152*jump+163*run+160*chase;
     const y=ground-64*sin(PI*jump)-12*Math.abs(sin(PI*(run*3+chase*3)));
     const dir=(b.approach!==null && t<.55) || (run===1 && !chase) ? -1 : 1;
-    const stride=sin(PI*(jump*3+run*9+chase*9));
+    const stride=sin(PI*(entrance*10+jump*3+run*9+chase*9));
     fox(x,y,dir,stride,0);
     crystal(x+dir*10,y-13-Math.abs(stride)*4,6,"#56ffff");
   }

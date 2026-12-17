@@ -15,12 +15,12 @@ Skyway.createRooftops = function(world,effects,clearInput,recover) {
   const landing={...floor,x:right,w:tower.width-right};
   const {onChange,tune,burst,wave}=effects;
 
-  function reset() {
+  function reset(arrival) {
     // Only split this session's floor. The bridge rejoins it into a continuous
     // deck so walking, picking up riders and setting them down work at both seams.
     floor.w=left;
     if(!platforms.includes(landing)) platforms.push(landing);
-    state.bridge={moving:false,progress:0,ready:0,approach:null,chase:null};
+    state.bridge={moving:false,progress:0,ready:0,approach:null,chase:null,entering:!!arrival};
     state.story={follow:true,line:null,until:0};
   }
 

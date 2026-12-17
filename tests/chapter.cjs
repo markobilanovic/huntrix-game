@@ -40,9 +40,8 @@ async function chapter(page) {
   }
 
   assert.equal(await label("place"),"A quiet evening");
-  await play(100,"d");
-  await play(2050);
-  await play(490,"3","d");
+  assert.equal((await play(3400)).bridge,0);
+  await play(50,"3","d");
   assert.equal((await play(1)).active,2);
   await play(191,"1","d");
   assert.equal((await play(125,"Space")).notes,2);

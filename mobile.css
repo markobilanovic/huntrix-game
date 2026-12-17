@@ -135,3 +135,13 @@
   .mobile #speech strong { display:inline; margin-right:.5em }
   .mobile #speech i { width:24px }
 }
+
+.mobile #narration {
+  grid-area:2/1; top:0; align-self:center; justify-self:center; height:auto;
+  font-size:clamp(14px,2.5cqh + 1cqw,21px); max-width:96%;
+}
+.mobile #narration div { display:none }
+.mobile .intro #hint { display:none }
+.mobile .intro #sound { display:flex }
+.mobile .intro #sound.silent { padding:0 9px }
+.mobile .intro #sound.silent::after { content:"Sound" }

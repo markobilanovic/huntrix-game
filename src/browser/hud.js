@@ -22,6 +22,9 @@ Skyway.createHUD = function(simulation) {
 
   const home=tower===Skyway.apartment;
   const outside=tower===Skyway.rooftops;
+  document.querySelector("main").classList.toggle("intro",home);
+  const progress=$("filmProgress"), narration=$("narration");
+  progress.hidden=narration.hidden=$("skip").hidden=!home;
   const {site,garden,harmony}=simulation;
   const offer=$("offer");
   offer.hidden=true;
@@ -48,7 +51,7 @@ Skyway.createHUD = function(simulation) {
       $("safe").parentElement.title="Hunters at the construction fence";
     } else {
       document.querySelector(".stage").setAttribute("aria-label","Apartment overlooking Seoul");
-      $("game").setAttribute("aria-label","Explore the apartment. Walk right to the window. Press H for help.");
+      $("game").setAttribute("aria-label","Opening movie. Press Enter to skip to the rooftop chase.");
     }
     document.querySelector(".lift-keys").hidden=true;
     rideButton.hidden=true;
@@ -56,7 +59,8 @@ Skyway.createHUD = function(simulation) {
   }
 
   function storyHUD() {
-    const {playing,follow,line}=state.story;
+    const {follow,line}=state.story;
+    if(home) narration.querySelector("span").textContent=state.story.caption;
     $("level").textContent="Chapter 1  /  "+(home ? tower.name : currentDeck().name);
     $("level").dataset.floor="Chapter 1";
     $("place").textContent=follow ? "Follow Derpy! →" : currentDeck().name;
@@ -97,8 +101,6 @@ Skyway.createHUD = function(simulation) {
       if(b?.moving) $("place").textContent="Bridge extending…";
       else if(b?.progress===1) $("place").textContent="Regroup at the fence →";
     }
-    $("skip").hidden=!playing;
-    if(playing) reset();
     const bubble=$("speech");
     bubble.hidden=!line;
     if(line && bubble.querySelector("span").textContent!==line.text) {
@@ -176,6 +178,10 @@ Skyway.createHUD = function(simulation) {
 
   const rightControls=document.querySelectorAll('#moveRight, .touch [data-key="ArrowRight"]');
   function updateOverlay(guide) {
+    if(home) {
+      progress.style.transform="scaleX("+state.time/tower.shots.end+")";
+      return;
+    }
     const {arrived,hero,key}=guide || {};
     const canSwitch=!!state.team[state.active].floor;
     cards.forEach((card,i)=>{

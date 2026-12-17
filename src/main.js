@@ -40,10 +40,12 @@ Skyway.app = (() => {
   };
 
   function load(level,arrival) {
+    sound.stop();
     const simulation = Skyway.createSimulation(level,hooks);
     app.simulation=simulation;
     renderer = Skyway.createRenderer(simulation.world, document.getElementById("game"));
     hud = Skyway.createHUD(simulation);
+    sound.updateButton();
     const index=scenes.indexOf(level);
     const next=index>0 && !simulation.harmony && scenes[index+1];
     app.menus = Skyway.createMenus(simulation, mobile, sound, next && (()=>load(next,simulation.world.state)));

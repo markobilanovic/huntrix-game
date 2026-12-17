@@ -39,20 +39,19 @@ Keep these notes concise and organised by scene.
 
 ### 01 · A quiet evening
 
-- [Play the opening](../index.html). One safe floor and a fixed view keep the whole cast and the skyline visible. Any hunter can start the story by reaching the window on foot or on the shield. Jumping across the trigger starts the event on landing. Stop near the stove, poster or sofa for optional dialogue.
-- The 17-second event pauses hunter input. Enter or Skip goes straight to **Follow Derpy!**. The fractured Honmoon and objective persist until restart. The first hunter at the terrace door takes the group into Scene 02, avoiding three trips across an empty room. The existing Seoul Skyway game remains separate via Pause or the rooftop ending.
-- Reused the hunter art, abilities, HUD and simulation. Dialogue temporarily occupies the map strip. [Apartment art and prompt](apartment-art.md). No companion sprite was supplied, so Derpy has an original animated moon-fox design. The existing synthesizer provides event cues. There is no continuous ambience or voice track.
-- Verified with `npm test` on Node 24. All three hunters can trigger and finish the scene. Tested jumping, carrying both riders, switching, pause, skip, backtracking, replay and restart. Reviewed the intact skyline, shadow, fracture, falling fragment, chase and door on desktop and phone layouts. The original four-floor playthrough and mobile regression tests passed.
-- Testing was limited to Chromium with emulated touch devices. Physical phones, other browsers and audio playback quality remain unverified.
+- [Play the opening](../index.html). A 28-second movie replaces the playable apartment and its conversations. It starts automatically, from the concert encore through the fracture and the chase. Press P to pause, Enter or Skip to jump straight to the rooftops, or Shift + 1 to replay the movie.
+- The camera follows the existing sprites through the [apartment](apartment-art.md). Derpy retains the game's original moon-fox design. Gold marks the fragment that lands in the rooftop garden. Cyan marks the crystal Derpy carries.
+- Short narration captions occupy the space reserved for game controls. The synthesizer plays the concert refrain out of tune as colour drains from Seoul. Sound starts after a tap, click or keypress. There is no voice track.
+- Visual review covered desktop and emulated phone layouts in Chromium. Physical devices and other browser engines remain unverified.
 
 ### 02 · Above Seoul
 
-- [Start on the rooftops](../index.html?rooftops) or leave the apartment. The team arrives together on foot with the selected hunter, shield orientation, damaged Honmoon and Follow Derpy objective retained. Riders dismount so each hunter has a clear starting position. Scene 01 has no notes to transfer.
+- [Start on the rooftops](../index.html?rooftops) or watch the opening movie. After the movie, Derpy races ahead as soon as the team arrives. Rumi starts under player control and Zoey carries her shield in front.
 - Reused the Seoul skyline, tiles, hunters, companion, staff map and healing notes. The new terrace details, moving bridge and fence use Canvas drawing. Derpy waits, looks back, bounds across and slips behind the fence. There is no timer. The second optional note sits above a walkable ventilation unit.
 - Rumi jumps 104.5 units horizontally and rises 52.3 units. A 64-unit gap allows early takeoff. Walking stops at the lip, including with riders, to avoid accidental falls. Misses use the existing safe-floor recovery without losing hearts or notes. Stepping on the amber control extends the bridge in 1.1 seconds. The green crossing stays open until restart. The existing hint button replaces the optional bird hint.
 - The group count reflects who is currently at the fence, including riders. Everyone can backtrack until all three regroup. Choose **Enter site** at the fence to continue into Scene 03.
 - Verified all six acceptance checks with visual review, 15 passing simulation tests and Chromium keyboard and emulated touch playthroughs. Covered early jumps, misses from both sides, blocked crossings, switching during extension, returning across the bridge, carrying both riders, both notes and replay. The apartment and original four-floor Skyway regressions passed.
-- Progress lives in the current session. Restart resets both rooftop notes and the bridge. Reloading the default page starts the apartment again. Physical phones and other browser engines remain untested.
+- Progress lives in the current session. Restart resets both rooftop notes and the bridge. Reloading the default page replays the movie. Physical phones and other browser engines remain untested.
 
 ### 03 · The construction site
 

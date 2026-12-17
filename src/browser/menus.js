@@ -19,11 +19,7 @@ Skyway.createMenus = function(simulation, mobile, sound, proceed) {
     if(harmony) return harmony.hint();
     if(garden) return garden.hint();
     if(site) return site.hint();
-    if(home) {
-      if(state.story.follow) return "Follow Derpy! Walk right to the open terrace door with any hunter.";
-      if(state.story.playing) return "Watch the skyline. The story continues when you resume.";
-      return "Explore the apartment, then walk right to the big window.";
-    }
+    if(home) return "Resume the movie, or use Skip or Enter to start the rooftop chase.";
     if(outside) {
       const b=state.bridge;
       if(b.moving) return "The bridge is extending. Green lights mean it’s ready.";
@@ -91,7 +87,7 @@ Skyway.createMenus = function(simulation, mobile, sound, proceed) {
           machinery ? "</p><p>Lower the platform and bring everyone to the garden entrance. Switch hunters to leave a shield in place. Use Hint for the current obstacle.</p>" :
           site ? "</p><p>Use both shield positions and Mira’s attacks. Park a hunter in place by switching to another. Bring everyone to the crane.</p>" :
           outside ? "</p><p>Bring all three hunters to the fence. Gold notes are optional. A missed jump returns you to safety.</p>" :
-          "</p><p>Pause near the stove or poster to chat. Walk right to the window to start the story. Use Skip or Enter to skip it.</p>");
+          "</p><p>The chase starts automatically after the movie. Use Skip or Enter to go straight to the rooftops.</p>");
     }
     const intro=mobile ?
       "Hold an arrow to move. Slide between arrows to turn. Tap a portrait on solid ground or on the shield to switch hunters." :
@@ -121,6 +117,7 @@ Skyway.createMenus = function(simulation, mobile, sound, proceed) {
 
   function show(which) {
     clearInput();
+    if(home) sound.stop();
     mode=which;
     const help=which==="help"||which==="hint", won=which==="won", restart=which==="restart";
     dialog.querySelector(".close").hidden=won;

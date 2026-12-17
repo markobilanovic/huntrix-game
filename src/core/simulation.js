@@ -34,7 +34,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     world.reset();
     combat.resetCombat();
     opening?.reset();
-    rooftops?.reset();
+    rooftops?.reset(arrival);
     site?.reset(arrival);
     garden?.reset(arrival);
     harmony?.reset(arrival);
@@ -174,6 +174,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
   function step(dt=Skyway.STEP) {
     if(state.won) return;
     state.time+=dt;
+    if(opening) return opening.advance();
     follow(dt);
     const p=state.team[state.active];
     if(p.safe) return;
@@ -181,7 +182,6 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     site?.advance(dt,combat);
     if(advanceCombat(dt)) return;
     if(harmony?.busy()) return harmony.advance();
-    if(state.story?.playing) return opening.advance(dt);
     const axis=Number(keys.has("ArrowRight")||keys.has("KeyD"))-Number(keys.has("ArrowLeft")||keys.has("KeyA"));
     const lock=currentLock();
     p.moving=axis!==0;
@@ -237,7 +237,6 @@ Skyway.createSimulation = function(tower, hooks = {}) {
       onChange();
     }
     if(state.active===0 && p.jumping && lock?.guardian) strikeGuardian(p,lock);
-    if(opening) return opening.visit(p);
     if(site) return site.visit(p);
     if(harmony) return harmony.visit();
     collectNote(p);

@@ -29,7 +29,9 @@ Skyway.bindInput = function(app, mobile, sound) {
     if(!e.repeat) {enableSound();press(e.code)}
   });
   window.addEventListener("keyup",e=>app.simulation.world.state.keys.delete(e.code));
-  window.addEventListener("pointerdown",enableSound);
+  window.addEventListener("pointerdown",e=>{
+    if(!e.target.closest("#sound")) enableSound();
+  });
   window.addEventListener("blur",clearInput);
   document.addEventListener("visibilitychange",()=>{
     const {state}=app.simulation.world;

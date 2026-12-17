@@ -54,7 +54,7 @@ Skyway.createActors = function(world, drawing, images) {
       rect(-28,0,56,2,"#d6ffff");
     }
     if(p.floor) oval(0,0,11,1.4,"#130729ab");
-    if(i===state.active) {
+    if(i===state.active && !state.story?.playing) {
       glow(0,-17,29,colors[i]+"70");
       if(p.floor) oval(0,0,12,1.5,colors[i]);
     }
@@ -80,7 +80,7 @@ Skyway.createActors = function(world, drawing, images) {
       ctx.drawImage(sheet,sx,sy,w,h,-ax*scale,-height+dy,w*scale,height);
     }
     ctx.restore();
-    if(i===state.active) {
+    if(i===state.active && !state.story?.playing) {
       const rider=lifting && state.team.find(member=>member.floor===state.overhead);
       const y=Math.max(state.cameraY-p.y+8,-(rider?86:lifting?46:height)-8+sin(state.time*4)*1.3);
       ctx.shadowColor="#291346";ctx.shadowBlur=7;
