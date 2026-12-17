@@ -10,7 +10,7 @@ async function run() {
     const errors=[];
     page.on("pageerror",e=>errors.push(e));
     await page.addInitScript(()=>{window.requestAnimationFrame=()=>{}});
-    await page.goto("file://"+process.cwd()+"/index.html");
+    await page.goto("file://"+process.cwd()+"/index.html?apartment");
     const key=code=>page.keyboard.press(code);
     async function play(n,code,shot) {
       if(code) await page.keyboard.down(code);

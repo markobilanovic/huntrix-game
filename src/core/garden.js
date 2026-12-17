@@ -2,7 +2,7 @@
 
 Skyway.garden = {
   name:"Trouble Above Seoul",width:Skyway.VIEW,exitX:464,
-  decks:[{name:"Derpy’s rooftop garden",y:188,sky:"garden",noteX:23,noteRise:48}],
+  decks:[{name:"Derpy’s rooftop garden",y:188,sky:"garden",noteX:23,noteId:"garden",noteRise:48}],
   spawn:[129,89,49],ledges:[],barriers:[],patrols:[],
   bowl:232,perch:292,retreat:397,drop:326
 };

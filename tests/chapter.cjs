@@ -7,6 +7,8 @@ const url="file://"+process.cwd()+"/index.html";
 // Run the whole chapter with ordinary keyboard inputs. Only the frame clock is accelerated.
 async function chapter(page) {
   await page.goto(url);
+  await page.getByRole("button",{name:"Story Mode"}).click();
+  await page.getByRole("button",{name:"New Game · Save 1"}).click();
   let ticks=0;
   const key=k=>page.keyboard.press(k);
   const label=id=>page.innerText("#"+id);
@@ -144,6 +146,22 @@ async function chapter(page) {
   await key("Enter");
   await page.waitForFunction(()=>document.getElementById("place").textContent==="A quiet evening");
   assert.equal((await play(1)).notes,0);
+  // A replay does not replace a completed save. Scene 06 ends at the ripple.
+  await page.goto(url);
+  await page.getByRole("button",{name:"Continue",exact:true}).click();
+  assert.equal(await page.locator(".scene:enabled").count(),7);
+  assert.equal(await page.locator(".scene.current").count(),0);
+  await page.getByRole("button",{name:"Replay Restoring harmony"}).click();
+  assert.equal((await play(73,"1","d")).notes,3);
+  await play(240,"2","d");
+  await play(410,"3","d");
+  await play(1600);
+  assert.equal(await page.isVisible(".sceneGrid"),true);
+  await page.getByRole("button",{name:"Replay The mysterious portal"}).click();
+  const replay=await play(1);
+  assert.equal(replay.phase,"ripple");
+  assert.equal(replay.collector,1);
+  assert.equal(replay.notes,3);
 }
 
 async function phone(page) {

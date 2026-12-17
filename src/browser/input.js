@@ -2,7 +2,7 @@
 
 Skyway.bindInput = function(app, mobile, sound) {
   const {movementKeys} = Skyway;
-  const clearInput=()=>app.simulation.clearInput();
+  const clearInput=()=>app.simulation?.clearInput();
   const show=which=>app.menus.show(which);
   const {isMobile} = mobile;
   const {enableSound} = sound;
@@ -17,23 +17,24 @@ Skyway.bindInput = function(app, mobile, sound) {
   }
 
   window.addEventListener("keydown",e=>{
-    if(e.altKey || e.metaKey || e.ctrlKey) return;
+    if(e.altKey || e.metaKey || e.ctrlKey || e.target.matches("input")) return;
     if(e.shiftKey && /^Digit[1-7]$/.test(e.code)) {
       e.preventDefault();
       if(!e.repeat) {enableSound();app.jumpToScene(Number(e.code.at(-1)))}
       return;
     }
-    if(app.menus.mode || e.shiftKey) return;
+    if(app.inMenu || app.menus.mode || e.shiftKey) return;
     if(["Space","ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Tab","Escape"].includes(e.code)) e.preventDefault();
     if(e.code==="Enter" && app.simulation.world.state.story?.playing) e.preventDefault();
     if(!e.repeat) {enableSound();press(e.code)}
   });
-  window.addEventListener("keyup",e=>app.simulation.world.state.keys.delete(e.code));
+  window.addEventListener("keyup",e=>app.simulation?.world.state.keys.delete(e.code));
   window.addEventListener("pointerdown",e=>{
     if(!e.target.closest("#sound")) enableSound();
   });
   window.addEventListener("blur",clearInput);
   document.addEventListener("visibilitychange",()=>{
+    if(app.inMenu) return;
     const {state}=app.simulation.world;
     if(document.hidden && !app.menus.mode && (state.story?.playing || app.simulation.harmony?.busy() ||
       (state.portal && state.portal.phase!=="gather") || state.site?.powered || (state.fighting && state.patrols.some(d=>d.hp)))) show("pause");

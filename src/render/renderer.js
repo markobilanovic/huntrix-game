@@ -1,6 +1,6 @@
 "use strict";
 
-Skyway.createRenderer = function(world, canvas) {
+Skyway.createRenderer = function(world, canvas, preview=false) {
   const {state, tower, decks, summit, platforms, lifts, currentLock} = world;
   const {VIEW, HEIGHT} = Skyway;
   const {sin, PI} = Math;
@@ -8,10 +8,17 @@ Skyway.createRenderer = function(world, canvas) {
   const {ctx, rect, oval, star} = drawing;
   const images = {};
   const preload=tower===Skyway.apartment ? ["garden","seoul"] : [];
-  for (const name of ["heroes","stand","motion","combat","kick","lift","carry",...preload,...new Set(tower.decks.map(deck=>deck.sky))]) {
+  const sheets=preview ? ["stand","combat"] : ["heroes","stand","motion","combat","kick","lift","carry",...preload];
+  for (const name of [...sheets,...new Set(tower.decks.map(deck=>deck.sky))]) {
     const image = new Image();
     image.src = "assets/" + name + ".png";
     images[name] = image;
+  }
+  if(preview) {
+    const paint=()=>{
+      if(Object.values(images).every(image=>image.complete)) render();
+    };
+    for(const image of Object.values(images)) image.onload=image.onerror=paint;
   }
   const drawGuide=Skyway.createGuideView(world,drawing,images.heroes);
   const {roof, portal, drawNote, drawMap, drawElevator} = Skyway.createScenery(world, drawing);
@@ -129,7 +136,7 @@ Skyway.createRenderer = function(world, canvas) {
     }
     ctx.restore();
     if(site || clearing) {
-      if(!state.story.line) drawMap();
+      if(!preview && !state.story.line) drawMap();
       return;
     }
     for(let i=0;i<38;i++) {
@@ -139,7 +146,7 @@ Skyway.createRenderer = function(world, canvas) {
       oval(0,0,1.8,.5+.42*sin(time*2+i),i%2?"#ffa9dfcd":"#fa5bc2cf");
       ctx.restore();
     }
-    if(!state.story?.line) drawMap();
+    if(!preview && !state.story?.line) drawMap();
     if(state.bridge?.entering && time<.22) {
       ctx.globalAlpha=1-time/.22;
       rect(0,0,540,240,"#100a22");

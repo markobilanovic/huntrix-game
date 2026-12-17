@@ -1,6 +1,6 @@
 "use strict";
 
-Skyway.createMenus = function(simulation, mobile, sound, proceed) {
+Skyway.createMenus = function(simulation, mobile, sound, {proceed,menu,selection,skyway,replay}) {
   const {names, colors} = Skyway;
   const {world, start, clearInput} = simulation;
   const {state, tower, currentDeck, currentLock, summit} = world;
@@ -137,7 +137,7 @@ Skyway.createMenus = function(simulation, mobile, sound, proceed) {
       site && won ? "<p>All three hunters made it through the construction site. Derpy ran ahead to the crane.</p>" :
       site && restart ? "Restart at the fence? This resets the equipment and obstacles. You keep your rooftop notes." :
       outside && won ? "<p>All three hunters reached the fence. Derpy slipped into the construction site.</p><p>Gold notes collected · "+state.notes.filter(n=>n.taken).length+" / "+state.notes.length+"</p>" :
-      outside && restart ? "Restart on the terrace? This resets the bridge and both notes." :
+      outside && restart ? (selection?"Reset the bridge? Collected notes stay saved.":"Restart on the terrace? This resets the bridge and both notes.") :
       home && restart ? "Return home and replay the opening story?" :
       won ? '<p>All three hunters reached the portal. You collected '+state.notes.filter(n=>n.taken).length+' of '+state.notes.length+' gold notes.</p>' :
       restart ? "This resets all three hunters, seals and notes." : nextStep(currentLock());
@@ -151,12 +151,16 @@ Skyway.createMenus = function(simulation, mobile, sound, proceed) {
       $("actions").append(b);
     }
     if(story && ((won && !proceed) || which==="pause")) {
-      button("Play Seoul Skyway",()=>{location.search="?skyway"});
+      button("Play Seoul Skyway",skyway);
+    }
+    if(won || which==="pause") {
+      if(selection && (chapterComplete || which==="pause")) button("Scene select",selection);
+      button("Main menu",menu);
     }
     if(chapterComplete) {
-      button("Replay chapter",()=>{location.search=""},true);
+      button("Replay chapter",replay,true);
     } else if(won) {
-      if(outside) button("Replay opening",()=>{location.search=""});
+      if(outside) button("Replay opening",replay);
       button(garden?"Replay garden":machinery?"Replay machinery":site?"Replay site":outside?"Replay rooftops":"Play again",start,!proceed);
       if(proceed) button(garden?"Enter clearing":outside?"Enter site":machinery?"Enter garden":"To the crane",proceed,true);
     } else if(restart) {

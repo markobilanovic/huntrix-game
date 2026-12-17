@@ -5,7 +5,7 @@ const {chromium}=require("playwright");
 
 async function run() {
   const browser=await chromium.launch();
-  const url="file://"+process.cwd()+"/index.html";
+  const url="file://"+process.cwd()+"/index.html?apartment";
   const errors=[];
   try {
     const page=await browser.newPage();

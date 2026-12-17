@@ -28,7 +28,7 @@ Skyway.createHarmony = function(world,effects,clearInput) {
     state.story={line:null};
     // A restart after pickup loads the restored clearing without replaying the reward.
     const recovered=tower===Skyway.portal || (!arrival && state.harmony?.fragments===1);
-    if(recovered) portal.begin(state.portal?.phase==="gather");
+    if(recovered) portal.begin(arrival?.gather || state.portal?.phase==="gather");
     else state.portal=null;
     state.harmony={
       collector,owners:tower.circles.map(()=>-1),ready:recovered?3:0,

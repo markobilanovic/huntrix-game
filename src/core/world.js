@@ -26,7 +26,7 @@ Skyway.createWorld = function(tower) {
     });
     for(const group of locksByDeck) group.length=0;
     for(const lock of state.locks) locksByDeck[lock.deck].push(lock);
-    state.notes=[...decks,...ledges].filter(d=>d.noteX!=null).map(d=>({x:d.noteX,y:d.y-24-(d.noteRise||0),taken:false}));
+    state.notes=[...decks,...ledges].filter(d=>d.noteX!=null).map(d=>({id:d.noteId,x:d.noteX,y:d.y-24-(d.noteRise||0),taken:false}));
     state.active=0;
     state.overhead=null;
     state.camera=0;

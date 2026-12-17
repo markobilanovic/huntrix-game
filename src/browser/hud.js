@@ -56,6 +56,14 @@ Skyway.createHUD = function(simulation) {
     document.querySelector(".lift-keys").hidden=true;
     rideButton.hidden=true;
     $("skip").onclick=()=>simulation.press("Enter");
+  } else {
+    document.title="HUNTR/X • Seoul Skyway";
+    rightHUD.hidden=$("notes").parentElement.hidden=rideButton.hidden=false;
+    document.querySelector(".lift-keys").hidden=false;
+    document.querySelector(".stage").setAttribute("aria-label","Rooftop platformer");
+    $("game").setAttribute("aria-label","Guide all three hunters to the summit portal. Press H for help.");
+    $("safe").parentElement.title="Hunters through the portal";
+    $("speech").hidden=true;
   }
 
   function storyHUD() {

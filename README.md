@@ -1,12 +1,22 @@
 # HUNTR/X • Shattered Harmony
 
-Open [index.html](index.html) in a browser. The game runs offline without a build step. Keep `src/`, `assets/`, `style.css` and `mobile.css` beside the HTML file.
+Open [index.html](index.html) in a browser. The game runs offline without a build step. Keep `src/`, `assets/`, `style.css`, `mobile.css` and `menu.css` beside the HTML file.
+
+## Main menu and saves
+
+Choose **Story Mode** and pick one of three slots. An empty slot starts a new story. Use the pencil on a saved game to rename it or confirm deletion. **Continue** opens the most recently played save. Once the chapter is complete, Continue opens its scene selection.
+
+The game saves each scene entrance, the recovered fragment, the final regrouping and every gold note. Resuming starts at the latest checkpoint with the notes you found. Pausing lets you return to **Scene select** or the **Main menu**. Select a completed scene to play it once and return to the scene list. **Replay Chapter** starts with the opening movie. Both kinds of replay keep your furthest checkpoint and add any missed notes to that slot.
+
+Saves live in this browser on this device. Clearing site data removes them. If the browser blocks storage, a warning appears and progress lasts only until the page closes or reloads. Direct scene links, playtesting shortcuts and Seoul Skyway run separately from your saves.
+
+Open **Settings** to toggle sound, enter or exit fullscreen where available, or see the controls. Use Tab or the arrow keys to move through menus, Enter to choose and Escape to go back.
 
 ## Chapter 1 · Trouble Above Seoul
 
 Look for the portrait and action icon above each obstacle. A gold outline shows who to switch to or which action is ready. At the rooftop gap, hold right while jumping along the dotted arc. At a glowing meeting area, bring all three hunters into the light. A check appears on each portrait as she arrives.
 
-The game opens with a 28-second movie, **A quiet evening**. Select **Enable sound** to hear the score. Press **P** to pause or **Enter** to skip, or use the on-screen pause and **Skip** buttons. The movie leads straight into **Above Seoul** with Rumi ready to chase Derpy.
+A new story opens with a 28-second movie, [A quiet evening](index.html?apartment). Press **P** to pause or **Enter** to skip, or use the on-screen pause and **Skip** buttons. The movie leads straight into **Above Seoul** with Rumi ready to chase Derpy.
 
 ### Above Seoul
 
@@ -54,7 +64,7 @@ With Rumi, hold right at the edge and jump. Keep moving right onto the amber flo
 
 [Start in the clearing](index.html?harmony) to play Scene 06 directly. Walk one hunter onto each circle. When a ring takes on her colour and sounds a note, switch hunters to leave her there. Any order works. All three must stand on the deck together. Harmony starts automatically.
 
-Once the first fragment reaches the team, you can move again and watch a strand of the Honmoon mend. A ripple in the garden leads straight into the final scene. Restart before pickup to retry or after pickup to revisit the restored clearing. To replay the puzzle from scratch, use **Shift + 6** or reopen the direct link. Checkpoints last for the current run.
+Once the first fragment reaches the team, you can move again and watch a strand of the Honmoon mend. A ripple in the garden leads straight into the final scene. Restart before pickup to retry or after pickup to revisit the restored clearing. To replay the puzzle from scratch, pick **Restoring harmony** in scene selection, use **Shift + 6** or reopen the direct link.
 
 ### The mysterious portal
 
@@ -120,7 +130,7 @@ In Seoul Skyway, the bottom map tracks all three hunters, guardians, seals and l
 <details>
 <summary>Hidden scene shortcuts for playtesting</summary>
 
-Hold **Shift** and press a number on the top row to start a fresh run of that scene. This works during play, dialogue and menus. It replaces the current run, including any collected notes, and leaves the page URL unchanged. Normal progression keeps the rooftop tally.
+Hold **Shift** and press a number on the top row to start a fresh run of that scene. This works during play, dialogue and menus. It starts a separate run with no collected notes and leaves the saved game and page URL unchanged. Normal progression keeps the rooftop tally.
 
 | Keys | Scene |
 | --- | --- |
@@ -143,7 +153,7 @@ npm test
 ```
 
 - `npm run test:unit` runs the simulation in Node with no browser or installed packages. It checks all seven story scenes, both shields, attacks, recovery, switching, backtracking, independent sessions and the original tower.
-- `npm run test:browser` opens the local HTML file in Chromium. It checks story progression, keyboard and touch controls, the construction and crane routes, the garden encounter, Harmony and its checkpoint, the complete apartment-to-portal route, scene shortcuts, a Skyway playthrough with patrols active, replay, mobile layouts, rotation fallback and menus.
+- `npm run test:browser` opens the local HTML file in Chromium. It checks menu navigation, save persistence, independent slots, story progression, keyboard and touch controls, the construction and crane routes, the garden encounter, Harmony and its checkpoint, the complete apartment-to-portal route, scene shortcuts, a Skyway playthrough with patrols active, replay, mobile layouts, rotation fallback and menus.
 - GitHub Actions runs both suites for pull requests and pushes to `main`.
 
 For shorter test output during development, use the quiet runner. It prints one line on success. On failure it prints a short excerpt and the path to a temporary log, then exits with a nonzero status.
@@ -151,7 +161,7 @@ For shorter test output during development, use the quiet runner. It prints one 
 | Command | Coverage |
 | --- | --- |
 | `npm run -s test:quiet -- unit` | Simulation only, without Chromium |
-| `npm run -s test:quiet -- progression` | Simulation plus all seven story browser routes |
+| `npm run -s test:quiet -- progression` | Simulation, save menus and all seven story scenes |
 | `npm run -s test:quiet -- story` | Story browser routes only |
 | `npm run -s test:quiet -- browser` | All browser checks |
 | `npm run -s test:quiet` | Full `npm test` suite |

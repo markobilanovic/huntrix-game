@@ -97,6 +97,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     for(const n of state.notes) {
       if(n.carried || n.taken || Math.abs(p.x-n.x)>18 || Math.abs(p.y-20-n.y)>30) continue;
       n.taken=true;
+      hooks.onCollect?.(n);
       p.hp=MAX_HP;
       burst(n.x,n.y,"#ffe869",24);
       wave(n.x,n.y,"#ffdb40",26);

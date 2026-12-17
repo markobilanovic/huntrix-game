@@ -1,7 +1,7 @@
 "use strict";
 
-Skyway.createAudio = function() {
-  let audio, muted = false;
+Skyway.createAudio = function(preferences) {
+  let audio, muted = preferences.muted;
   const button=document.getElementById("sound");
   const playing=new Set();
   function stop() {
@@ -41,7 +41,7 @@ Skyway.createAudio = function() {
     });
   }
   button.onclick=()=>{
-    if(!button.classList.contains("silent")) muted=!muted;
+    if(!button.classList.contains("silent")) preferences.muted=muted=!muted;
     if(muted) stop();
     else { enableSound(); tune([494,659]); }
     updateButton();

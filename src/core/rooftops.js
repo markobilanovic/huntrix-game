@@ -2,8 +2,8 @@
 
 Skyway.rooftops = {
   name:"Trouble Above Seoul", width:1010, exitX:886,
-  decks:[{name:"Above Seoul",y:188,sky:"seoul",noteX:194}],
-  ledges:[{x:266,y:148,w:84,deck:0,noteX:308}],
+  decks:[{name:"Above Seoul",y:188,sky:"seoul",noteX:194,noteId:"terrace"}],
+  ledges:[{x:266,y:148,w:84,deck:0,noteX:308,noteId:"balcony"}],
   gap:{left:525,right:589,control:652},
   spawn:[130,91,50], barriers:[], patrols:[]
 };
