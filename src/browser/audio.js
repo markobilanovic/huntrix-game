@@ -6,6 +6,31 @@ Skyway.createAudio = function(preferences) {
   const buses={};
   const button=document.getElementById("sound");
   const playing=new Set();
+  const tracks=Skyway.menuTracks;
+  let selected=0, pausedAt=null;
+  function syncTrack(offset=0) {
+    music?.setScene(level,pausedAt===null?tracks[selected].id:null,offset);
+  }
+  function changeTrack(step) {
+    selected=(selected+step+tracks.length)%tracks.length;
+    pausedAt=null;
+    enableSound();
+    syncTrack();
+    updateButton();
+  }
+  function togglePlayback() {
+    if(pausedAt===null && audio?.state==="running") {
+      pausedAt=music.position();
+      syncTrack();
+    } else {
+      const offset=pausedAt ?? 0;
+      pausedAt=null;
+      if(!audio && muted) preferences.muted=muted=false;
+      enableSound();
+      syncTrack(offset);
+    }
+    updateButton();
+  }
   function stop() {
     for(const source of playing) source.stop();
     playing.clear();
@@ -13,13 +38,26 @@ Skyway.createAudio = function(preferences) {
   function updateButton() {
     for(const control of [button,document.querySelector(".menuSound")]) {
       if(!control) continue;
-      const silent=audio?.state!=="running" && !muted && !!window.AudioContext &&
-        (control!==button || !!document.querySelector("main.intro"));
+      const silent=control===button && audio?.state!=="running" && !muted &&
+        !!window.AudioContext && !!document.querySelector("main.intro");
       control.classList.toggle("silent",silent);
       control.querySelector("use").setAttribute("href",muted || silent?"#mute":"#volume");
       control.title=silent?"Enable sound":muted?"Turn sound on":"Mute sound";
       control.setAttribute("aria-label",control.title);
     }
+    const player=document.querySelector(".musicPlayer");
+    if(!player) return;
+    const running=pausedAt===null && audio?.state==="running";
+    const silent=muted || !volumes.music;
+    player.classList.toggle("playing",running && !silent);
+    const title=player.querySelector("strong");
+    if(title.textContent!==tracks[selected].title) title.textContent=tracks[selected].title;
+    player.querySelector(".trackStatus").textContent=pausedAt!==null?"Paused":
+      silent?"Muted":running?"Now playing":"Soundtrack";
+    const play=player.querySelector(".playMusic");
+    play.title=running?"Pause music":"Play music";
+    play.setAttribute("aria-label",play.title);
+    play.querySelector("use").setAttribute("href",running?"#pause":"#playIcon");
   }
   function updateLevels() {
     if(!audio) return;
@@ -29,7 +67,7 @@ Skyway.createAudio = function(preferences) {
     buses.music.gain.setTargetAtTime(silent?0:volume,audio.currentTime,silent ? .012 : .06);
   }
   document.addEventListener("visibilitychange",updateLevels);
-  function enableSound() {
+  function enableSound({autoplay=false}={}) {
     if (muted || !window.AudioContext) return;
     if(!audio) {
       audio=new AudioContext();
@@ -40,12 +78,13 @@ Skyway.createAudio = function(preferences) {
         bus.connect(audio.destination);
       }
       music=Skyway.createMusic(audio,buses.music);
-      music.setScene(level);
+      syncTrack();
       updateLevels();
       updateButton();
     }
-    // A blocked autoplay attempt can stay pending until the first menu gesture.
-    if (audio.state === "suspended") audio.resume().catch(updateButton);
+    // A pending resume can turn the first tap on Play into a tap on Pause.
+    // Let the browser start an allowed context, and retry blocked audio on input.
+    if (!autoplay && audio.state==="suspended") audio.resume().catch(updateButton);
   }
   function tune(pitches, duration=.09, peak=.095) {
     if (!audio || muted || !volumes.effects) return;
@@ -74,37 +113,48 @@ Skyway.createAudio = function(preferences) {
   }
   button.onclick=toggle;
 
+  function volumeSlider(key,name,readout) {
+    const slider=document.createElement("input");
+    slider.type="range";
+    slider.value=volumes[key];
+    slider.setAttribute("aria-label",name);
+    function display() {
+      const value=slider.value+"%";
+      if(readout) readout.textContent=value;
+      slider.setAttribute("aria-valuetext",value);
+    }
+    display();
+    slider.oninput=()=>{
+      volumes[key]=slider.valueAsNumber;
+      display();
+      updateLevels();
+      updateButton();
+      preferences.write(false);
+    };
+    if(key==="effects") slider.onchange=()=>tune([523,784]);
+    return slider;
+  }
   function addControls(parent) {
     const controls=document.createElement("div");
     controls.className="volumes";
     for(const [key,name] of [["music","Music"],["effects","Sound effects"]]) {
       const label=document.createElement("label");
-      const slider=document.createElement("input");
       const readout=document.createElement("span");
       readout.setAttribute("aria-hidden","true");
-      slider.type="range";
-      slider.value=volumes[key];
-      slider.setAttribute("aria-label",name);
-      function display() {
-        readout.textContent=slider.value+"%";
-        slider.setAttribute("aria-valuetext",readout.textContent);
-      }
-      display();
-      slider.oninput=()=>{
-        volumes[key]=slider.valueAsNumber;
-        display();
-        updateLevels();
-        preferences.write(false);
-      };
-      if(key==="effects") slider.onchange=()=>tune([523,784]);
-      label.append(name,slider,readout);
+      label.append(name,volumeSlider(key,name,readout),readout);
       controls.append(label);
     }
     parent.append(controls);
   }
 
-  function scene(next) { level=next; music?.setScene(level); }
+  function scene(next) {
+    level=next;
+    selected=0;
+    pausedAt=null;
+    syncTrack();
+  }
   function pause(value) { paused=value; updateLevels(); }
 
-  return {enableSound,tune,stop,updateButton,scene,pause,toggle,addControls,get muted() { return muted }};
+  return {enableSound,tune,stop,updateButton,scene,pause,toggle,addControls,
+    changeTrack,togglePlayback,volumeSlider,get muted() { return muted }};
 };

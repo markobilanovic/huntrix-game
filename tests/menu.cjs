@@ -117,6 +117,10 @@ async function run() {
       return menu.scrollHeight<=menu.clientHeight && menu.scrollWidth<=menu.clientWidth;
     });
     assert.ok(await fits(),"short landscape title");
+    await phone.tap(".nextTrack");
+    assert.equal(await phone.innerText(".musicPlayer strong"),"Takedown");
+    await phone.tap(".previousTrack");
+    assert.equal(await phone.innerText(".musicPlayer strong"),"Golden");
     await phone.getByRole("button",{name:"Story Mode"}).tap();
     await phone.tap(".filled");
     assert.ok(await fits(),"short landscape scenes");

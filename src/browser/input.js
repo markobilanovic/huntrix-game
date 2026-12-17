@@ -24,7 +24,7 @@ Skyway.bindInput = function(app, mobile, sound) {
       return;
     }
     if(app.inMenu) {
-      if(!e.repeat && !e.target.closest(".menuSound")) enableSound();
+      if(!e.repeat && !e.target.closest(".menuSound,.playMusic")) enableSound();
       return;
     }
     if(app.menus.mode || e.shiftKey) return;
@@ -34,7 +34,7 @@ Skyway.bindInput = function(app, mobile, sound) {
   });
   window.addEventListener("keyup",e=>app.simulation?.world.state.keys.delete(e.code));
   function unlock(e) {
-    if(!e.target.closest("#sound,.menuSound")) enableSound();
+    if(!e.target.closest("#sound,.menuSound,.playMusic")) enableSound();
   }
   window.addEventListener("pointerdown",unlock);
   window.addEventListener("pointerup",unlock);

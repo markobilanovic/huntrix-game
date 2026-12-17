@@ -29,7 +29,12 @@
 #titleScreen button:enabled:hover { border-color:var(--gold); filter:brightness(1.12); box-shadow:0 0 1em #c997ff52 }
 #titleScreen button:focus-visible { outline-color:#ffde86 }
 #titleScreen button svg { font-size:1.22em }
-.title .menuBody { margin-left:max(7cqw,(100cqw - 1400px)/2); width:calc(36 * var(--unit)) }
+.title .menuBody {
+  --left:calc(36 * var(--unit));
+  display:grid; grid-template-columns:var(--left) clamp(285px,30cqw,380px);
+  width:min(86cqw,1400px); justify-content:space-between; align-items:center;
+}
+.title .menuBody > :not(.musicPlayer) { grid-column:1 }
 .title img { display:block; width:100%; filter:drop-shadow(0 0 15px #bd63ff58) }
 .subtitle,.kicker {
   display:flex; align-items:center; justify-content:center; gap:.85em;
@@ -113,9 +118,55 @@
 .panel th { color:var(--gold) }
 .panel label { display:block; text-align:left; color:#edd9ff }
 .panel #saveName { background:#130c24; border:1px solid var(--border); color:white; padding:.7em; border-radius:.6em; font:inherit; user-select:text }
-#titleScreen .menuSound {
-  position:absolute; right:3.6cqw; top:4cqh; width:46px; height:46px; padding:0;
-  border-radius:50%; color:var(--gold);
+.musicPlayer {
+  grid-column:2; grid-row:3; text-align:left; font-size:clamp(14px,1.52cqw,19px);
+  border-radius:1.25em; border:1px solid #d8baff8c; padding:1.1em 1.25em .8em;
+  background:linear-gradient(125deg,#372056eb,#150e2de8 85%); backdrop-filter:blur(14px);
+  box-shadow:inset 0 1px #ffefff22,0 12px 38px #0f052771;
+}
+.trackInfo,.trackLabel,.transport,.equalizer { display:flex; align-items:center }
+.trackInfo { gap:1em; padding-bottom:.85em; border-bottom:1px solid #e7caff33 }
+.trackLabel {
+  gap:.65em; margin-bottom:.55em; color:var(--gold); font-weight:800;
+  font-size:.64em; text-transform:uppercase; letter-spacing:.17em;
+}
+.trackInfo strong { display:block; font-size:1.6em; letter-spacing:-.035em; line-height:1.05 }
+.record {
+  display:grid; place-items:center; width:4.1em; aspect-ratio:1; border-radius:50%;
+  border:1px solid #aa84e6; box-shadow:0 3px 10px #12092799;
+  background:conic-gradient(from -30deg,#f4cfef55,transparent 13%,transparent 37%,#e3adff55 50%,transparent 64%,transparent 87%,#f4cfef55),
+    repeating-radial-gradient(circle,#170e30 0 2px,#392662 2px 3px);
+}
+.record svg {
+  width:52%; height:52%; padding:10%; color:#381750;
+  background:linear-gradient(135deg,#fff3b5,#ffa370); border-radius:50%;
+}
+.equalizer { height:1em; gap:2px }
+.equalizer i { width:2px; height:100%; border-radius:2px; background:currentColor; transform:scaleY(.28) }
+.playing .equalizer i { animation:meter .65s ease-in-out infinite alternate }
+.equalizer i:nth-child(2) { animation-delay:-.6s }
+.equalizer i:nth-child(3) { animation-delay:-.25s }
+.equalizer i:nth-child(4) { animation-delay:-.8s }
+.equalizer i:nth-child(5) { animation-delay:-.15s }
+@keyframes meter { to { transform:scaleY(1) } }
+@media (prefers-reduced-motion:reduce) { .playing .equalizer i { animation:none } }
+.transport { margin-top:.7em; gap:.18em }
+#titleScreen .transport button {
+  padding:0; width:44px; flex:none; border:0; border-radius:50%;
+  background:transparent; box-shadow:none; color:#efe4ff;
+}
+#titleScreen .transport button:hover { background:#ffffff17 }
+#titleScreen .transport .playMusic {
+  width:max(44px,2.7em); aspect-ratio:1; color:#2c1548;
+  background:linear-gradient(135deg,#fff1ae,#ffbb73); box-shadow:0 0 16px #ffbd7333;
+}
+.previousTrack svg { transform:scaleX(-1) }
+#titleScreen .transport .menuSound { margin-left:auto; color:var(--gold) }
+.transport input { min-width:0; width:30%; margin:0; height:44px; accent-color:#ffcf82; cursor:pointer; touch-action:none }
+@container (max-width:740px) {
+  .title .menuBody { width:94cqw; grid-template-columns:min(42cqw,310px) min(47cqw,310px) }
+  .musicPlayer { padding:.9em }
+  .transport { gap:0 }
 }
 .volumes {
   display:grid; gap:2px; margin:.65em 0 0; font-size:clamp(14px,1em,16px);
@@ -151,8 +202,9 @@
   background:#180e30ec; border:1px solid #bca0ee77; border-radius:1em; color:#ffe29a; font-weight:700;
 }
 #titleScreen small { font-size:13px }
+#titleScreen.title:not([hidden]) + #saveStatus,#titleScreen.title small { bottom:auto; top:3% }
 @container (max-height:520px) {
-  .title .menuBody { width:clamp(235px,min(38cqw,73cqh),320px) }
+  .title .menuBody { --left:clamp(235px,min(38cqw,73cqh),320px) }
   .subtitle { margin:.6em 0 1.5em; font-size:clamp(8px,1.35cqw,12px) }
   #titleScreen .choices button { gap:.7em; padding:.48em .8em }
   .kicker { font-size:10px }
@@ -179,8 +231,11 @@
   .panel .menuBody { padding:8px 18px }
   .storyActions { margin-top:2cqh }
 }
+@container (max-aspect-ratio:1/1) or (max-width:540px) {
+  .title .menuBody { margin:auto; width:min(92cqw,420px); display:block }
+  .musicPlayer { width:min(100%,330px); margin:1.4em auto 0 }
+}
 @container (max-aspect-ratio:1/1) {
-  .title .menuBody { margin:auto; width:min(75cqw,440px) }
   .subtitle { font-size:2.5cqw }
   .slotGrid,.sceneGrid { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .saves .menuBody,.chapters .menuBody { padding-top:80px }

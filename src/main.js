@@ -152,7 +152,7 @@ Skyway.app = (() => {
   else if(location.search==="?skyway") skyway();
   else {
     menu();
-    if(saves.volumes.music>0) sound.enableSound();
+    if(saves.volumes.music>0) sound.enableSound({autoplay:true});
   }
   requestAnimationFrame(frame);
   return app;

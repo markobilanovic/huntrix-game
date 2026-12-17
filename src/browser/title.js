@@ -35,14 +35,35 @@ Skyway.createTitle = function(scenes,saves,sound,mobile,play,skyway) {
     const body=screen("title",`
       <img src="assets/logo.svg" alt="HUNTR/X">
       <div class="subtitle">Shattered Harmony</div>
-      <div class="choices"></div>`);
+      <div class="choices"></div>
+      <section class="musicPlayer" aria-label="Music player">
+        <div class="trackInfo">
+          <div class="record" aria-hidden="true">${icon("note")}</div>
+          <div>
+            <div class="trackLabel"><span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="trackStatus"></span></div>
+            <strong aria-live="polite"></strong>
+          </div>
+        </div>
+        <div class="transport"></div>
+      </section>`);
     const choices=body.querySelector(".choices");
     const last=saves.last;
     if(last>=0) button(choices,"Continue",()=>play(last),"gold","playIcon");
     button(choices,"Story Mode",slots,last<0?"gold":"","bookIcon");
     button(choices,"Seoul Skyway",skyway,"","skyIcon");
     button(choices,"Settings",settings,"","settingsIcon");
-    button(root,"",sound.toggle,"menuSound","volume");
+    const transport=body.querySelector(".transport");
+    function control(label,action,style,symbol) {
+      const b=button(transport,"",action,style,symbol);
+      b.title=label;
+      b.setAttribute("aria-label",label);
+    }
+    control("Previous track",()=>sound.changeTrack(-1),"previousTrack","skipTrack");
+    control("Play music",sound.togglePlayback,"playMusic","playIcon");
+    control("Next track",()=>sound.changeTrack(1),"nextTrack","skipTrack");
+    control("Mute sound",sound.toggle,"menuSound","volume");
+    transport.append(sound.volumeSlider("music","Music volume"));
     sound.updateButton();
   }
 

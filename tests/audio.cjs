@@ -11,9 +11,9 @@ async function blockedAutoplay() {
     const page=await browser.newPage();
     page.setDefaultTimeout(5000);
     await page.goto(url);
-    await page.waitForSelector('.menuSound[aria-label="Enable sound"]');
+    await page.waitForSelector('.playMusic[aria-label="Play music"]');
     await page.keyboard.press("ArrowDown");
-    await page.waitForSelector('.menuSound[aria-label="Mute sound"]');
+    await page.waitForSelector('.playMusic[aria-label="Pause music"]');
   } finally {
     await browser.close();
   }
@@ -33,6 +33,7 @@ async function run() {
       const start=AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start=function(...args) {
         window.tracks.push(this);
+        this.startOffset=args[1];
         this.addEventListener("ended",()=>this.finished=true);
         return start.apply(this,args);
       };
@@ -60,8 +61,27 @@ async function run() {
 
     await page.goto(url);
     const menu=await loop(0);
-    assert.equal(await page.locator(".menuSound").getAttribute("aria-label"),"Mute sound");
+    const title=page.locator(".musicPlayer strong");
+    assert.equal(await title.textContent(),"Golden");
+    assert.equal(await page.locator(".musicPlayer .menuSound").count(),1);
+    await click("Next track");
+    const chapter=await loop(1);
+    assert.notEqual(chapter,menu);
+    assert.equal(await title.textContent(),"Takedown");
+    await page.waitForFunction(()=>tracks[0].finished);
+    await click("Pause music");
+    await page.waitForFunction(()=>tracks[1].finished);
+    await click("Play music");
+    assert.equal(await loop(2),chapter);
+    assert.ok(await page.evaluate(()=>tracks[2].startOffset>tracks[2].loopStart));
+    await click("Previous track");
+    assert.equal(await loop(3),menu);
+    await click("Mute sound");
+    assert.equal(await page.locator(".trackStatus").textContent(),"Muted");
+    await click("Turn sound on");
+    await page.locator(".transport input").press("End");
     await click("Settings");
+    assert.equal(await music.inputValue(),"100");
     await music.press("Home");
     await effects.press("End");
     await effects.press("ArrowLeft");
@@ -77,7 +97,7 @@ async function run() {
     await click("Back");
     await click("Story Mode");
     await click("New Game · Save 1");
-    assert.notEqual(await loop(1),menu);
+    assert.equal(await loop(1),chapter);
     await key("Enter");
     await key("p");
     assert.equal(await music.inputValue(),"100");
