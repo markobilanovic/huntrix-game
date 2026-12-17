@@ -142,7 +142,13 @@ Teach individual abilities before combining them. Use both shield orientations n
 
 ### Visual communication
 
-Show relationships through cables, matching lights, visible mechanisms, cracked surfaces and predictable hazard warnings. Let the player form a theory before providing hints. Use short contextual dialogue or Sussie rather than lengthy tutorial overlays.
+Chapter 1 introduces the hunters and their abilities. Only this chapter uses automatic prompts that show who to select, where to stand or which action to take.
+
+From Chapter 2 onward, let players discover the solution through cables, matching lights, visible mechanisms, cracked surfaces and predictable hazard warnings. Keep these clues clear for children who cannot read yet. For example, a cracked wall can suggest that it might break. Leave it to the player to try Mira’s kick.
+
+Give players time to form a theory before offering hints. Keep any hints from dialogue or Sussie brief.
+
+Team meeting spots may glow in every chapter to show where the group can reunite.
 
 ### Recovery and accessibility
 
