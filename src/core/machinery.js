@@ -6,6 +6,7 @@ Skyway.machinery = {
   spawn:[88,128,48],barriers:[],patrols:[],
   ledges:[{x:437,y:147,w:116,deck:0}],
   boards:202,debris:329,guard:689,device:814,gate:882,
+  crossers:[0], gateTrigger:"device",
   crane:{left:566,right:742,screen:570}
 };
 
@@ -86,12 +87,12 @@ Skyway.createCrane = function(world,effects,say) {
     say(2,"It’s locked in! I’ll take the front.");
   }
 
-  function hint() {
+  function hint(names) {
     const s=state.site;
     if(s.boards) return "Face the cracked boards with Mira and kick up close.";
     if(!s.clear) return s.covered ?
-      "Leave Zoey here and walk Rumi to the right, past the striped posts." :
-      "Stand Zoey under the shaking beam and raise her shield. Catch the falling debris for Rumi.";
+      "Leave Zoey here and walk "+names+" to the right, past the striped posts." :
+      "Stand Zoey under the shaking beam and raise her shield. Catch the falling debris for "+names+".";
     if(s.lowering) return "The platform is lowering. You can switch hunters while it moves.";
     if(s.hoist<1) return "Walk Rumi right until she stops below the booth. Jump straight up to lower the platform.";
     if(s.powered) return s.guarding ?

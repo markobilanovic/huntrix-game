@@ -218,6 +218,19 @@ run.clearInput();
 console.log(run.world.state.team[0].x);
 ```
 
+### Editing the construction puzzles
+
+The [construction site](src/core/site.js) and [rooftop machinery](src/core/machinery.js) share two required fields. Neither has a default. All positions use world units from the left edge of the level.
+
+| Field | Meaning | Site | Machinery |
+| --- | --- | --- | --- |
+| `crossers` | Unique hunter indices required to clear the debris lane. Use 0 for Rumi and 1 for Mira. Zoey provides cover. List at least one hunter. | `[0,1]` | `[0]` |
+| `gateTrigger` | The coordinate field wired to the gate. A guarded hit on the device either opens the gate directly or leaves a separate target to shoot through the slot. | `"target"` | `"device"` |
+
+The list controls lamp order and tutorial priority. Hunters can cross in any order. While Zoey covers `debris`, all listed hunters must have landed at least 36 units beyond it at the same time. Each lamp responds to horizontal position even during a jump.
+
+Both layouts need `device` and `gate`. For `"target"`, set `target` beyond the gate within the level. For `"device"`, omit `target`. The optional `crane` adds a moving deck and uses the first ledge as its control booth. Keep timers, damage and completion flags in the simulation.
+
 ### Editing the tower
 
 List decks from bottom to top with decreasing `y` values. Each deck has a `noteX` and a `sky` matching an opaque PNG in `assets/`. Each deck below the summit needs a `liftX` connecting it to the next deck. Travel alternates right and left, starting to the right. The current portal sits on the left of the summit.

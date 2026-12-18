@@ -3,7 +3,7 @@
 Skyway.createSiteView = function(world,drawing) {
   const {state,tower}=world;
   const {ctx,rect,oval,poly,star,glow,ring}=drawing;
-  const {debris,guard,device,boards,gate}=tower;
+  const {debris,guard,device,boards,gate,crossers,gateTrigger}=tower;
   const {sin,PI}=Math;
   const {fox,crystal}=Skyway.createCompanion(state,drawing);
   const ink="#140e29",steel="#50446e",edge="#968bc2",gold="#ffb34e";
@@ -96,8 +96,8 @@ Skyway.createSiteView = function(world,drawing) {
       stripes(a-7,177,15);
       rect(a-7,186,15,2,c);
     }
-    for(let i=0;i<(tower.crane?1:2);i++) {
-      const a=x+38+i*12;
+    for(let n=0;n<crossers.length;n++) {
+      const i=crossers[n], a=x+38+n*12;
       oval(a,117,5,5,ink);
       oval(a,117,3,3,s.clear || state.team[i].x>=debris+36?mint:Skyway.colors[i]);
     }
@@ -175,20 +175,21 @@ Skyway.createSiteView = function(world,drawing) {
     line([x-13,161,x-4,166,x+11,159,x+18,147],ink,2);
   }
   function shutter(s) {
-    const live=tower.crane ? s.guarding : !s.boards;
+    const slot=gateTrigger==="target";
+    const live=slot ? !s.boards && !s.powered : s.guarding;
     const x=gate,c=s.opening?mint:live?pink:steel;
-    const target=tower.crane?device:tower.target;
+    const target=tower[gateTrigger];
     drawing.cable([target,166,target,62,x,62,x,84],c,state.time,live && s.gate<1);
     // A firing slot through the closed shutter lines up with Mira's stars.
     const y=188-s.gate*104;
     for(let a=y-10;a>88;a-=10) {
-      if(!tower.crane && a>y-35 && a<y-15) continue;
+      if(slot && a>y-35 && a<y-15) continue;
       rect(x-15,a,30,9,steel);rect(x-15,a,30,2,edge);
     }
     if(s.gate<1) stripes(x-16,y-10,32);
     beam(x-23,81,46);lamp(x,86,c);
     for(const a of [x-18,x+15]) rect(a,90,3,98,edge);
-    if(tower.crane) return;
+    if(!slot) return;
     if(live && !s.opening) arrowPad(x-49,66,pink);
     rect(target-3,166,6,22,ink);
     oval(target,166,17,17,ink);

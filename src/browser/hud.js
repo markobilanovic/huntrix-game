@@ -77,7 +77,7 @@ Skyway.createHUD = function(simulation) {
       if(tower.crane) {
         $("place").textContent=s.boards?"Blocked passage →":!s.clear?"Unstable scaffold →":
           s.lowering?"Lowering platform…":s.hoist<1?"Crane controls ↑":
-          s.powered?"Power surge →":"Garden entrance →";
+          s.powered?"Power surge →":!s.opening?"Locked gate →":"Garden entrance →";
       } else $("place").textContent=!s.clear?"Unstable scaffold →":s.powered?"Power surge →":
         s.boards?"Maintenance passage →":!s.opening?"Locked gate →":"Meet at the crane →";
     }

@@ -2,7 +2,7 @@
 
 **Goal** — Reduce the code and context an agent needs to read, write and test when building a chapter. A familiar puzzle should take a layout change and a focused test. Keep the existing simulation, Canvas 2D renderer and offline launch.
 
-**Start here** — Read [AGENTS.md](AGENTS.md), pick the first available task below and inspect only its listed files and relevant tests. The [development guide](README.md#where-to-make-changes) maps other systems to files. All tasks are proposed. No engine migration or new chapter is part of this work.
+**Start here** — Read [AGENTS.md](AGENTS.md), pick the first available task below and inspect only its listed files and relevant tests. The [development guide](README.md#where-to-make-changes) maps other systems to files. No engine migration or new chapter is part of this work.
 
 ## Pilot and task order
 
@@ -10,11 +10,25 @@ Use the construction site and rooftop machinery as the pilot. They already share
 
 Complete 1 and 2 in order. Tasks 3 and 4 can proceed independently once the layout fields are agreed. Coordinate edits to `index.html` and shared tests. Finish with 5.
 
-- [ ] **1. Establish the baseline.** Review [simulation tests](tests/simulation.test.cjs) and the [site](tests/site.cjs) and [machinery](tests/machinery.cjs) routes. Trace one change, such as moving the debris lane, from definition through collision, drawing, guide and map. Record which files need edits. Add tests only for missing behavior, especially retries, lost cover and different crossing counts.
-- [ ] **2. Define the smallest reusable layout.** Start with [site](src/core/site.js) and [machinery](src/core/machinery.js). Keep existing coordinates where possible. Make the crossing requirement and gate trigger explicit in plain JavaScript data. Document field meanings, units and defaults. Check bounds and required references in tests. Keep live timers, damage and completion flags in the session. Both existing layouts must retain their timing and puzzle order.
+- [x] **1. Establish the baseline.** Review [simulation tests](tests/simulation.test.cjs) and the [site](tests/site.cjs) and [machinery](tests/machinery.cjs) routes. Trace one change, such as moving the debris lane, from definition through collision, drawing, guide and map. Record which files need edits. Add tests only for missing behavior, especially retries, lost cover and different crossing counts.
+- [x] **2. Define the smallest reusable layout.** Start with [site](src/core/site.js) and [machinery](src/core/machinery.js). Keep existing coordinates where possible. Make the crossing requirement and gate trigger explicit in plain JavaScript data. Document field meanings, units and defaults. Check bounds and required references in tests. Keep live timers, damage and completion flags in the session. Both existing layouts must retain their timing and puzzle order.
 - [ ] **3. Separate reusable mechanics from scene events.** Start with debris coverage and clearing. Let both scenes use one rule for cover, crossing and reset. Keep dialogue, crane movement and story transitions in scene code. Review [simulation selection](src/core/simulation.js) so a new layout can opt into the shared behavior without comparing object identity. Verify wrong-order actions, backtracking, switching, riders and two independent sessions. Extract boards, emitters or gates in separate changes only where reuse simplifies the callers.
 - [ ] **4. Share scenery and effects.** Reuse the helpers in [site drawing](src/render/site.js) and [machinery drawing](src/render/machinery.js). Draw hazards, warning states and the [map](src/render/scenery.js) from the same layout and session state as collision logic. Check [renderer selection](src/render/renderer.js) and menu previews. Compare desktop and phone-size screenshots before and after. Consider caching static layers only if profiling shows a benefit.
 - [ ] **5. Prove reuse and write the reference.** Add a test-only layout with a relocated hazard and a different crossing requirement. Exercise it through normal simulation inputs and preview it with the existing renderer. It should need no new branch in shared mechanics, rendering or guidance. Keep the fixture out of saves and chapter selection. Add a short, working authoring example to the development guide with field names, component entry points and relevant test commands.
+
+## Task 1 baseline — moving the debris lane
+
+Moving the lane within the existing route takes **one production file per scene**. Change `debris`, the world-space x coordinate, in [site.js](src/core/site.js) (222) or [machinery.js](src/core/machinery.js) (329). The following consumers already follow it. Changing **who must cross** is the part that needs edits in several places.
+
+| Path | Current behavior |
+| --- | --- |
+| Movement and collision | [Travel bounds](src/core/travel.js) call `site.limit`. Both site and crane limits stop Zoey at the lane and uncovered teammates 41 units before it, without pulling anyone back. `site.advance` drops rocks there. [Combat](src/core/combat.js) checks the shield hit. Cover requires a previous catch and a raised shield still spanning the lane. |
+| Completion | `site.visit` checks the first two hunters at the site, only Rumi at the crane. All required hunters must currently have a floor and be at least 36 units past the lane while covered. Once clear, backtracking is safe. |
+| Drawing | [Site drawing](src/render/site.js) supplies `dropZone` to [machinery](src/render/machinery.js). It repeats the one-or-two rule and the 36-unit threshold. Individual lights check position alone, so they can turn green in midair. |
+| Chapter 1 guide | [Guide logic](src/core/guidance.js) repeats the count, distance and floor checks. It points to the shield at the lane, then 49 units beyond it. [Markers](src/render/guidance.js) and [HUD controls](src/browser/hud.js) consume that result. |
+| Map | [Scenery](src/render/scenery.js) scales `tower.debris` to the map and removes its marker when `site.clear` becomes true. |
+
+For a relocation, review the site test's fixed 222 and 258 assertions in [simulation.test.cjs](tests/simulation.test.cjs) and the timed inputs in [site](tests/site.cjs), [machinery](tests/machinery.cjs) and [chapter](tests/chapter.cjs). A layout change may require adjusting test inputs. No coordinates were moved for this baseline.
 
 ## Behavior to preserve
 
@@ -30,4 +44,6 @@ After each task, check it off once verified and append a short note below with t
 
 ### Handoff log
 
-Planning only. Next up is task 1.
+**Task 1 complete.** Recorded the trace in `REFACTOR_PLAN.md`. Existing tests cover both crossing counts. Added two cases in `tests/simulation.test.cjs` for backtracking and a partial retry at the site, plus lost cover and landing at the crane. Unit and full quiet suites passed. No gameplay changes. Task 2 is next. Preserve the current light timing unless a visual change is requested.
+
+**Task 2 complete.** [Layout fields](README.md#editing-the-construction-puzzles) live in `src/core/site.js` and `src/core/machinery.js`. The simulation, `src/core/guidance.js` and `src/render/site.js` now read one list of crossers. The gate wiring follows the trigger, and `src/browser/hud.js` checks when the gate opens. Changing either rule now takes one layout edit. `tests/simulation.test.cjs` checks bounds, references and a crane variant with Mira and a separate target. Unit, both browser routes and the full suite passed. All 16 controlled screenshot comparisons matched in the puzzle areas. Three differed slightly at control edges. Tasks 3 and 4 are ready. The 36-unit threshold and the movement limits still have multiple callers to reconcile.

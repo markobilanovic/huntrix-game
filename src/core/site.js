@@ -4,12 +4,13 @@ Skyway.site = {
   name:"Trouble Above Seoul", width:1300, exitX:1170,
   decks:[{name:"Construction site",y:188,sky:"seoul"}],
   spawn:[82,42,132], ledges:[], barriers:[], patrols:[],
-  debris:222, guard:435, device:578, boards:718, gate:947, target:1075
+  debris:222, guard:435, device:578, boards:718, gate:947, target:1075,
+  crossers:[0,1], gateTrigger:"target"
 };
 
 Skyway.createSite = function(world,effects,clearInput) {
   const {tower,state,decks}=world;
-  const {debris,guard,device,boards,gate,target}=tower;
+  const {debris,guard,device,boards,gate,target,crossers,gateTrigger}=tower;
   const floor=decks[0].y;
   const {burst,wave,tune,onChange}=effects;
   const crane=tower.crane && Skyway.createCrane(world,effects,say);
@@ -83,22 +84,21 @@ Skyway.createSite = function(world,effects,clearInput) {
     const at=x=>Math.abs(x-shot.x)<10 && Math.abs(shot.y-floor+22)<13;
     if(s.powered && at(device)) {
       if(guarding()) {
-        if(crane) s.opening=true;
+        if(gateTrigger==="device") s.opening=true;
         s.powered=false;
         s.bolt=null;
         burst(device,floor-22,"#81ffec",30);
         wave(device,floor-22,"#64fff0",38);
         tune([784,659,988]);
-        say(1,crane?"Gate’s opening! Come on!":"Power’s off. We’re clear!");
+        say(1,s.opening?"Gate’s opening! Come on!":"Power’s off. We’re clear!");
       } else burst(device-9,floor-22,"#ce80ff",6);
       return true;
     }
-    if(crane) return false;
-    if(s.boards && at(boards)) {
+    if(!crane && s.boards && at(boards)) {
       burst(boards-8,floor-22,"#ffbf7a",5);
       return true;
     }
-    if(!s.opening && at(target)) {
+    if(gateTrigger==="target" && !s.powered && !s.boards && !s.opening && at(target)) {
       s.opening=true;
       burst(target,floor-22,"#ff76ba",26);
       wave(target,floor-22,"#ff76ba",38);
@@ -175,7 +175,7 @@ Skyway.createSite = function(world,effects,clearInput) {
 
   function visit(p) {
     const s=state.site;
-    if(!s.clear && covered() && state.team.slice(0,crane?1:2).every(member=>member.x>=debris+36 && member.floor)) {
+    if(!s.clear && covered() && crossers.every(i=>state.team[i].x>=debris+36 && state.team[i].floor)) {
       s.clear=true;
       s.rock=null;
       wave(debris,floor-48,"#74ffed",30);
@@ -205,15 +205,16 @@ Skyway.createSite = function(world,effects,clearInput) {
 
   function hint() {
     const s=state.site;
-    if(crane) return crane.hint();
+    if(!s.powered && !s.boards && !s.opening) return "Walk Mira to the pink arrows and fire right through the gate slot at the matching target.";
+    const names=crossers.map(i=>Skyway.names[i]).join(" and ");
+    if(crane) return crane.hint(names);
     if(!s.clear) return covered() ?
-      "Leave Zoey here. Walk Rumi and Mira past both striped posts, then bring Zoey through." :
+      "Leave Zoey here. Walk "+names+" past both striped posts, then bring Zoey through." :
       "Walk Zoey right to the falling rubble. Raise her shield and catch a piece. Leave her there while the others walk underneath.";
     if(s.powered) return guarding() ?
       "Leave Zoey facing right. Walk Mira to the pink floor marks behind her and fire right at the device." :
       "Walk Zoey to the cyan marks. Lower her shield to the front and face right to block a purple shot.";
     if(s.boards) return "Stand Mira beside the cracked boards, face right and kick.";
-    if(!s.opening) return "Walk Mira to the pink arrows and fire right through the gate slot at the matching target.";
     return "Bring all three hunters through the gate to the crane on the right.";
   }
 

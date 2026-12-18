@@ -344,6 +344,32 @@ test("Zoey can carry both teammates across the joined bridge to the fence",()=>{
   assert.ok(s.won && s.bridge.ready===3);
 });
 
+test("site layouts reference valid crossing hunters, obstacles and gate triggers",()=>{
+  for(const level of [Skyway.site,Skyway.machinery]) {
+    const {width,spawn,crossers,gateTrigger,crane}=level;
+    const inBounds=x=>Number.isFinite(x) && x>=0 && x<=width;
+    assert.ok(Number.isFinite(width) && width>=Skyway.VIEW);
+    assert.ok(spawn.length===Skyway.names.length && spawn.every(inBounds));
+    for(const key of ["debris","guard","device","boards","gate","exitX"]) {
+      assert.ok(inBounds(level[key]),level.decks[0].name+" "+key);
+    }
+    assert.ok(Array.isArray(crossers) && crossers.length>0);
+    assert.equal(new Set(crossers).size,crossers.length);
+    assert.ok(crossers.every(i=>i===0 || i===1));
+    assert.ok(gateTrigger==="device" || gateTrigger==="target");
+    assert.ok(inBounds(level[gateTrigger]));
+    if(gateTrigger==="target") assert.ok(level.target>level.gate);
+    if(crane) {
+      const booth=level.ledges[0];
+      assert.ok(booth && booth.deck===0 && booth.w>0);
+      assert.ok(booth.y>=0 && booth.y<level.decks[0].y);
+      assert.ok(inBounds(booth.x) && booth.x+booth.w<=crane.left);
+      assert.ok(inBounds(crane.left) && inBounds(crane.right));
+      assert.ok(crane.left<crane.screen && crane.screen<crane.right);
+    }
+  }
+});
+
 function construction() {
   const game=session(Skyway.site);
   const s=game.world.state;
@@ -407,6 +433,35 @@ test("scaffold warns before each drop, rejects front cover and allows safe retri
   game.pass(2);
   hold("KeyD",180);
   assert.ok(z.x>258);
+});
+
+test("site crossings depend on current positions and reset on a partial retry",()=>{
+  const {game,s,hold}=construction();
+  const {debris}=game.world.tower;
+  const guide=()=>Skyway.chapterGuide(game.world);
+  game.pass(2);
+  game.press("Space");
+  hold("KeyD",340);
+  game.pass(0);
+  hold("KeyD",400);
+  assert.equal(guide().hero,1);
+  hold("KeyA",180);
+  game.pass(1);
+  hold("KeyD",400);
+  assert.ok(s.team[0].x<debris && s.team[1].x>=debris+36);
+  assert.ok(s.site.covered && !s.site.clear);
+  assert.equal(guide().hero,0);
+
+  game.start();
+  assert.ok(!s.site.clear && !s.site.caught && !s.overhead);
+  assert.equal(guide().x,debris);
+  game.pass(2);
+  game.press("Space");
+  hold("KeyD",130);
+  assert.equal(s.team[2].x,debris);
+  assert.ok(!s.site.covered);
+  hold(null,180);
+  assert.ok(s.site.covered);
 });
 
 test("horizontal bolts pass under overhead cover, require a front block and a shot",()=>{
@@ -494,15 +549,15 @@ test("the firing mark is exposed without Zoey and safe behind her front shield",
   assert.ok(!s.site.powered);
 });
 
-function machinery() {
-  const game=session(Skyway.machinery);
+function machinery(level=Skyway.machinery) {
+  const game=session(level);
   const {state:s,tower}=game.world;
   const walk=(ticks,code="KeyD")=>{
     if(code) game.press(code);
     for(let i=0;i<ticks;i++) game.step();
     game.clearInput();
   };
-  function access() {
+  function cover() {
     game.pass(1);
     walk(110);
     walk(48,"KeyE");
@@ -511,6 +566,9 @@ function machinery() {
     walk(340);
     walk(300,"Space");
     assert.ok(s.site.covered);
+  }
+  function access() {
+    cover();
     game.pass(0);
     walk(560);
     assert.ok(s.site.clear && !s.site.hoist);
@@ -523,8 +581,67 @@ function machinery() {
     walk(240,null);
     assert.equal(s.site.hoist,1);
   }
-  return {game,s,tower,walk,access,dock};
+  return {game,s,tower,walk,cover,access,dock};
 }
+
+test("the crane layout can require Mira and a separate gate target",()=>{
+  const level={...Skyway.machinery,crossers:[1],gateTrigger:"target",target:958};
+  const {game,s,walk,cover}=machinery(level);
+  const guide=()=>Skyway.chapterGuide(game.world);
+  cover();
+  game.pass(0);
+  walk(560);
+  assert.ok(!s.site.clear);
+  assert.equal(guide().hero,1);
+  assert.match(game.site.hint(),/Mira/);
+  game.pass(1);
+  walk(250);
+  assert.ok(s.site.clear);
+  game.pass(0);
+  walk(120,"Space");
+  game.pass(2);
+  walk(240,null);
+  game.press("Space");
+  walk(650);
+  assert.ok(s.site.guarding);
+  game.pass(1);
+  walk(320);
+  game.press("Space");
+  game.clearInput();
+  walk(140,null);
+  assert.ok(!s.site.powered && !s.site.opening);
+  assert.equal(guide().x,level.gate-49);
+  walk(260);
+  walk(100,"Space");
+  assert.ok(s.site.opening);
+});
+
+test("lost crane cover stops Rumi in place and the lane clears only on landing",()=>{
+  const {game,s,tower,walk,cover}=machinery();
+  cover();
+  const [rumi,mira]=s.team;
+  game.pass(0);
+  walk(265);
+  const inside=rumi.x;
+  assert.ok(inside>tower.debris && inside<tower.debris+36);
+  game.pass(2);
+  walk(48,"KeyA");
+  assert.ok(s.site.caught && !s.site.covered);
+  game.pass(0);
+  walk(12);
+  assert.equal(rumi.x,inside);
+  assert.equal(Skyway.chapterGuide(game.world).x,tower.debris);
+
+  game.pass(2);
+  walk(48);
+  assert.ok(s.site.covered);
+  game.pass(0);
+  game.press("Space");
+  walk(50);
+  assert.ok(rumi.x>=tower.debris+36 && !rumi.floor && !s.site.clear);
+  walk(80,null);
+  assert.ok(rumi.floor && s.site.clear && mira.x<tower.debris);
+});
 
 test("machinery rejects wrong-order attacks, jumps and lifts until the lane is protected",()=>{
   const {game,s,tower,walk}=machinery();
