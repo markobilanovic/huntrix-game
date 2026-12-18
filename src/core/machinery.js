@@ -1,7 +1,7 @@
 "use strict";
 
 Skyway.machinery = {
-  kind:"site", chapter:1,
+  kind:"site", chapter:1, previewX:318,
   name:"Trouble Above Seoul",width:1120,exitX:996,
   decks:[{name:"Rooftop machinery",y:188,sky:"seoul"}],
   spawn:[88,128,48],barriers:[],patrols:[],

@@ -66,6 +66,7 @@ Skyway.createWorld = function(tower) {
   }
 
   return {
+    siteLayout:tower.kind==="site" ? Skyway.siteLayout(tower) : null,
     tower, state, decks, summit, ledges, platforms, lifts, reset, follow, exitX, atExit,
     riding, passengers, currentDeck, currentLock, nextHunter, nearbyLift
   };

@@ -186,6 +186,7 @@ Add future story browser routes to `test:story` in `package.json` so the progres
 | Opening movie, staging and effects | [core/apartment.js](src/core/apartment.js) and [render/apartment.js](src/render/apartment.js) |
 | Rooftop route, bridge, notes and fence | [core/rooftops.js](src/core/rooftops.js) and [render/rooftops.js](src/render/rooftops.js) |
 | Construction hazards, obstacles and gate | [core/site.js](src/core/site.js) and [render/site.js](src/render/site.js) |
+| Shared scaffolding, walkways, beams and lamps | [siteScenery.js](src/render/siteScenery.js) |
 | Falling debris, cover, crossing and movement stops | [core/debris.js](src/core/debris.js) |
 | Crane controls, platform and garden threshold | [core/machinery.js](src/core/machinery.js) and [render/machinery.js](src/render/machinery.js) |
 | Garden interaction, companion animation and crystal | [core/garden.js](src/core/garden.js) and [render/garden.js](src/render/garden.js) |
@@ -224,16 +225,21 @@ console.log(run.world.state.team[0].x);
 
 Set `kind:"site"` to select the shared simulation and renderer used by the [construction site](src/core/site.js) and [rooftop machinery](src/core/machinery.js). Set `chapter` to the chapter number. Only `chapter:1` enables tutorial prompts. Set the new number explicitly when copying a Chapter 1 layout.
 
-Both puzzles require the following two fields. Neither has a default. All horizontal positions use world units from the left edge of the level.
+The following fields control puzzle behavior. All horizontal positions use world units from the left edge of the level.
 
 | Field | Meaning | Site | Machinery |
 | --- | --- | --- | --- |
 | `crossers` | Unique hunter indices required to clear the debris lane. Use 0 for Rumi and 1 for Mira. Zoey provides cover. List at least one hunter. | `[0,1]` | `[0]` |
 | `gateTrigger` | The coordinate field wired to the gate. A guarded hit on the device either opens the gate directly or leaves a separate target to shoot through the slot. | `"target"` | `"device"` |
+| `screen` or `crane.screen` | Center of the metal screen that stops incoming bolts. Use `crane.screen` for a moving deck. | `screen:329` | `crane.screen:570` |
+
+These fields have no defaults. The optional `previewX` sets the left edge of the menu thumbnail. It defaults to 0. The machinery layout uses 318 to frame the booth and suspended deck.
 
 The list controls lamp order and tutorial priority. Hunters can cross in any order. While Zoey covers `debris`, all listed hunters must have landed at least 36 units beyond it at the same time. Each lamp responds to horizontal position even during a jump.
 
 Both layouts need `device` and `gate`. For `"target"`, set `target` beyond the gate within the level. For `"device"`, omit `target`. The optional `crane` adds a moving deck and uses the first ledge as its control booth. Keep timers, damage and completion flags in the simulation.
+
+The simulation, renderer and tutorial use `world.siteLayout` for the screen, bolt endpoint and firing positions. Read `state.site.debrisActive`, `emitterActive` and `targetReady` to draw equipment and warnings. The [map](src/render/scenery.js) shows pending obstacles, including inactive ones, until they are cleared.
 
 [Debris rules](src/core/debris.js) reset with each session attempt. The scene handles the first catch reported by `lane.advance` and the first successful crossing reported by `lane.tryClear`. Keep dialogue, sound cues and progression in the scene. Use `Skyway.pastDebris` for lights and `Skyway.crossedDebris` for checks that require landing.
 

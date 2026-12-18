@@ -358,6 +358,12 @@ test("site layouts reference valid crossing hunters, obstacles and gate triggers
     assert.ok(crossers.every(i=>i===0 || i===1));
     assert.ok(gateTrigger==="device" || gateTrigger==="target");
     assert.ok(inBounds(level[gateTrigger]));
+    const layout=Skyway.createWorld(level).siteLayout;
+    assert.ok(inBounds(layout.screen) && layout.screen<layout.boltEnd);
+    assert.ok(layout.boltEnd<layout.fireX && layout.fireX<level.guard);
+    assert.ok(level.guard<level.device && level.device<level.gate);
+    const preview=level.previewX ?? 0;
+    assert.ok(preview>=0 && preview+Skyway.VIEW<=width);
     if(gateTrigger==="target") assert.ok(level.target>level.gate);
     if(crane) {
       const booth=level.ledges[0];
@@ -521,7 +527,9 @@ test("site crossings depend on current positions and reset on a partial retry",(
 
 test("horizontal bolts pass under overhead cover, require a front block and a shot",()=>{
   const {game,s,hold,cross}=construction();
+  assert.ok(s.site.debrisActive && !s.site.emitterActive);
   cross();
+  assert.ok(!s.site.debrisActive && s.site.emitterActive);
   const z=s.team[2];
   game.pass(2);
   hold("KeyD",490);
@@ -539,7 +547,7 @@ test("horizontal bolts pass under overhead cover, require a front block and a sh
   hold("Space",10);
   assert.ok(s.site.powered);
   hold(null,80);
-  assert.ok(!s.site.powered && !s.site.bolt);
+  assert.ok(!s.site.powered && !s.site.bolt && !s.site.emitterActive);
 });
 
 test("boards require a close kick, the distant target opens the gate through a switch",()=>{
@@ -548,9 +556,9 @@ test("boards require a close kick, the distant target opens the gate through a s
   hold("KeyE",60);
   hold("KeyD",440);
   hold("Space",190);
-  assert.ok(s.site.boards && s.site.gate===0);
+  assert.ok(s.site.boards && !s.site.targetReady && s.site.gate===0);
   hold("KeyE",50);
-  assert.ok(!s.site.boards);
+  assert.ok(!s.site.boards && s.site.targetReady);
   game.pass(0);
   hold("KeyD",730);
   game.press("Space");
@@ -578,6 +586,21 @@ test("boards require a close kick, the distant target opens the gate through a s
   assert.ok(s.won && s.team.every(p=>p.hp===3));
   game.start();
   assert.ok(!s.won && !s.site.clear && s.site.powered && s.site.boards && !s.site.gate);
+});
+
+test("moving the firing screen moves the safe stop without moving the guarded shot",()=>{
+  const level={...Skyway.site,screen:345};
+  const {game,s,cross,hold}=construction(level);
+  cross();
+  assert.equal(game.world.siteLayout.screen,level.screen);
+  assert.equal(s.team[1].x,level.screen+6-25);
+  game.pass(2);
+  game.press("Space");
+  hold("KeyD",500);
+  game.pass(1);
+  hold("KeyD",100);
+  assert.equal(s.team[1].x,level.guard-53);
+  assert.equal(Skyway.chapterGuide(game.world).x,s.team[1].x);
 });
 
 test("the firing mark is exposed without Zoey and safe behind her front shield",()=>{
@@ -707,9 +730,10 @@ test("machinery rejects wrong-order attacks, jumps and lifts until the lane is p
   assert.ok(rumi.x<tower.boards && rumi.floor);
   game.pass(1);
   walk(160,"Space");
-  assert.ok(s.site.boards);
+  assert.ok(s.site.boards && !s.site.debrisActive && !s.site.emitterActive);
   walk(120);
   walk(60,"KeyE");
+  assert.ok(s.site.debrisActive);
   walk(450);
   assert.ok(mira.x<tower.debris);
   game.pass(0);
@@ -743,12 +767,14 @@ test("booth accepts early or stationary jumps and docks once without stranding a
     walk(110,offset?"KeyD":null);
     assert.equal(rumi.floor,game.world.ledges[0]);
     assert.ok(s.site.hoist>0 && s.site.hoist<1);
+    assert.ok(!s.site.debrisActive && !s.site.emitterActive);
     game.pass(1);
     walk(100);
     assert.ok(mira.x<tower.crane.left && zoey.x===tower.debris);
     assert.equal(game.world.decks[0].w,tower.crane.left);
     walk(150,null);
     assert.equal(game.world.decks[0].w,tower.width);
+    assert.ok(s.site.emitterActive);
     game.pass(0);
     walk(70,"KeyE");
     assert.equal(rumi.floor,game.world.decks[0]);

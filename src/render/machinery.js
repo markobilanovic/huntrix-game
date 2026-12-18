@@ -1,10 +1,14 @@
 "use strict";
 
-Skyway.createMachineryView = function(world,drawing,site) {
+Skyway.createMachineryView = function(world,drawing,scenery,companion) {
   const {tower,state}=world;
-  const {left,right,screen}=tower.crane;
+  const {left,right}=tower.crane;
+  const {screen}=world.siteLayout;
+  const control=world.ledges[0];
+  const boothY=188+control.y-world.decks[0].y;
   const {ctx,rect,oval,poly,star,glow,ring}=drawing;
-  const {line,beam,stripes,lamp,scaffold,backdrop,walkway,supplies,dropZone,emitter,barricade,shutter,fox,crystal}=site;
+  const {line,beam,stripes,lamp}=scenery;
+  const {fox,crystal}=companion;
   const {sin,cos,PI}=Math;
   const ink="#19122f",steel="#62517b",amber="#ffbf53",mint="#6ffff1";
 
@@ -19,7 +23,7 @@ Skyway.createMachineryView = function(world,drawing,site) {
   }
 
   function booth(c) {
-    const {x,y,w}=world.ledges[0];
+    const {x,w}=control, y=boothY;
     for(const a of [x+7,x+w-15]) {
       rect(a,y,8,188-y,ink);rect(a+2,y,2,188-y,steel);
       line([a+4,y+29,a+(a<x+20?24:-16),y+5],ink,4);
@@ -35,7 +39,7 @@ Skyway.createMachineryView = function(world,drawing,site) {
     beam(x,y-61,w);
     rect(x,y-61,w,2,amber);
     beam(x,y,w);rect(x,y,w,2,c);
-    const a=x+54;
+    const a=x+w/2-4;
     rect(a-18,y-29,36,29,ink);rect(a-15,y-26,30,14,steel);
     if(state.site.hoist>0) line([a-8,y-23,a,y-16,a+8,y-23],c,2.5);
     for(let n=0;n<4;n++) rect(a-13+n*7,y-8,4,3,n%2?amber:c);
@@ -56,7 +60,8 @@ Skyway.createMachineryView = function(world,drawing,site) {
     line([359,34,409,-8,645,34,497,34,409,-8,747,34],ink,2);
     truss(339,32,426);
     stripes(344,52,46);
-    drawing.cable([543,84,543,65,517,65,517,49,725,49],c,state.time,s.clear && s.hoist<1);
+    const socket=control.x+control.w-10;
+    drawing.cable([socket,boothY-63,socket,65,socket-26,65,socket-26,49,right-17,49],c,state.time,s.clear && s.hoist<1);
     booth(c);
     for(const x of [left+18,right-18]) {
       for(const dx of [-5,5]) {
@@ -93,6 +98,7 @@ Skyway.createMachineryView = function(world,drawing,site) {
     // Shielded metal lip separates the safe bay from the exposed firing deck.
     rect(screen-5,148,10,40,ink);rect(screen-3,150,5,38,steel);
     stripes(screen-7,148,15);lamp(screen,140,s.guarding?mint:c);
+    if(!s.clear) rect(control.x-47,0,right-control.x+65,188,"#1a123b80");
   }
 
   function threshold(s) {
@@ -100,13 +106,13 @@ Skyway.createMachineryView = function(world,drawing,site) {
     const wash=ctx.createLinearGradient(x,0,x+190,0);
     wash.addColorStop(0,"#205c5600");wash.addColorStop(1,"#16695b91");
     rect(x,0,225,240,wash);
-    for(let a=x;a<1120;a+=18) {
+    for(let a=x;a<tower.width;a+=18) {
       rect(a,188,17,9,"#72465c");rect(a,188,17,2,"#ffdfaa");
       rect(a+2,192,13,1,"#af7472");
       rect(a,159,2,29,ink);
     }
     for(const y of [158,178]) rect(x,y,226,3,ink);
-    for(let a=x;a<1120;a+=10) {
+    for(let a=x;a<tower.width;a+=10) {
       const y=165+7*sin(a*.071)+4*cos(a);
       oval(a,y,12,13,"#163947");
       oval(a-2,y-6,9,8,"#21725e");
@@ -151,17 +157,5 @@ Skyway.createMachineryView = function(world,drawing,site) {
     }
   }
 
-  return function machinery(s) {
-    scaffold(5,18,3);scaffold(105,18,3);
-    supplies(8);supplies(222);
-    backdrop();
-    walkway(0,left);walkway(right,tower.width);
-    threshold(s);
-    if(s.boards) barricade();
-    dropZone(s);
-    hoist(s);
-    if(!s.clear) rect(390,0,370,188,"#1a123b80");
-    shutter(s);
-    emitter(s);
-  };
+  return {threshold,hoist};
 };

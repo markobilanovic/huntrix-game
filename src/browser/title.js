@@ -84,7 +84,7 @@ Skyway.createTitle = function(scenes,saves,sound,mobile,play,skyway) {
     const sim=Skyway.createSimulation(level);
     sim.start();
     const {state}=sim.world;
-    if(level===Skyway.machinery) state.camera=318;
+    if(level.previewX!=null) state.camera=level.previewX;
     if(level===Skyway.portal) {
       state.time=Skyway.portal.land;
       state.portal.phase="gone";

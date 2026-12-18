@@ -5,8 +5,19 @@ Skyway.site = {
   name:"Trouble Above Seoul", width:1300, exitX:1170,
   decks:[{name:"Construction site",y:188,sky:"seoul"}],
   spawn:[82,42,132], ledges:[], barriers:[], patrols:[],
-  debris:222, guard:435, device:578, boards:718, gate:947, target:1075,
+  debris:222, screen:329, guard:435, device:578, boards:718, gate:947, target:1075,
   crossers:[0,1], gateTrigger:"target"
+};
+
+// World-space positions shared by collision, scenery and Chapter 1 guidance.
+Skyway.siteLayout = function(tower) {
+  const screen=tower.crane?.screen ?? tower.screen;
+  return {
+    screen,
+    boltEnd:screen+(tower.crane?9:6),
+    fireX:tower.guard-53,
+    targetPadX:tower.gate-49
+  };
 };
 
 Skyway.createSite = function(world,effects,clearInput) {
@@ -16,7 +27,7 @@ Skyway.createSite = function(world,effects,clearInput) {
   const {burst,wave,tune,onChange}=effects;
   const lane=Skyway.createDebrisLane(world,burst);
   const crane=tower.crane && Skyway.createCrane(world,effects,say);
-  const boltEnd=crane ? tower.crane.screen+9 : 335;
+  const {boltEnd,fireX}=world.siteLayout;
   let notes=[];
 
   function reset(arrival) {
@@ -26,6 +37,9 @@ Skyway.createSite = function(world,effects,clearInput) {
     state.story={follow:true,line:null};
     state.site={boltIn:1.35,blocked:false,
       powered:true,boards:true,opening:false,gate:0,ready:0,derpy:null,
+      get debrisActive() { return !this.clear && !(crane && this.boards) },
+      get emitterActive() { return this.clear && this.powered && (!crane || this.hoist===1) },
+      get targetReady() { return gateTrigger==="target" && !this.powered && !this.boards },
       get covered() { return lane.covered() },
       get guarding() { return guarding() }};
     lane.reset(state.site);
@@ -53,7 +67,7 @@ Skyway.createSite = function(world,effects,clearInput) {
       if(zoey) return guard;
       // The screened bay is safe even when the shield turns away. Only
       // advance into the line of fire once Zoey intercepts the first bolt.
-      const stop=(guarding() ? guard-53 : boltEnd-25) - (p===state.team[0]?34:0);
+      const stop=(guarding() ? fireX : boltEnd-25) - (p===state.team[0]?34:0);
       return Math.max(p.x,stop);
     }
     if(s.boards) return boards-20;
@@ -93,7 +107,7 @@ Skyway.createSite = function(world,effects,clearInput) {
       burst(boards-8,floor-22,"#ffbf7a",5);
       return true;
     }
-    if(gateTrigger==="target" && !s.powered && !s.boards && !s.opening && at(target)) {
+    if(s.targetReady && !s.opening && at(target)) {
       s.opening=true;
       burst(target,floor-22,"#ff76ba",26);
       wave(target,floor-22,"#ff76ba",38);
@@ -115,10 +129,9 @@ Skyway.createSite = function(world,effects,clearInput) {
       say(2,"You say that like it’s a good thing.");
     }
     crane?.advance(s,dt);
-    if(crane && s.boards) return;
-    if(!s.clear) {
+    if(s.debrisActive) {
       if(lane.advance(dt,combat)) say(2,"Everyone under my shield!");
-    } else if(s.powered && (!crane || s.hoist===1)) {
+    } else if(s.emitterActive) {
       s.boltIn-=dt;
       if(s.boltIn<=0) {
         s.boltIn=2.15;

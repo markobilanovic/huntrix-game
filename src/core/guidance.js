@@ -20,7 +20,7 @@ Skyway.chapterGuide = function(world) {
   }
   if(site) {
     if(tower.chapter!==1) return;
-    const {boards,debris,crossers,crane,guard,gate}=tower;
+    const {boards,debris,crossers,crane,guard}=tower;
     if(site.boards && (crane || !site.powered)) {
       return action(boards,1,"kick",!mira.kick && Skyway.inKickReach(mira,boards,summit.y-21));
     }
@@ -40,7 +40,7 @@ Skyway.chapterGuide = function(world) {
       return action(guard,2,"shield",!!state.overhead);
     }
     if(site.powered || !site.opening) {
-      const x=site.powered ? guard-53 : gate-49;
+      const x=site.powered ? world.siteLayout.fireX : world.siteLayout.targetPadX;
       const ready=mira.dir===1 && mira.y===summit.y && (site.powered ?
         mira.x>=x-19 : mira.x>=x-33);
       return action(x,1,"pulse",ready);

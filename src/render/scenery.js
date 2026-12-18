@@ -159,7 +159,7 @@ Skyway.createScenery = function(world, drawing) {
     const x0=165, width=210;
     const mx=x=>x0+x*width/tower.width;
     const scale=26.25/Math.max(1,decks[0].y-summit.y);
-    const my=y=>state.story ? 219-(188-y)*.12 : 232-(decks[0].y-y)*scale;
+    const my=y=>state.story ? 219-(decks[0].y-y)*.12 : 232-(decks[0].y-y)*scale;
     ctx.save();
     ctx.beginPath();ctx.roundRect(x0-8,199,width+16,40,7);
     ctx.fillStyle="#0b0924da";ctx.fill();
@@ -171,12 +171,13 @@ Skyway.createScenery = function(world, drawing) {
       const y=my(deck.y);
       rect(x0,y-1,width,2,currentDeck()===deck?"#ae8cee":"#635486");
       if(currentDeck()===deck) rect(mx(state.camera),y-3,VIEW*width/tower.width,6,"#dbcaff44");
-      if(state.site) {
+      if(state.site && deck===decks[0]) {
         const s=state.site;
         if(tower.crane) {
           const {left,right}=tower.crane;
           rect(mx(left),y-2,mx(right)-mx(left),4,s.hoist===1?"#52edce":"#120c25");
-          if(s.hoist<1) star(mx(tower.ledges[0].x+58),y-6,4,"#ffd258");
+          const booth=world.ledges[0];
+          if(s.hoist<1) star(mx(booth.x+booth.w/2),y-6,4,"#ffd258");
         }
         for(const [x,done] of [[tower.debris,s.clear],[tower.device,!s.powered],[tower.boards,!s.boards],[tower.gate,s.gate===1]]) {
           if(!done) rect(mx(x)-1.2,y-4,2.4,8,"#ffb666");

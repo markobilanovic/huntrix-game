@@ -13,7 +13,7 @@ Skyway.createSimulation = function(tower, hooks = {}) {
     onBlocked: noop, onRideBlocked: noop, ...hooks
   };
   const {burst, wave, tune, toast, onChange, onBlocked} = effects;
-  const site=tower.kind==="site" ? Skyway.createSite(world,effects,clearInput) : null;
+  const site=world.siteLayout ? Skyway.createSite(world,effects,clearInput) : null;
   const combat = Skyway.createCombat(world, effects, recover, site);
   const {fire, kick, strikeGuardian, advanceCombat} = combat;
   const {rideLift, advanceLift, turnZoey, toggleLift, raiseShield, bounds, walkLift, spaceRiders} =
