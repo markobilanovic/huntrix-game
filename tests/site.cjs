@@ -2,6 +2,37 @@
 
 const assert=require("node:assert/strict");
 const {chromium}=require("playwright");
+const soloCrossing=require("./fixtures/solo-crossing.json");
+
+async function previewSoloCrossing(page) {
+  await page.evaluate(fields=>{
+    const sim=Skyway.createSimulation({...Skyway.site,...fields});
+    sim.start();
+    const canvas=document.createElement("canvas");
+    canvas.id="soloPreview";
+    canvas.width=Skyway.VIEW;
+    canvas.height=Skyway.HEIGHT;
+    canvas.style.cssText="position:fixed;top:0;left:0;width:"+Skyway.VIEW+"px;z-index:9999";
+    document.body.append(canvas);
+    // Local sprites prevent pixel readback on file://. Observe the indicator
+    // dots on this canvas only, forwarding every draw to the real renderer.
+    const ctx=canvas.getContext("2d");
+    const ellipse=ctx.ellipse.bind(ctx);
+    canvas.lamps=new Map(); // Each loaded sprite sheet can trigger a repaint.
+    ctx.ellipse=(x,y,rx,ry,...rest)=>{
+      if(y===117 && rx===3 && ry===3) canvas.lamps.set(x,ctx.fillStyle);
+      ellipse(x,y,rx,ry,...rest);
+    };
+    Skyway.createRenderer(sim.world,canvas,true);
+  },soloCrossing);
+  // The thumbnail paints asynchronously once its sprite sheets have loaded.
+  await page.waitForFunction(()=>document.querySelector("#soloPreview").lamps.size>0);
+  const preview=page.locator("#soloPreview");
+  const lamps=await preview.evaluate(canvas=>[...canvas.lamps]);
+  assert.deepEqual(lamps,[[soloCrossing.debris+38,"#ffb34e"]]);
+  if(process.env.SITE_PREVIEW) await preview.screenshot({path:"/private/tmp/site-solo.png"});
+  await preview.evaluate(canvas=>canvas.remove());
+}
 
 async function run() {
   const browser=await chromium.launch();
@@ -66,8 +97,12 @@ async function run() {
     assert.equal(await page.evaluate(()=>Skyway.app.simulation.world.tower===Skyway.machinery),true);
     assert.equal(await page.innerText("#notes"),"1");
     assert.equal(await page.innerText("#safe"),"0");
+    const saved=await page.evaluate(()=>localStorage.getItem("shattered-harmony.v1"));
+    await previewSoloCrossing(page);
+    assert.equal(await page.evaluate(()=>localStorage.getItem("shattered-harmony.v1")),saved);
+    assert.equal(await page.evaluate(()=>Skyway.app.simulation.world.tower===Skyway.machinery),true);
     assert.deepEqual(errors,[]);
-    console.log("Construction site entry, hazards, gate, regroup and crane handoff passed.");
+    console.log("Construction site route, crane handoff and isolated layout preview passed.");
   } finally {
     await browser.close();
   }

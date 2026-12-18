@@ -344,8 +344,10 @@ test("Zoey can carry both teammates across the joined bridge to the fence",()=>{
   assert.ok(s.won && s.bridge.ready===3);
 });
 
+const soloCrossing={...Skyway.site,...require("./fixtures/solo-crossing.json")};
+
 test("site layouts reference valid crossing hunters, obstacles and gate triggers",()=>{
-  for(const level of [Skyway.site,Skyway.machinery]) {
+  for(const level of [Skyway.site,Skyway.machinery,soloCrossing]) {
     const {width,spawn,crossers,gateTrigger,crane}=level;
     const inBounds=x=>Number.isFinite(x) && x>=0 && x<=width;
     assert.ok(Number.isFinite(width) && width>=Skyway.VIEW);
@@ -408,6 +410,53 @@ function construction(level=Skyway.site,hooks) {
   }
   return {game,s,hold,cross,disable};
 }
+
+test("a relocated lane needs only Mira to cross and still leads to the exit",()=>{
+  const {game,s,hold}=construction(soloCrossing);
+  const {debris}=soloCrossing;
+  const [rumi,mira,zoey]=s.team;
+  assert.notEqual(debris,Skyway.site.debris);
+  hold("KeyD",120);
+  assert.equal(rumi.x,debris-41);
+  game.press("Digit3");
+  hold("KeyD",65);
+  assert.equal(zoey.x,debris);
+  game.press("Space");
+  hold(null,25);
+  assert.equal(s.site.rock.x,debris);
+  hold(null,90);
+  assert.ok(s.site.covered);
+  assert.equal(Skyway.chapterGuide(game.world),undefined);
+
+  game.press("Digit1");
+  hold("KeyD",180);
+  assert.ok(rumi.x>=debris+36 && !s.site.clear);
+  hold("KeyA",180);
+  game.press("Digit2");
+  hold("KeyD",320);
+  assert.ok(rumi.x<debris && mira.x>=debris+36 && s.site.clear);
+  assert.equal(Skyway.chapterGuide(game.world),undefined);
+
+  game.press("Digit3");
+  game.press("Space");
+  hold("KeyD",500);
+  assert.ok(s.site.guarding);
+  game.press("Digit2");
+  hold("KeyD",90);
+  hold("Space",100);
+  assert.ok(!s.site.powered && s.site.boards);
+  hold("KeyD",390);
+  hold("KeyE",60);
+  assert.ok(s.site.targetReady && !s.site.opening);
+  hold("KeyD",260);
+  hold("Space",175);
+  assert.equal(s.site.gate,1);
+  for(const key of ["Digit2","Digit1","Digit3"]) {
+    game.press(key);
+    hold("KeyD",1300);
+  }
+  assert.ok(s.won && s.site.ready===3);
+});
 
 test("site layouts opt into independent debris lanes without Chapter 1 prompts",()=>{
   const level=Object.freeze({...Skyway.site,chapter:2});

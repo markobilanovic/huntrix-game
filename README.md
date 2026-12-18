@@ -135,7 +135,7 @@ In Seoul Skyway, the bottom map tracks all three hunters, guardians, seals and l
 
 ## Development
 
-See the [engine refactor plan](REFACTOR_PLAN.md) for the next tasks, acceptance checks and agent handoff notes.
+See the [completed engine refactor plan](REFACTOR_PLAN.md) for the baseline, acceptance checks and handoff notes.
 The separate [PixiJS visual upgrade proposal](PIXIJS_UPGRADE_IDEAS.md) describes a possible rendering experiment.
 
 <details>
@@ -229,6 +229,7 @@ The following fields control puzzle behavior. All horizontal positions use world
 
 | Field | Meaning | Site | Machinery |
 | --- | --- | --- | --- |
+| `debris` | Center of the falling debris lane, including the shield stop and scaffold. | `222` | `329` |
 | `crossers` | Unique hunter indices required to clear the debris lane. Use 0 for Rumi and 1 for Mira. Zoey provides cover. List at least one hunter. | `[0,1]` | `[0]` |
 | `gateTrigger` | The coordinate field wired to the gate. A guarded hit on the device either opens the gate directly or leaves a separate target to shoot through the slot. | `"target"` | `"device"` |
 | `screen` or `crane.screen` | Center of the metal screen that stops incoming bolts. Use `crane.screen` for a moving deck. | `screen:329` | `crane.screen:570` |
@@ -242,6 +243,30 @@ Both layouts need `device` and `gate`. For `"target"`, set `target` beyond the g
 The simulation, renderer and tutorial use `world.siteLayout` for the screen, bolt endpoint and firing positions. Read `state.site.debrisActive`, `emitterActive` and `targetReady` to draw equipment and warnings. The [map](src/render/scenery.js) shows pending obstacles, including inactive ones, until they are cleared.
 
 [Debris rules](src/core/debris.js) reset with each session attempt. The scene handles the first catch reported by `lane.advance` and the first successful crossing reported by `lane.tryClear`. Keep dialogue, sound cues and progression in the scene. Use `Skyway.pastDebris` for lights and `Skyway.crossedDebris` for checks that require landing.
+
+### Previewing a layout
+
+Open [index.html](index.html) at the main menu and run this example in the browser console. It copies the site, moves the lane 38 units left and requires only Mira to cross. The single amber lamp shows one crossing is pending. Click the preview to dismiss it.
+
+```js
+{
+  const level = {...Skyway.site, chapter: 2, debris: 184, crossers: [1]};
+  const sim = Skyway.createSimulation(level);
+  sim.start();
+  sim.world.state.camera = level.previewX ?? 0;
+  const canvas = document.createElement("canvas");
+  canvas.width = Skyway.VIEW;
+  canvas.height = Skyway.HEIGHT;
+  canvas.style.cssText = "position:fixed;inset:0;margin:auto;width:min(540px,100vw);z-index:9999";
+  canvas.onclick = () => canvas.remove();
+  document.body.append(canvas);
+  Skyway.createRenderer(sim.world, canvas, true);
+}
+```
+
+The final `true` requests a still thumbnail. This independent session leaves chapter selection and saves alone. Treat inherited arrays and objects as read-only. To change one, copy it first.
+
+The [test fixture](tests/fixtures/solo-crossing.json) contains just the three overrides. Run `npm run -s test:quiet -- unit` for the [input-driven playthrough](tests/simulation.test.cjs), then `node tests/site.cjs` for the [browser preview](tests/site.cjs). Use `SITE_PREVIEW=1 node tests/site.cjs` to save the preview at `/private/tmp/site-solo.png` on macOS. Finish gameplay changes with `npm run -s test:quiet`.
 
 ### Editing the tower
 
