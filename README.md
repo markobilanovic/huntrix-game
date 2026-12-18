@@ -135,6 +135,8 @@ In Seoul Skyway, the bottom map tracks all three hunters, guardians, seals and l
 
 ## Development
 
+See the [engine refactor plan](REFACTOR_PLAN.md) for the next tasks, acceptance checks and agent handoff notes.
+
 <details>
 <summary>Hidden scene shortcuts for playtesting</summary>
 
