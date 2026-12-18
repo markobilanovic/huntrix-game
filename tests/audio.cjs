@@ -14,6 +14,17 @@ async function blockedAutoplay() {
     await page.waitForSelector('.playMusic[aria-label="Play music"]');
     await page.keyboard.press("ArrowDown");
     await page.waitForSelector('.playMusic[aria-label="Pause music"]');
+    const phone=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+    phone.setDefaultTimeout(5000);
+    await phone.goto(url);
+    await phone.getByRole("button",{name:"Play music",exact:true}).tap();
+    await phone.waitForSelector(".musicPlayer.playing");
+    await phone.tap(".nextTrack");
+    await phone.tap(".playMusic");
+    await phone.getByRole("button",{name:"Settings"}).tap();
+    await phone.getByRole("button",{name:"Back"}).tap();
+    assert.equal(await phone.innerText(".musicPlayer strong"),"Takedown");
+    assert.equal(await phone.textContent(".trackStatus"),"Paused");
   } finally {
     await browser.close();
   }
@@ -65,17 +76,24 @@ async function run() {
     assert.equal(await title.textContent(),"Golden");
     assert.equal(await page.locator(".musicPlayer .menuSound").count(),1);
     await click("Next track");
-    const chapter=await loop(1);
-    assert.notEqual(chapter,menu);
+    const takedown=await loop(1);
+    assert.notEqual(takedown,menu);
     assert.equal(await title.textContent(),"Takedown");
     await page.waitForFunction(()=>tracks[0].finished);
     await click("Pause music");
     await page.waitForFunction(()=>tracks[1].finished);
     await click("Play music");
-    assert.equal(await loop(2),chapter);
+    assert.equal(await loop(2),takedown);
     assert.ok(await page.evaluate(()=>tracks[2].startOffset>tracks[2].loopStart));
     await click("Previous track");
     assert.equal(await loop(3),menu);
+    await click("Previous track");
+    const chapter=await loop(4);
+    assert.notEqual(chapter,takedown);
+    assert.notEqual(chapter,menu);
+    assert.equal(await title.textContent(),"What It Sounds Like");
+    await click("Next track");
+    assert.equal(await loop(5),menu);
     await click("Mute sound");
     assert.equal(await page.locator(".trackStatus").textContent(),"Muted");
     await click("Turn sound on");

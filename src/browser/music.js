@@ -3,9 +3,11 @@
 // Classic scripts carry the compressed loops so opening index.html from disk
 // works without a fetch request or a local web server.
 Skyway.musicData={};
+Skyway.chapterOneMusic={id:"whatItSoundsLike",title:"What It Sounds Like"};
 Skyway.menuTracks=[
   {id:"golden",title:"Golden"},
-  {id:"takedown",title:"Takedown"}
+  {id:"takedown",title:"Takedown"},
+  Skyway.chapterOneMusic
 ];
 Skyway.createMusic = function(audio,output) {
   const buffers=new Map();
@@ -76,7 +78,7 @@ Skyway.createMusic = function(audio,output) {
   }
 
   function setScene(level,menuTrack,offset) {
-    const name=level===null?menuTrack:level===Skyway.tower?null:"takedown";
+    const name=level===null?menuTrack:level===Skyway.tower?null:Skyway.chapterOneMusic.id;
     if(scene===level && requested===name) return;
     scene=level;
     const home=level===Skyway.apartment,garden=level===Skyway.garden,harmony=level===Skyway.harmony;

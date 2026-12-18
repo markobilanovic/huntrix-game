@@ -7,6 +7,7 @@
   background:linear-gradient(90deg,#0e0826f7,#180d35d9 27%,#1e0b3440 53%,transparent 72%),
     linear-gradient(0deg,#130a2e88,transparent 28%),url(assets/apartment.png) center 42% / cover;
 }
+.menuFrame { display:contents }
 .menuBody {
   --unit:min(1cqw,1.75cqh,13px);
   margin:auto; padding:3cqh 0; text-align:center;
@@ -61,6 +62,13 @@
   display:flex; align-items:center; min-height:44px; padding:.6em 1em;
 }
 .saveName { left:auto; right:3.6cqw; padding:0; color:#efdeff; font-weight:700; max-width:21cqw; overflow-wrap:anywhere }
+@container (min-width:741px) and (min-height:521px) {
+  html:not(.mobile) #titleScreen:not(.title) .menuFrame {
+    display:block; position:relative; margin:auto; padding-top:60px;
+  }
+  html:not(.mobile) #titleScreen .back { top:0; left:0 }
+  html:not(.mobile) #titleScreen .saveName { top:0; right:0; max-width:50% }
+}
 #titleScreen h2 {
   font-size:clamp(23px,calc(3.7 * var(--unit)),50px); font-style:italic; font-weight:900;
   letter-spacing:-.045em; line-height:1.08; margin:.24em 0 .8em; text-shadow:0 3px 12px #1d0936;
@@ -130,9 +138,9 @@
   gap:.65em; margin-bottom:.55em; color:var(--gold); font-weight:800;
   font-size:.64em; text-transform:uppercase; letter-spacing:.17em;
 }
-.trackInfo strong { display:block; font-size:1.6em; letter-spacing:-.035em; line-height:1.05 }
+.trackInfo strong { display:block; font-size:1.6em; letter-spacing:-.035em; line-height:1.05; text-wrap:balance }
 .record {
-  display:grid; place-items:center; width:4.1em; aspect-ratio:1; border-radius:50%;
+  display:grid; place-items:center; flex:none; width:4.1em; aspect-ratio:1; border-radius:50%;
   border:1px solid #aa84e6; box-shadow:0 3px 10px #12092799;
   background:conic-gradient(from -30deg,#f4cfef55,transparent 13%,transparent 37%,#e3adff55 50%,transparent 64%,transparent 87%,#f4cfef55),
     repeating-radial-gradient(circle,#170e30 0 2px,#392662 2px 3px);

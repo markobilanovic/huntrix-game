@@ -20,9 +20,9 @@ Skyway.createTitle = function(scenes,saves,sound,mobile,play,skyway) {
     back=onBack;
     root.hidden=false;
     root.className=type;
-    root.innerHTML='<div class="menuBody">'+content+'</div>';
-    const body=root.firstChild;
-    if(back) button(root,"Back",back,"back","backIcon");
+    root.innerHTML='<div class="menuFrame"><div class="menuBody">'+content+'</div></div>';
+    const frame=root.firstChild, body=frame.firstChild;
+    if(back) button(frame,"Back",back,"back","backIcon");
     if(saves.temporary) {
       const warning=document.createElement("small");
       warning.textContent="Storage unavailable. Saves last for this tab only.";
@@ -125,7 +125,7 @@ Skyway.createTitle = function(scenes,saves,sound,mobile,play,skyway) {
     const tag=document.createElement("span");
     tag.className="saveName";
     tag.textContent=save.name;
-    root.append(tag);
+    body.parentElement.append(tag);
     const grid=body.querySelector(".sceneGrid");
     scenes.forEach((scene,j)=>{
       const locked=j>save.scene, current=!save.complete && j===save.scene;

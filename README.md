@@ -14,11 +14,11 @@ Open **Settings** for volume, fullscreen and controls. Use Tab or the arrow keys
 
 ### Music and sound
 
-Menu music starts automatically when the browser allows it. If autoplay is blocked, a tap, click or keypress in the menu starts the music. Use the home screen player to switch between *Golden* and *Takedown*, pause and resume a track, or mute all sound. Returning from gameplay resets the player to *Golden*.
+Menu music starts automatically when the browser allows it. If autoplay is blocked, a tap, click or keypress in the menu starts the music. Use the home screen player to cycle through *Golden*, *Takedown* and *What It Sounds Like*, pause and resume a track, or mute all sound. Returning from gameplay resets the player to *Golden*.
 
 The player's music slider shares its setting with **Settings** and **Pause**, where you can also adjust **Sound effects**. Drag or use the left and right arrows to adjust the sliders. The browser remembers both levels across saves. Muting keeps your mix.
 
-The menu loops a softer arrangement of *Golden*. Chapter 1 crossfades into a slower remix of *Takedown* (the supplied JEONGYEON, JIHYO and CHAEYOUNG recording). It keeps playing across scenes, softens during the opening and garden, and dips under musical cues. The standalone Seoul Skyway uses effects only.
+Chapter 1 uses a gentle instrumental arrangement of *What It Sounds Like*. It keeps playing across scenes, softens during the opening and garden, and dips under musical cues. *Takedown* remains available in the player. The standalone Seoul Skyway uses effects only.
 
 ## Chapter 1 · Trouble Above Seoul
 

@@ -71,14 +71,17 @@ Skyway.createAudio = function(preferences) {
     if (muted || !window.AudioContext) return;
     if(!audio) {
       audio=new AudioContext();
-      audio.onstatechange=updateButton;
+      audio.onstatechange=()=>{
+        if(audio.state==="running") syncTrack();
+        updateButton();
+      };
       for(const key of Object.keys(volumes)) {
         const bus=buses[key]=audio.createGain();
         bus.gain.value=0;
         bus.connect(audio.destination);
       }
       music=Skyway.createMusic(audio,buses.music);
-      syncTrack();
+      if(audio.state==="running") syncTrack();
       updateLevels();
       updateButton();
     }
