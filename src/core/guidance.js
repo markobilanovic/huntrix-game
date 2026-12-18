@@ -19,13 +19,14 @@ Skyway.chapterGuide = function(world) {
     return action(left-12,0,"jump",rumi.floor && rumi.x>=left-30);
   }
   if(site) {
+    if(tower.chapter!==1) return;
     const {boards,debris,crossers,crane,guard,gate}=tower;
     if(site.boards && (crane || !site.powered)) {
       return action(boards,1,"kick",!mira.kick && Skyway.inKickReach(mira,boards,summit.y-21));
     }
     if(!site.clear) {
       if(!site.covered) return action(debris,2,"shield",!state.overhead && Math.abs(zoey.x-debris)<=Skyway.LIFT_WIDTH/2);
-      const needsCrossing=i=>!team[i].floor || team[i].x<debris+36;
+      const needsCrossing=i=>!Skyway.crossedDebris(tower,team[i]);
       const next=crossers.includes(active) && needsCrossing(active) ? active : crossers.find(needsCrossing);
       if(next!==undefined) return walk(debris+49,next);
       return;

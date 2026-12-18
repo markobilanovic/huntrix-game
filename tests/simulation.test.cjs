@@ -370,8 +370,8 @@ test("site layouts reference valid crossing hunters, obstacles and gate triggers
   }
 });
 
-function construction() {
-  const game=session(Skyway.site);
+function construction(level=Skyway.site,hooks) {
+  const game=session(level,hooks);
   const s=game.world.state;
   function hold(key,ticks) {
     if(key) game.press(key);
@@ -402,6 +402,61 @@ function construction() {
   }
   return {game,s,hold,cross,disable};
 }
+
+test("site layouts opt into independent debris lanes without Chapter 1 prompts",()=>{
+  const level=Object.freeze({...Skyway.site,chapter:2});
+  const messages=[];
+  const a=construction(level,{toast:text=>messages.push(text)});
+  const b=construction(level);
+  const guide=()=>Skyway.chapterGuide(a.game.world);
+  assert.equal(guide(),undefined);
+  assert.equal(Skyway.chapterGuide(session({...level,chapter:undefined}).world),undefined);
+  b.hold(null,210);
+  const rock=b.s.site.rock;
+  assert.ok(rock && rock.x===level.debris);
+  const height=rock.y;
+  a.game.pass(2);
+  a.hold("Space",1);
+  a.hold("KeyD",340);
+  assert.ok(a.s.site.covered && !b.s.site.caught);
+  assert.ok(!b.s.site.clear);
+  assert.equal(a.s.story.line,null);
+  assert.equal(guide(),undefined);
+  a.game.pass(0);
+  a.hold("KeyD",400);
+  a.game.pass(1);
+  a.hold("KeyD",400);
+  assert.ok(a.s.site.clear && !b.s.site.clear);
+  assert.equal(a.s.story.line,null);
+  assert.equal(guide(),undefined);
+  assert.deepEqual(messages,[]);
+  a.game.start();
+  assert.ok(!a.s.site.caught && !a.s.site.clear && !a.s.site.rock);
+  assert.equal(b.s.site.rock,rock);
+  assert.equal(rock.y,height);
+  b.hold(null,1);
+  assert.ok(rock.y>height);
+});
+
+test("two shield riders must dismount and cross the debris lane individually",()=>{
+  const {game,s,hold}=construction();
+  const {debris}=game.world.tower;
+  game.pass(2);
+  hold("KeyA",77);
+  game.press("Space");
+  assert.equal(game.world.passengers().length,2);
+  hold("KeyD",500); // Carrying both riders, Zoey reaches cover on the second drop.
+  assert.ok(s.site.covered && !s.site.clear);
+  assert.ok(s.team.every(p=>p.x<=debris));
+  game.pass(0);
+  hold("KeyD",180);
+  assert.equal(game.world.passengers().length,1);
+  assert.ok(!s.site.clear);
+  game.pass(1);
+  hold("KeyD",180);
+  assert.equal(game.world.passengers().length,0);
+  assert.ok(s.site.clear);
+});
 
 test("scaffold warns before each drop, rejects front cover and allows safe retries",()=>{
   const {game,s,hold}=construction();

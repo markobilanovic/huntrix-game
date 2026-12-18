@@ -136,6 +136,7 @@ In Seoul Skyway, the bottom map tracks all three hunters, guardians, seals and l
 ## Development
 
 See the [engine refactor plan](REFACTOR_PLAN.md) for the next tasks, acceptance checks and agent handoff notes.
+The separate [PixiJS visual upgrade proposal](PIXIJS_UPGRADE_IDEAS.md) describes a possible rendering experiment.
 
 <details>
 <summary>Hidden scene shortcuts for playtesting</summary>
@@ -185,6 +186,7 @@ Add future story browser routes to `test:story` in `package.json` so the progres
 | Opening movie, staging and effects | [core/apartment.js](src/core/apartment.js) and [render/apartment.js](src/render/apartment.js) |
 | Rooftop route, bridge, notes and fence | [core/rooftops.js](src/core/rooftops.js) and [render/rooftops.js](src/render/rooftops.js) |
 | Construction hazards, obstacles and gate | [core/site.js](src/core/site.js) and [render/site.js](src/render/site.js) |
+| Falling debris, cover, crossing and movement stops | [core/debris.js](src/core/debris.js) |
 | Crane controls, platform and garden threshold | [core/machinery.js](src/core/machinery.js) and [render/machinery.js](src/render/machinery.js) |
 | Garden interaction, companion animation and crystal | [core/garden.js](src/core/garden.js) and [render/garden.js](src/render/garden.js) |
 | Harmony, first fragment and partial sky repair | [core/harmony.js](src/core/harmony.js), [render/harmony.js](src/render/harmony.js) and [render/rooftops.js](src/render/rooftops.js) |
@@ -220,7 +222,9 @@ console.log(run.world.state.team[0].x);
 
 ### Editing the construction puzzles
 
-The [construction site](src/core/site.js) and [rooftop machinery](src/core/machinery.js) share two required fields. Neither has a default. All positions use world units from the left edge of the level.
+Set `kind:"site"` to select the shared simulation and renderer used by the [construction site](src/core/site.js) and [rooftop machinery](src/core/machinery.js). Set `chapter` to the chapter number. Only `chapter:1` enables tutorial prompts. Set the new number explicitly when copying a Chapter 1 layout.
+
+Both puzzles require the following two fields. Neither has a default. All horizontal positions use world units from the left edge of the level.
 
 | Field | Meaning | Site | Machinery |
 | --- | --- | --- | --- |
@@ -230,6 +234,8 @@ The [construction site](src/core/site.js) and [rooftop machinery](src/core/machi
 The list controls lamp order and tutorial priority. Hunters can cross in any order. While Zoey covers `debris`, all listed hunters must have landed at least 36 units beyond it at the same time. Each lamp responds to horizontal position even during a jump.
 
 Both layouts need `device` and `gate`. For `"target"`, set `target` beyond the gate within the level. For `"device"`, omit `target`. The optional `crane` adds a moving deck and uses the first ledge as its control booth. Keep timers, damage and completion flags in the simulation.
+
+[Debris rules](src/core/debris.js) reset with each session attempt. The scene handles the first catch reported by `lane.advance` and the first successful crossing reported by `lane.tryClear`. Keep dialogue, sound cues and progression in the scene. Use `Skyway.pastDebris` for lights and `Skyway.crossedDebris` for checks that require landing.
 
 ### Editing the tower
 

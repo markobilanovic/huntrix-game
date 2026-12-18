@@ -4,6 +4,7 @@ Skyway.createSiteView = function(world,drawing) {
   const {state,tower}=world;
   const {ctx,rect,oval,poly,star,glow,ring}=drawing;
   const {debris,guard,device,boards,gate,crossers,gateTrigger}=tower;
+  const tutorial=tower.chapter===1;
   const {sin,PI}=Math;
   const {fox,crystal}=Skyway.createCompanion(state,drawing);
   const ink="#140e29",steel="#50446e",edge="#968bc2",gold="#ffb34e";
@@ -99,7 +100,8 @@ Skyway.createSiteView = function(world,drawing) {
     for(let n=0;n<crossers.length;n++) {
       const i=crossers[n], a=x+38+n*12;
       oval(a,117,5,5,ink);
-      oval(a,117,3,3,s.clear || state.team[i].x>=debris+36?mint:Skyway.colors[i]);
+      const waiting=tutorial ? Skyway.colors[i] : gold;
+      oval(a,117,3,3,s.clear || Skyway.pastDebris(tower,state.team[i])?mint:waiting);
     }
     if(warning) {
       for(let n=0;n<15;n++) {
@@ -109,8 +111,10 @@ Skyway.createSiteView = function(world,drawing) {
       for(let n=0;n<3;n++) line([x-6,86+n*9,x,91+n*9,x+6,86+n*9],"#ffdb84",2);
     }
     if(!s.clear && !(tower.crane && s.boards)) {
-      rect(x-24,185,48,3,c);
-      for(let n=0;n<2;n++) line([x-9,133+n*5,x,127+n*5,x+9,133+n*5],mint,1.8);
+      if(tutorial) {
+        rect(x-24,185,48,3,c);
+        for(let n=0;n<2;n++) line([x-9,133+n*5,x,127+n*5,x+9,133+n*5],mint,1.8);
+      }
       if(s.rock) {
         const r=s.rock;
         ctx.save();ctx.translate(r.x,r.y);ctx.rotate(state.time*5);
@@ -146,8 +150,8 @@ Skyway.createSiteView = function(world,drawing) {
       rect(screen-2,155,3,30,steel);
       lamp(screen,141,s.guarding?mint:gold);
     }
-    if(s.guarding) arrowPad(guard-53,38,pink);
-    else {
+    if(tutorial && s.guarding) arrowPad(guard-53,38,pink);
+    else if(tutorial) {
       arrowPad(guard,40,mint);
       line([guard+11,125,guard+19,132,guard+19,154,guard+11,161],mint,2);
     }
@@ -190,7 +194,7 @@ Skyway.createSiteView = function(world,drawing) {
     beam(x-23,81,46);lamp(x,86,c);
     for(const a of [x-18,x+15]) rect(a,90,3,98,edge);
     if(!slot) return;
-    if(live && !s.opening) arrowPad(x-49,66,pink);
+    if(tutorial && live && !s.opening) arrowPad(x-49,66,pink);
     rect(target-3,166,6,22,ink);
     oval(target,166,17,17,ink);
     ring(target,166,14,c,2);ring(target,166,9,c,1.6);

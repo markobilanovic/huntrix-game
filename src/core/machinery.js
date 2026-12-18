@@ -1,6 +1,7 @@
 "use strict";
 
 Skyway.machinery = {
+  kind:"site", chapter:1,
   name:"Trouble Above Seoul",width:1120,exitX:996,
   decks:[{name:"Rooftop machinery",y:188,sky:"seoul"}],
   spawn:[88,128,48],barriers:[],patrols:[],
@@ -28,11 +29,6 @@ Skyway.createCrane = function(world,effects,say) {
 
   function limit(p) {
     const s=state.site;
-    if(s.boards) return tower.boards-20;
-    if(!s.clear) {
-      if(p===state.team[2]) return tower.debris;
-      if(!s.covered) return Math.max(p.x,tower.debris-41);
-    }
     if(s.hoist<1) {
       // Hold the carrier below the stairs. A raised shield must not be able
       // to set a passenger down inside the booth instead of making the jump.

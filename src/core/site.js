@@ -1,6 +1,7 @@
 "use strict";
 
 Skyway.site = {
+  kind:"site", chapter:1,
   name:"Trouble Above Seoul", width:1300, exitX:1170,
   decks:[{name:"Construction site",y:188,sky:"seoul"}],
   spawn:[82,42,132], ledges:[], barriers:[], patrols:[],
@@ -13,6 +14,7 @@ Skyway.createSite = function(world,effects,clearInput) {
   const {debris,guard,device,boards,gate,target,crossers,gateTrigger}=tower;
   const floor=decks[0].y;
   const {burst,wave,tune,onChange}=effects;
+  const lane=Skyway.createDebrisLane(world,burst);
   const crane=tower.crane && Skyway.createCrane(world,effects,say);
   const boltEnd=crane ? tower.crane.screen+9 : 335;
   let notes=[];
@@ -22,21 +24,17 @@ Skyway.createSite = function(world,effects,clearInput) {
     if(arrival) notes=arrival.notes.map(n=>({taken:n.taken,carried:true}));
     state.notes=notes;
     state.story={follow:true,line:null};
-    state.site={dropIn:1.6,boltIn:1.35,caught:false,clear:false,blocked:false,
+    state.site={boltIn:1.35,blocked:false,
       powered:true,boards:true,opening:false,gate:0,ready:0,derpy:null,
-      get covered() { return covered() },
+      get covered() { return lane.covered() },
       get guarding() { return guarding() }};
+    lane.reset(state.site);
     crane?.reset(state.site);
   }
 
   function say(speaker,text) {
-    Object.assign(state.story,{line:{speaker,text},until:state.time+2.3});
+    if(tower.chapter===1) Object.assign(state.story,{line:{speaker,text},until:state.time+2.3});
     onChange();
-  }
-
-  function covered() {
-    const z=state.team[2];
-    return !!(state.site.caught && state.overhead && Math.abs(z.x-debris)<=state.overhead.w/2);
   }
 
   function guarding() {
@@ -48,12 +46,9 @@ Skyway.createSite = function(world,effects,clearInput) {
   // when a shield is lowered or turned while someone is in the passage.
   function limit(p) {
     const s=state.site, zoey=p===state.team[2];
-    const craneStop=crane?.limit(p);
-    if(craneStop!=null) return craneStop;
-    if(!s.clear) {
-      if(zoey) return debris;
-      if(!covered()) return Math.max(p.x,debris-41);
-    }
+    if(crane && s.boards) return boards-20;
+    const obstacle=lane.limit(p) ?? crane?.limit(p);
+    if(obstacle!=null) return obstacle;
     if(s.powered) {
       if(zoey) return guard;
       // The screened bay is safe even when the shield turns away. Only
@@ -122,24 +117,7 @@ Skyway.createSite = function(world,effects,clearInput) {
     crane?.advance(s,dt);
     if(crane && s.boards) return;
     if(!s.clear) {
-      s.dropIn-=dt;
-      if(s.dropIn<=0) {
-        s.dropIn=2.25;
-        s.rock={x:debris,y:floor-110,vx:0,vy:54};
-      }
-      const rock=s.rock;
-      if(rock) {
-        rock.vy+=390*dt;
-        rock.y+=rock.vy*dt;
-        const blocked=combat.shieldBlocks(rock);
-        if(combat.enemyHit(rock,p) || rock.y>=floor) {
-          s.rock=null;
-          if(blocked && !s.caught) {
-            s.caught=true;
-            say(2,"Everyone under my shield!");
-          } else if(!blocked) burst(debris,Math.min(floor,rock.y),"#f9bf7e",9);
-        }
-      }
+      if(lane.advance(dt,combat)) say(2,"Everyone under my shield!");
     } else if(s.powered && (!crane || s.hoist===1)) {
       s.boltIn-=dt;
       if(s.boltIn<=0) {
@@ -175,9 +153,7 @@ Skyway.createSite = function(world,effects,clearInput) {
 
   function visit(p) {
     const s=state.site;
-    if(!s.clear && covered() && crossers.every(i=>state.team[i].x>=debris+36 && state.team[i].floor)) {
-      s.clear=true;
-      s.rock=null;
+    if(lane.tryClear()) {
       wave(debris,floor-48,"#74ffed",30);
       tune([523,659,784]);
       if(crane) onChange();
@@ -208,7 +184,7 @@ Skyway.createSite = function(world,effects,clearInput) {
     if(!s.powered && !s.boards && !s.opening) return "Walk Mira to the pink arrows and fire right through the gate slot at the matching target.";
     const names=crossers.map(i=>Skyway.names[i]).join(" and ");
     if(crane) return crane.hint(names);
-    if(!s.clear) return covered() ?
+    if(!s.clear) return s.covered ?
       "Leave Zoey here. Walk "+names+" past both striped posts, then bring Zoey through." :
       "Walk Zoey right to the falling rubble. Raise her shield and catch a piece. Leave her there while the others walk underneath.";
     if(s.powered) return guarding() ?
@@ -218,5 +194,5 @@ Skyway.createSite = function(world,effects,clearInput) {
     return "Bring all three hunters through the gate to the crane on the right.";
   }
 
-  return {reset,advance,visit,limit,kick,hit,hint,covered,guarding};
+  return {reset,advance,visit,limit,kick,hit,hint,covered:lane.covered,guarding};
 };

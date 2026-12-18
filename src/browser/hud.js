@@ -69,12 +69,14 @@ Skyway.createHUD = function(simulation) {
   function storyHUD() {
     const {follow,line}=state.story;
     if(home) narration.querySelector("span").textContent=state.story.caption;
-    $("level").textContent="Chapter 1  /  "+(home ? tower.name : currentDeck().name);
-    $("level").dataset.floor="Chapter 1";
+    const chapter="Chapter "+(tower.chapter ?? 1);
+    $("level").textContent=chapter+"  /  "+(home ? tower.name : currentDeck().name);
+    $("level").dataset.floor=chapter;
     $("place").textContent=follow ? "Follow Derpy! →" : currentDeck().name;
     if(site) {
       const s=state.site;
-      if(tower.crane) {
+      if(tower.chapter!==1) $("place").textContent=tower.name;
+      else if(tower.crane) {
         $("place").textContent=s.boards?"Blocked passage →":!s.clear?"Unstable scaffold →":
           s.lowering?"Lowering platform…":s.hoist<1?"Crane controls ↑":
           s.powered?"Power surge →":!s.opening?"Locked gate →":"Garden entrance →";

@@ -94,7 +94,7 @@ Skyway.createTravel = function(world, effects, clearInput, site) {
     wave(z.x,state.overhead.y,colors[2],26);
     tune([523,659,784],.08);
     onChange();
-    if(!passengers().length) toast("Rumi can jump on. Raise beside a teammate to lift her.");
+    if(!passengers().length && (!site || tower.chapter===1)) toast("Rumi can jump on. Raise beside a teammate to lift her.");
   }
 
   // A guardian extends the seal above the roof. Its defeat is permanent.
